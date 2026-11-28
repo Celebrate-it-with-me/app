@@ -433,6 +433,31 @@
   }
 }
 
+/*
+ * hit-44: grow the tappable area of a small control without changing how it looks, by WIDTH instead of pointer type
+ * (a narrow desktop window or a touch laptop still gets it). Below 1024px the area is at least 44x44; from 1024px, 40x40.
+ * Unlike `touch-target` (only for pointer: coarse; kept for the kit buttons), it does not depend on the device.
+ * The element must be positioned: add `relative` yourself (not baked in, it would override `absolute`/`sticky`
+ * elements). The ::after is invisible and sits on top of the control, so a click on it counts as a click on it.
+ */
+@utility hit-44 {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+  @media (min-width: 1024px) {
+    &::after {
+      width: max(100%, 40px);
+      height: max(100%, 40px);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-in,
   .animate-out,
