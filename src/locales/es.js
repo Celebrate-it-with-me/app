@@ -1007,11 +1007,12 @@ export default {
         pdf: 'PDF (.pdf)'
       },
       stats: {
-        songs: 'Canciones',
-        votes: 'Votos',
-        top: 'Canción favorita',
-        noTop: 'Aún no hay',
-        guests: 'Sugeridas por invitados'
+        songs: 'canción | canciones',
+        votes: 'voto | votos',
+        top: 'Favorita',
+        noTop: 'aún no hay',
+        goTop: 'Ir a la canción favorita: {title}',
+        guests: 'sugerida por invitados | sugeridas por invitados'
       },
       search: {
         title: 'Buscar y agregar canciones',

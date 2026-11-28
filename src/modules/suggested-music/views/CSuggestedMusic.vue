@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, Download } from 'lucide-vue-next'
 import ModuleTemplateGate from '@/modules/template-picker/components/ModuleTemplateGate.vue'
@@ -46,6 +46,25 @@ const {
   exportPlaylist
 } = useSuggestedMusicAdminController()
 
+// "Favorita" in the summary: bring that song into view (clearing the filters that hide it) and flash its row.
+const highlightId = ref(null)
+let flashTimer = null
+async function goToSong(song) {
+  if (!filteredAndSortedSongs.value.some(s => s.id === song.id)) {
+    localSearch.value = ''
+    filterBy.value = 'all'
+    await nextTick()
+  }
+  const row = document.getElementById(`song-${song.id}`)
+  if (!row) return
+  const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  row.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+  highlightId.value = song.id
+  clearTimeout(flashTimer)
+  flashTimer = setTimeout(() => (highlightId.value = null), 1800)
+}
+onBeforeUnmount(() => clearTimeout(flashTimer))
+
 const exportItems = computed(() => [
   { label: t('app.music.export.xlsx'), onSelect: () => exportPlaylist('xlsx') },
   { label: t('app.music.export.csv'), onSelect: () => exportPlaylist('csv') },
@@ -71,25 +90,24 @@ const exportItems = computed(() => [
     <ModuleTemplateGate module="suggested_music" />
 
     <div v-if="loading" class="mt-6 space-y-4" aria-busy="true">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <UiSkeleton v-for="n in 4" :key="n" height="5rem" />
-      </div>
+      <UiSkeleton height="1.25rem" width="70%" />
       <UiSkeleton height="9rem" />
       <UiSkeleton height="6rem" />
       <UiSkeleton height="6rem" />
     </div>
 
     <div v-else class="mt-6 flex flex-col gap-6">
-      <!-- Phones: the search comes first (it is what she came to do); from md the stats lead, as before. -->
+      <!-- One summary line under the subtitle (like Memories): the numbers, and the favorite that jumps to its row. -->
       <SuggestedMusicStats
-        class="order-2 md:order-1"
+        class="-mt-4"
         :total-songs="totalSongs"
         :total-votes="totalVotes"
         :top-song="topSong"
         :guest-suggested="guestSuggested"
+        @go-top="goToSong"
       />
 
-      <div ref="searchContainerRef" class="order-1 md:order-2">
+      <div ref="searchContainerRef">
         <SuggestedMusicSearchAdd
           :search-query="searchQuery"
           :search-results="searchResults"
@@ -101,7 +119,7 @@ const exportItems = computed(() => [
       </div>
 
       <SuggestedMusicList
-        class="order-3"
+        :highlight-id="highlightId"
         :has-songs="hasSongs"
         :songs="filteredAndSortedSongs"
         :local-search="localSearch"

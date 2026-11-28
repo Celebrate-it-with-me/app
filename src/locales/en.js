@@ -1007,11 +1007,12 @@ export default {
         pdf: 'PDF (.pdf)'
       },
       stats: {
-        songs: 'Songs',
-        votes: 'Votes',
-        top: 'Top song',
-        noTop: 'None yet',
-        guests: 'Suggested by guests'
+        songs: 'song | songs',
+        votes: 'vote | votes',
+        top: 'Favorite',
+        noTop: 'none yet',
+        goTop: 'Go to the favorite song: {title}',
+        guests: 'suggested by guests | suggested by guests'
       },
       search: {
         title: 'Search and add songs',
