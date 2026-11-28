@@ -20,7 +20,9 @@ const normalizeComment = c => ({
   authorName: c.author?.name || t('app.comments.anonymous'),
   is_pinned: c.isPinned || false,
   is_favorite: c.isFavorite || false,
-  created_at: c.created_at || new Date().toISOString()
+  // The instant comes as ISO in `createdAtIso`; never invent "now" when it is missing (`createdAt` is humanized text).
+  created_at: c.createdAtIso || c.created_at || '',
+  created_label: c.createdAt || ''
 })
 
 const ctrl = useCommentsAdminController({ store: commentsStore, normalizeComment })

@@ -253,4 +253,13 @@ describe('comments panel actions', () => {
     await tick()
     expect(document.body.querySelector('[role=dialog] [data-testid=toggle-pin]')).toBeTruthy()
   })
+
+  it('reads createdAtIso from the API and never invents the current time', async () => {
+    const old = new Date(Date.now() - 15 * 86400000).toISOString()
+    await mountView(page([raw(1, { createdAtIso: old, createdAt: 'hace 15 días', created_at: undefined }), raw(2, { created_at: undefined, createdAt: 'hace 1 minuto' })]))
+    const times = wrapper.findAll('[aria-label^="Abrir comentario"] time')
+    expect(times[0].attributes('datetime')).toBe(old)
+    expect(times[1].text()).toBe('hace 1 minuto')
+    expect(times[1].attributes('datetime')).toBeUndefined()
+  })
 })

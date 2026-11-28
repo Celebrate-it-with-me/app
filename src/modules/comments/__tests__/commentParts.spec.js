@@ -215,6 +215,36 @@ describe('CommentRow', () => {
   })
 })
 
+describe('comment dates', () => {
+  const old = new Date(Date.now() - 15 * 86400000).toISOString()
+  const year = String(new Date(old).getUTCFullYear())
+  it('the row shows the real date and time inside a <time>, not today', () => {
+    setActivePinia(createPinia())
+    const w = mount(CommentRow, { props: { comment: comment({ created_at: old }) }, global: { plugins: [i18n] } })
+    const t = w.get('time')
+    expect(t.attributes('datetime')).toBe(old)
+    const today = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' }).format(new Date())
+    expect(t.text()).not.toContain(today.replace('.', ''))
+    expect(t.text()).toMatch(/\d/)
+  })
+
+  it('falls back to the humanized text, and prints no time at all when there is no date', () => {
+    setActivePinia(createPinia())
+    const human = mount(CommentRow, { props: { comment: comment({ created_at: '', created_label: 'hace 1 minuto' }) }, global: { plugins: [i18n] } })
+    expect(human.get('time').text()).toBe('hace 1 minuto')
+    expect(human.get('time').attributes('datetime')).toBeUndefined()
+    const none = mount(CommentRow, { props: { comment: comment({ created_at: '' }) }, global: { plugins: [i18n] } })
+    expect(none.find('time').exists()).toBe(false)
+  })
+
+  it('the detail shows the date with year, the humanized text or nothing', () => {
+    const mk = c => mount(CommentDetails, { props: { comment: comment(c), authorLabel: 'x' }, global: { plugins: [i18n] } })
+    expect(mk({ created_at: old }).get('time').text()).toContain(year)
+    expect(mk({ created_at: '', created_label: 'hace 2 días' }).get('time').text()).toBe('hace 2 días')
+    expect(mk({ created_at: '' }).find('time').exists()).toBe(false)
+  })
+})
+
 describe('CommentDetails', () => {
   const mountDetails = (props = {}) => mount(CommentDetails, { props: { comment: comment(), authorLabel: 'Invitado', ...props }, global: { plugins: [i18n] } })
 

@@ -15,6 +15,9 @@ const { t } = useI18n()
 // A comment's moment is an instant: shown in the event's zone, 12 h (empty when the API does not send a date).
 const { format } = useEventDateTime()
 
+// Date and time (a comment from two weeks ago must not look like today's); the API's own text when there is no ISO.
+const when = computed(() => format(props.comment.created_at, 'dayTime') || props.comment.created_label || '')
+
 const isVisible = computed(() => statusKey(props.comment.status) === 'visible')
 
 const items = computed(() => [
@@ -56,7 +59,7 @@ const items = computed(() => [
       <span class="min-w-0">
         <span class="flex flex-col lg:flex-row lg:items-baseline lg:justify-between lg:gap-3">
           <span class="break-words text-[15px] font-semibold text-ink-900" data-testid="author">{{ comment.authorName }}</span>
-          <span class="shrink-0 text-xs text-ink-500">{{ format(comment.created_at, 'time') }}</span>
+          <time v-if="when" class="shrink-0 text-xs text-ink-500" :datetime="comment.created_at || undefined">{{ when }}</time>
         </span>
         <span class="mt-1.5 line-clamp-3 block break-words text-sm text-ink-700">{{ comment.comment }}</span>
         <span class="mt-2 flex flex-wrap items-center gap-1.5">

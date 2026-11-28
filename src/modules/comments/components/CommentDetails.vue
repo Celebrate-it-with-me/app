@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Pin, Star, Trash2 } from 'lucide-vue-next'
 import { UiAvatar, UiBadge, UiButton } from '@/ui'
@@ -12,6 +13,8 @@ const props = defineProps({
 const emit = defineEmits(['update-status', 'toggle-pin', 'toggle-favorite', 'delete'])
 const { t } = useI18n()
 const { format } = useEventDateTime()
+
+const when = computed(() => format(props.comment.created_at, 'dateTime') || props.comment.created_label || '')
 
 const STATUSES = ['visible', 'hidden']
 const isCurrent = status => statusKey(props.comment.status) === status
@@ -28,7 +31,7 @@ const TOGGLE = 'flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 t
         <div class="mt-1 flex flex-wrap items-center gap-2">
           <UiBadge size="sm">{{ authorLabel }}</UiBadge>
           <UiBadge :tone="statusTone(comment.status)" size="sm" dot>{{ t(`app.comments.status.${statusKey(comment.status)}`) }}</UiBadge>
-          <span class="text-sm text-ink-500">{{ format(comment.created_at, 'dateTime') }}</span>
+          <time v-if="when" class="text-sm text-ink-500" :datetime="comment.created_at || undefined">{{ when }}</time>
         </div>
       </div>
     </div>
