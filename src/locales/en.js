@@ -1238,6 +1238,8 @@ export default {
       pin: 'Pin to top',
       unpin: 'Unpin',
       pinHint: 'Shows first on the invitation',
+      groupPinned: 'Pinned',
+      groupRest: 'The rest',
       favorite: 'Mark as favorite',
       unfavorite: 'Remove from favorites',
       favoriteHint: 'To find it quickly',

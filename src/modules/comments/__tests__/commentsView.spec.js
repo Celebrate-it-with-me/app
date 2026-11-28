@@ -257,9 +257,51 @@ describe('comments panel actions', () => {
   it('reads createdAtIso from the API and never invents the current time', async () => {
     const old = new Date(Date.now() - 15 * 86400000).toISOString()
     await mountView(page([raw(1, { createdAtIso: old, createdAt: 'hace 15 días', created_at: undefined }), raw(2, { created_at: undefined, createdAt: 'hace 1 minuto' })]))
-    const times = wrapper.findAll('[aria-label^="Abrir comentario"] time')
+    const times = wrapper.findAll('time')
     expect(times[0].attributes('datetime')).toBe(old)
     expect(times[1].text()).toBe('hace 1 minuto')
     expect(times[1].attributes('datetime')).toBeUndefined()
   })
 })
+
+describe('comments panel: pinned first', () => {
+  const ids = () => wrapper.findAll('[aria-label^="Abrir comentario"]').map(b => b.attributes('aria-label').replace('Abrir comentario de Invitado ', ''))
+
+  it('splits the list into Fijados and Resto, pinned on top whatever the server order was, with the labels in that order', async () => {
+    await mountView(page([raw(1), raw(2, { isPinned: true }), raw(3), raw(4, { isPinned: true })]))
+    expect(ids()).toEqual(['2', '4', '1', '3'])
+    const labels = wrapper.findAll('h2').map(h => h.text())
+    expect(labels).toEqual(['Fijados', 'Resto'])
+    const html = wrapper.html()
+    expect(html.indexOf('group-pinned')).toBeLessThan(html.indexOf('Invitado 2'))
+    expect(html.indexOf('group-rest')).toBeGreaterThan(html.indexOf('Invitado 4'))
+    expect(html.indexOf('group-rest')).toBeLessThan(html.indexOf('Invitado 1'))
+  })
+
+  it('shows no labels when nothing is pinned, nor when everything is', async () => {
+    await mountView(page([raw(1), raw(2)]))
+    expect(wrapper.find('[data-testid=group-pinned]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid=group-rest]').exists()).toBe(false)
+    wrapper.unmount()
+    await mountView(page([raw(1, { isPinned: true }), raw(2, { isPinned: true })]))
+    expect(wrapper.find('[data-testid=group-pinned]').exists()).toBe(false)
+  })
+
+  it('with only pinned comments on the first page and more to load, it already labels the group; "Load more" does not repeat the labels', async () => {
+    await mountView(page([raw(1, { isPinned: true }), raw(2, { isPinned: true })], { last: 2 }))
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Fijados'])
+    CWM_API.get.mockResolvedValue(page([raw(3), raw(4)], { last: 2, current: 2 }))
+    await wrapper.findAll('button').find(b => b.text().includes('Ver más comentarios')).trigger('click')
+    await tick()
+    expect(ids()).toEqual(['1', '2', '3', '4'])
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Fijados', 'Resto'])
+  })
+
+  it('in English the labels read Pinned and The rest', async () => {
+    i18n.global.locale.value = 'en'
+    await mountView(page([raw(1), raw(2, { isPinned: true })]))
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Pinned', 'The rest'])
+    i18n.global.locale.value = 'es'
+  })
+})
+

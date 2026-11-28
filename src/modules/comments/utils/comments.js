@@ -30,6 +30,17 @@ export function normalizeCounts(counts) {
   }
 }
 
+/**
+ * Pinned comments first, then the rest, each group in the order it came. The server already sends them this way (pinned
+ * first, then the chosen order); this keeps the page right even over several pages and when the order is not the server's yet.
+ */
+export function groupByPinned(list) {
+  const pinned = []
+  const rest = []
+  for (const comment of list) (comment.is_pinned ? pinned : rest).push(comment)
+  return { pinned, rest }
+}
+
 export const statusKey = status => {
   const s = (status || '').toLowerCase()
   return s in STATUS_TONE ? s : 'unknown'

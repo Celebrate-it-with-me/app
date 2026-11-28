@@ -47,40 +47,40 @@ const items = computed(() => [
 </script>
 
 <template>
-  <div class="fab-safe grid grid-cols-[minmax(0,1fr)_36px] items-start gap-x-1 border-b border-line py-3.5 pl-3.5 last:border-0" :class="selected ? 'bg-rose-50' : ''">
+  <!-- A stretched button selects the comment (the content under it is not interactive); the menu sits above it. The text runs under the menu button. -->
+  <div class="fab-safe relative grid grid-cols-[32px_minmax(0,1fr)_36px] items-start gap-x-3 border-b border-line py-3.5 pl-3.5 last:border-0" :class="selected ? 'bg-rose-50' : ''">
     <button
       type="button"
-      class="grid min-w-0 grid-cols-[32px_minmax(0,1fr)] items-start gap-x-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
+      class="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-600"
       :aria-label="t('app.comments.open', { name: comment.authorName })"
       :aria-current="selected ? 'true' : undefined"
       @click="emit('select', comment.id)"
-    >
-      <UiAvatar :name="comment.authorName" size="sm" />
-      <span class="min-w-0">
-        <span class="flex flex-col lg:flex-row lg:items-baseline lg:justify-between lg:gap-3">
-          <span class="break-words text-[15px] font-semibold text-ink-900" data-testid="author">{{ comment.authorName }}</span>
-          <time v-if="when" class="shrink-0 text-xs text-ink-500" :datetime="comment.created_at || undefined">{{ when }}</time>
-        </span>
-        <span class="mt-1.5 line-clamp-3 block break-words text-sm text-ink-700">{{ comment.comment }}</span>
-        <span class="mt-2 flex flex-wrap items-center gap-1.5">
-          <UiBadge :tone="statusTone(comment.status)" size="sm" dot>{{ t(`app.comments.status.${statusKey(comment.status)}`) }}</UiBadge>
-          <span v-if="comment.is_pinned" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-warning-50 px-2 text-[11px] font-semibold text-warning-700" data-testid="chip-pinned">
-            <Pin class="h-3 w-3" aria-hidden="true" />
-            {{ t('app.comments.pinned') }}
-          </span>
-          <span v-if="comment.is_favorite" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-rose-50 px-2 text-[11px] font-semibold text-rose-700" data-testid="chip-favorite">
-            <Star class="h-3 w-3" aria-hidden="true" />
-            {{ t('app.comments.favorited') }}
-          </span>
-        </span>
+    />
+    <UiAvatar :name="comment.authorName" size="sm" />
+    <span class="flex min-w-0 flex-col lg:flex-row lg:items-baseline lg:justify-between lg:gap-3">
+      <span class="break-words text-[15px] font-semibold text-ink-900" data-testid="author">{{ comment.authorName }}</span>
+      <time v-if="when" class="shrink-0 text-xs text-ink-500" :datetime="comment.created_at || undefined">{{ when }}</time>
+    </span>
+    <div class="relative z-10 -mr-1.5 self-start">
+      <UiDropdown :items="items">
+        <template #trigger>
+          <UiButton variant="ghost" size="sm" icon class="hit-44 relative h-9 w-9" :aria-label="t('app.comments.actions', { name: comment.authorName })">
+            <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
+          </UiButton>
+        </template>
+      </UiDropdown>
+    </div>
+    <p class="col-span-2 col-start-2 mt-1.5 line-clamp-3 break-words text-sm text-ink-700">{{ comment.comment }}</p>
+    <span class="col-span-2 col-start-2 mt-2 flex flex-wrap items-center gap-1.5">
+      <UiBadge :tone="statusTone(comment.status)" size="sm" dot>{{ t(`app.comments.status.${statusKey(comment.status)}`) }}</UiBadge>
+      <span v-if="comment.is_pinned" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-warning-50 px-2 text-[11px] font-semibold text-warning-700" data-testid="chip-pinned">
+        <Pin class="h-3 w-3" aria-hidden="true" />
+        {{ t('app.comments.pinned') }}
       </span>
-    </button>
-    <UiDropdown :items="items">
-      <template #trigger>
-        <UiButton variant="ghost" size="sm" icon class="touch-target relative -mr-1.5 h-9 w-9 self-start" :aria-label="t('app.comments.actions', { name: comment.authorName })">
-          <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
-        </UiButton>
-      </template>
-    </UiDropdown>
+      <span v-if="comment.is_favorite" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-rose-50 px-2 text-[11px] font-semibold text-rose-700" data-testid="chip-favorite">
+        <Star class="h-3 w-3" aria-hidden="true" />
+        {{ t('app.comments.favorited') }}
+      </span>
+    </span>
   </div>
 </template>
