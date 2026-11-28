@@ -23,7 +23,7 @@ const isOrganizer = computed(() => Boolean(props.song.suggestedBy?.isOrganizer))
 const author = computed(() => props.song.suggestedBy?.name || t('app.music.list.unknown'))
 // Phones show "Rosa F.": the line also carries the origin chip and the votes.
 const shortAuthor = computed(() => shortName(props.song.suggestedBy?.name) || t('app.music.list.unknown'))
-const voteClasses = computed(() => ['hit-44 relative h-[30px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-rose-600', voteTone.value])
+const voteClasses = computed(() => ['hit-44 relative h-[30px] shrink-0 items-center gap-1 rounded-full px-2 text-[13px] md:gap-1.5 md:px-2.5 font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-rose-600', voteTone.value])
 const votesLabel = computed(() => t('app.music.list.votesOf', { title: props.song.title, up: getUpVotes(props.song), down: getDownVotes(props.song) }))
 // The Spotify track id is what the player already embeds: the same id opens the song in Spotify.
 const spotifyUrl = computed(() => (props.song.platformId ? `https://open.spotify.com/track/${encodeURIComponent(props.song.platformId)}` : ''))
@@ -48,7 +48,7 @@ const items = computed(() => {
   >
     <!-- Phones: cover | title, artist, "por Rosa F." + origin + votes | menu. From md: position, cover, text, votes, play, menu. The right column stays free for the assistant button (fab-safe). -->
     <div
-      class="fab-safe grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2.5 py-2.5 pl-3 max-[359px]:grid-cols-[minmax(0,1fr)_44px] md:grid-cols-[28px_52px_minmax(0,1fr)_auto_40px_40px] md:gap-3 md:pl-3.5 lg:pr-3.5"
+      class="fab-safe grid grid-cols-[44px_minmax(0,1fr)_40px] items-center gap-2 py-2.5 pl-2.5 max-[359px]:grid-cols-[minmax(0,1fr)_40px] md:grid-cols-[28px_52px_minmax(0,1fr)_auto_40px_40px] md:gap-3 md:pl-3.5 lg:pr-3.5"
     >
       <span class="hidden text-center text-[13px] tabular-nums text-ink-500 md:block" data-testid="song-position">{{ position }}</span>
 
@@ -84,7 +84,7 @@ const items = computed(() => {
           />
         </p>
         <p class="truncate text-[13px] leading-tight text-ink-500" :title="`${props.song.artist} · ${props.song.album}`">{{ props.song.artist }} · {{ props.song.album }}</p>
-        <p class="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-tight text-ink-500">
+        <p class="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-tight text-ink-500 md:gap-1.5">
           <span class="min-w-0 truncate" :title="author">
             <span class="hidden md:inline">{{ t('app.music.list.suggestedBy', { name: author }) }}</span>
             <span class="md:hidden" data-testid="song-author-short">{{ t('app.music.list.by', { name: shortAuthor }) }}</span>
