@@ -132,18 +132,11 @@ describe('MenusView', () => {
     expect(badge.text()).toBe('6 asistentes')
     expect(badge.attributes('title')).toBe('Solo cuentan quienes confirmaron que asisten o están pendientes')
     const filters = wrapper.get('[data-testid=guest-filters]')
-    expect(filters.classes()).toEqual(expect.arrayContaining(['flex-nowrap', 'overflow-x-auto']))
+    expect(filters.classes()).toEqual(expect.arrayContaining(['flex-nowrap', 'w-max']))
+    expect(filters.element.parentElement.className).toContain('overflow-x-auto')
     expect(filters.findAll('[data-testid=guest-filter]').map(b => b.text().replace(/\s+/g, ' '))).toEqual(['Todos 6', 'Sin elegir 2', 'Ya eligieron 4'])
-    // The fade shows while there is more to slide and goes away at the end.
-    const el = filters.element
-    Object.defineProperty(el, 'clientWidth', { configurable: true, value: 200 })
-    Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 320 })
-    el.scrollLeft = 0
-    await filters.trigger('scroll')
-    expect(filters.classes()).not.toContain('is-end')
-    el.scrollLeft = 120
-    await filters.trigger('scroll')
-    expect(filters.classes()).toContain('is-end')
+    // The row is a kit scroller (UiScrollFade), so the "there is more" fade comes with it.
+    expect(filters.element.parentElement.parentElement.className).toContain('relative')
   })
 
   it('hides the summary (and the counts) when the summary cannot load, the page keeps working', async () => {

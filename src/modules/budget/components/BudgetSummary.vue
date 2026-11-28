@@ -100,7 +100,7 @@ const capPct = computed(() => (cap.value === null ? null : pct(cap.value)))
         {{ t('app.budget.summary.overpaid', { amount: money(overpaid.amount), n: overpaid.count }, overpaid.count) }}
       </button>
       <span v-if="totals.overdueCount" class="font-semibold text-danger-700">{{ t('app.budget.summary.overdue', { n: totals.overdueCount }, totals.overdueCount) }}</span>
-      <UiButton v-if="canEdit" class="ml-auto" variant="secondary" size="sm" @click="emit('cap')">
+      <UiButton v-if="canEdit" class="hit-44 relative ml-auto" variant="secondary" size="sm" @click="emit('cap')">
         {{ t(cap === null ? 'app.budget.summary.setCap' : 'app.budget.summary.changeCap') }}
       </UiButton>
     </div>

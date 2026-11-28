@@ -44,7 +44,7 @@ function noteOf(bar) {
           :data-row="row.id"
           @click="emit('select', row.id)"
         >
-          <span class="min-w-0 line-clamp-2 break-words text-sm text-ink-900">{{ row.name }}</span>
+          <span class="min-w-0 line-clamp-2 break-words text-sm text-ink-900" :title="row.name">{{ row.name }}</span>
           <span class="h-2 overflow-hidden rounded-full bg-cream-200 max-md:order-last max-md:col-span-2" aria-hidden="true">
             <span class="block h-full rounded-full" :class="FILL[row.bar.tone]" :style="{ width: `${row.bar.fill}%` }" data-testid="cat-fill" :data-tone="row.bar.tone"></span>
           </span>
