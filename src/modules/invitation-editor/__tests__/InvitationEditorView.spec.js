@@ -383,11 +383,12 @@ describe('InvitationEditorView', () => {
     expect(wrapper.get('[data-testid=editor-preview] [data-testid=hero-phone]').element).not.toBe(before)
   })
 
-  it('section rows compact below 360 px: stacked arrows, 40 px, uniform minimum height', async () => {
+  it('section rows: a grip below 768 px, the arrows from 768 px, a padlock on the cover, a bar that leaves the assistant button its row', async () => {
     await setup()
     const row = wrapper.get('[data-section=program]')
-    expect(row.get('[data-testid=move-up]').classes()).toEqual(expect.arrayContaining(['max-[360px]:h-10', 'max-[360px]:w-10', 'h-11', 'w-11']))
-    expect(row.get('[data-testid=move-down]').element.parentElement.className).toContain('max-[360px]:flex-col')
-    expect(row.get('[data-testid=section-controls]').element.parentElement.className).toContain('max-[360px]:min-h-20')
+    expect(row.get('[data-testid=drag-handle]').classes()).toEqual(expect.arrayContaining(['hit-44', 'md:hidden']))
+    expect(row.get('[data-testid=move-up]').element.parentElement.className).toContain('hidden md:flex')
+    expect(wrapper.get('[data-section=cover] [data-testid=section-fixed]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid=action-bar]').classes()).toEqual(expect.arrayContaining(['left-4', 'right-[4.5rem]']))
   })
 })

@@ -2746,6 +2746,10 @@ export default {
       closingLast: 'El cierre siempre va al final de la invitación.',
       moveUp: 'Subir {name}',
       moveDown: 'Bajar {name}',
+      reorder: 'Reordenar {name}',
+      reorderHint: 'Arrastra con el dedo o el ratón, o usa las flechas arriba y abajo para moverla.',
+      fixedAria: '{name} no se puede mover',
+      moved: '{name}: posición {position} de {total}',
       types: {
         cover: 'Portada',
         countdown: 'Cuenta regresiva',

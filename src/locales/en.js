@@ -2746,6 +2746,10 @@ export default {
       closingLast: 'The closing always stays at the end of the invitation.',
       moveUp: 'Move {name} up',
       moveDown: 'Move {name} down',
+      reorder: 'Reorder {name}',
+      reorderHint: 'Drag it with your finger or the mouse, or use the up and down arrow keys to move it.',
+      fixedAria: '{name} cannot be moved',
+      moved: '{name}: position {position} of {total}',
       types: {
         cover: 'Cover',
         countdown: 'Countdown',

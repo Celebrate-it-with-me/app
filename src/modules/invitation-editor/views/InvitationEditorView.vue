@@ -49,11 +49,14 @@ function notify(note) {
 const editor = useInvitationEditor(() => eventId.value, { notify })
 const { data, loading, loadError, fields, groups, sections, fieldErrors, saveStatus, sectionState, lastSavedAt } = editor
 
-// Below 1280 px the Vista previa / Publicar bar floats near the bottom and the assistant's button lifts above it (shared registry).
+// Below 1280 px the Vista previa / Publicar bar floats near the bottom. On phones the assistant's button shares its row
+// (the bar leaves 72 px free on the right: `inline`); from 1024 px the bar is sticky in the form column and the button lifts above it.
 const wide = useMinWidth(1280, false)
+const desktopBar = useMinWidth(1024, false)
 const barRef = ref(null)
 const actionBar = computed(() => barRef.value?.$el ?? null)
-useFloatingBarSpace(actionBar)
+useFloatingBarSpace(computed(() => (desktopBar.value ? null : actionBar.value)), { inline: true })
+useFloatingBarSpace(computed(() => (desktopBar.value ? actionBar.value : null)))
 
 const online = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
 const setOnline = () => (online.value = navigator.onLine)
@@ -184,7 +187,7 @@ function onImageChanged(id, value) {
             <h2 id="ie-sections-title" class="font-heading text-xl text-ink-900">{{ t('invitationEditor.sections.title') }}</h2>
             <p class="text-sm text-ink-500">{{ t('invitationEditor.sections.hint') }}</p>
           </div>
-          <SectionsList :sections="sections" :read-only="readOnly" :busy="sectionState === 'saving'" @toggle="editor.toggleSection" @move="editor.shiftSection" />
+          <SectionsList :sections="sections" :read-only="readOnly" :busy="sectionState === 'saving'" @toggle="editor.toggleSection" @move="editor.shiftSection" @reorder="editor.reorderSection" />
         </section>
         <EditorActionBar v-if="!wide" ref="barRef" :event-id="eventId" :overrides="overrides" :disabled="readOnly" :busy="hasPendingWork" />
       </div>
