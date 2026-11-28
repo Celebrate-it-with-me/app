@@ -190,10 +190,10 @@ async function download() {
   <UiPage>
     <UiPageHeader :title="t('app.budget.title')" :subtitle="t('app.budget.subtitle')">
       <template #actions>
-        <div class="flex w-full gap-2 md:w-auto">
-          <UiButton v-if="summary && store.items.length" class="flex-1 whitespace-nowrap md:flex-none" variant="secondary" @click="download">
+        <div class="flex w-full gap-2 fab-safe md:w-auto">
+          <UiButton v-if="summary && store.items.length" class="flex-1 whitespace-nowrap max-[399px]:w-11 max-[399px]:flex-none max-[399px]:px-0 md:flex-none" variant="secondary" :aria-label="t('app.budget.export')" data-testid="download-button" @click="download">
             <Download class="h-4 w-4" aria-hidden="true" />
-            {{ t('app.budget.export') }}
+            <span class="max-[399px]:sr-only">{{ t('app.budget.export') }}</span>
           </UiButton>
           <UiButton v-if="canEdit" class="flex-1 whitespace-nowrap md:flex-none" @click="openItem()">
             <Plus class="h-4 w-4" aria-hidden="true" />
@@ -237,7 +237,7 @@ async function download() {
         </div>
         <p v-if="overpaidOnly" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-danger-50 px-3.5 py-2.5 text-sm text-danger-700" role="status" data-testid="overpaid-filter">
           {{ t('app.budget.overpaidFilter') }}
-          <button type="button" class="touch-target relative font-semibold underline underline-offset-4" @click="overpaidOnly = false">{{ t('app.budget.overpaidClear') }}</button>
+          <button type="button" class="hit-44 relative font-semibold underline underline-offset-4" @click="overpaidOnly = false">{{ t('app.budget.overpaidClear') }}</button>
         </p>
 
         <p v-if="!visible.length" class="mt-8 text-center text-ink-500">{{ t('app.budget.noResults') }}</p>

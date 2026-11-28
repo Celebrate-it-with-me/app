@@ -20,6 +20,16 @@ const tile = (w, key) => w.get(`[data-tile=${key}]`).text()
 describe('BudgetSummary', () => {
   beforeEach(() => setLocale('es'))
 
+  it('sizes the figures fluidly and never truncates them', () => {
+    const w = mountIt()
+    for (const key of ['owed', 'paid', 'remaining', 'cap']) {
+      const value = w.get(`[data-tile=${key}] dd`)
+      expect(value.classes()).toContain('whitespace-nowrap')
+      expect(value.classes()).toContain('text-[clamp(18px,6vw,26px)]')
+      expect(value.classes()).not.toContain('truncate')
+    }
+  })
+
   it('shows the four figures of Valentina: 18,530 / 16,830 (81 %) / 3,600 / cap superado', () => {
     const w = mountIt()
     expect(tile(w, 'owed')).toContain('$18,530')
