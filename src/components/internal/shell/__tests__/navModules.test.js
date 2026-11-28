@@ -20,10 +20,12 @@ describe('buildNavSections', () => {
     expect(first.items.map(i => i.key)).toEqual(['home', 'invitation'])
   })
 
-  it('does not draw the deferred seating module anywhere, but keeps its view for the unlock screen (ORG-017)', () => {
-    const keys = buildNavSections(modules).flatMap(s => s.items.map(i => i.key))
-    expect(keys).not.toContain('seating')
+  it('draws the seating module like any other paid extra, locked when the plan lacks it', () => {
+    const items = buildNavSections(modules).flatMap(s => s.items)
+    expect(items.find(i => i.key === 'seating')).toMatchObject({ state: 'locked', to: '/dashboard/unlock/seating' })
     expect(MODULE_VIEWS.seating.to).toBe('/dashboard/seating')
+    const active = buildNavSections([mod('seating', 'extras', 20)]).flatMap(s => s.items)
+    expect(active.find(i => i.key === 'seating')).toMatchObject({ state: 'active', to: '/dashboard/seating' })
   })
 
   it('does not draw "Mi plan" anywhere: it lives in the floating guide, the route stays', () => {
