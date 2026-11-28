@@ -333,7 +333,7 @@ describe('Roster on wide screens: table', () => {
     const grids = [...table.querySelectorAll('[role="row"]')].map(r => r.className.match(/grid-cols-\[[^\]]+\]/)?.[0])
     expect(grids).toHaveLength(4)
     expect(new Set(grids).size).toBe(1)
-    expect(grids[0]).toBe('grid-cols-[minmax(0,1fr)_130px_130px_80px_48px]')
+    expect(grids[0]).toBe('grid-cols-[minmax(0,1fr)_130px_110px_80px_48px]')
     expect(table.querySelectorAll('[role="rowgroup"] [role="row"]')).toHaveLength(3)
   })
 

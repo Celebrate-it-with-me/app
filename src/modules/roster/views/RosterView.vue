@@ -484,7 +484,7 @@ async function copyLink(family) {
           :key="chip.value"
           type="button"
           :aria-pressed="delivery === chip.value"
-          class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+          class="hit-44 relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
           :class="delivery === chip.value ? 'border-ink-900 bg-ink-900 text-white' : chip.value === 'problem' && chip.count ? 'border-danger-500/40 bg-danger-50 text-danger-700 hover:bg-danger-50' : 'border-line-strong bg-white text-ink-700 hover:bg-cream-100'"
           @click="toggleChip(chip.value)"
         >
