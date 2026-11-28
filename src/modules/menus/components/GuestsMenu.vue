@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download, Users } from 'lucide-vue-next'
 import { UiButton, UiSelect, UiPagination, UiEmptyState, UiSkeleton, useToast } from '@/ui'
@@ -14,6 +14,28 @@ const toast = useToast()
 const menuStore = useMenusStore()
 const userStore = useUserStore()
 const reloading = ref(false)
+
+// The fade on the right edge says "there is more to slide"; it goes away once the end is reached.
+const scroller = ref(null)
+const atEnd = ref(true)
+const updateEnd = () => {
+  const el = scroller.value
+  if (!el) return
+  atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+}
+let observer = null
+onMounted(() => {
+  updateEnd()
+  window.addEventListener('resize', updateEnd)
+  if (typeof ResizeObserver !== 'undefined' && scroller.value) {
+    observer = new ResizeObserver(updateEnd)
+    observer.observe(scroller.value)
+  }
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateEnd)
+  observer?.disconnect()
+})
 const exporting = ref(false)
 
 const perPageOptions = PER_PAGE_OPTIONS.map(n => ({ value: n, label: String(n) }))
@@ -81,6 +103,8 @@ const COURSES = [
 const choicesOf = guest => COURSES.map(c => ({ label: t(c.label), value: chosenName(guest[c.key]) })).filter(c => c.value)
 const emptyList = computed(() => !menuStore.guestsMenu.length)
 const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'all')
+// The chips change width with their counters.
+watch(() => [menuStore.summary, emptyList.value], () => nextTick(updateEnd), { deep: true })
 </script>
 
 <template>
@@ -94,7 +118,16 @@ const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'a
   </UiEmptyState>
 
   <div v-else>
-    <div class="flex flex-wrap items-center gap-2 fab-safe" role="group" :aria-label="t('app.menus.filtersLabel')">
+    <div class="flex flex-col gap-2 fab-safe md:flex-row md:items-center">
+      <div
+        ref="scroller"
+        class="guest-chips no-scrollbar flex min-w-0 flex-nowrap gap-2 overflow-x-auto py-0.5 pr-6 md:flex-1"
+        :class="{ 'is-end': atEnd }"
+        role="group"
+        :aria-label="t('app.menus.filtersLabel')"
+        data-testid="guest-filters"
+        @scroll.passive="updateEnd"
+      >
       <button
         v-for="filter in filters"
         :key="filter.value"
@@ -102,7 +135,7 @@ const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'a
         data-testid="guest-filter"
         :aria-pressed="menuStore.guestsFilter === filter.value"
         :class="[
-          'touch-target relative inline-flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-rose-600',
+          'hit-44 relative inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-rose-600',
           menuStore.guestsFilter === filter.value ? 'border-ink-900 bg-ink-900 text-white' : 'border-cream-300 bg-white text-ink-700 hover:bg-cream-100'
         ]"
         @click="onFilter(filter.value)"
@@ -110,7 +143,8 @@ const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'a
         {{ filter.label }}
         <span v-if="filter.count !== null" class="tabular-nums opacity-70">{{ filter.count }}</span>
       </button>
-      <UiButton variant="secondary" size="sm" class="ml-auto shrink-0" :loading="exporting" @click="exportMenu">
+      </div>
+      <UiButton variant="secondary" size="sm" class="shrink-0 self-start md:ml-auto" :loading="exporting" @click="exportMenu">
         <Download class="h-4 w-4" aria-hidden="true" />
         {{ t('app.menus.export') }}
       </UiButton>
@@ -166,3 +200,14 @@ const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'a
     </div>
   </div>
 </template>
+
+<style scoped>
+.guest-chips {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.guest-chips.is-end {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+</style>

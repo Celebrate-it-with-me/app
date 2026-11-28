@@ -82,7 +82,7 @@ const cards = computed(() => menuStore.menus)
           <button
             type="button"
             data-testid="menu-details"
-            class="relative text-[13px] font-semibold text-rose-700 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600 touch-target"
+            class="hit-44 relative text-[13px] font-semibold text-rose-700 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600"
             @click="goToMenu(menu)"
           >
             {{ t('app.menus.viewDetails') }}
@@ -94,7 +94,7 @@ const cards = computed(() => menuStore.menus)
             <button
               type="button"
               data-testid="menu-more"
-              class="touch-target relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
+              class="hit-44 relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
               :aria-label="t('app.menus.moreFor', { name: menu.title })"
             >
               <MoreHorizontal class="h-5 w-5" aria-hidden="true" />

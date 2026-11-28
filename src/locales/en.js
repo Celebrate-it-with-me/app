@@ -1097,7 +1097,8 @@ export default {
       add: 'Add menu',
       optionsTitle: 'Menu options',
       guestsTitle: 'Guest selections',
-      guestCount: '{n} guest | {n} guests',
+      guestCount: '{n} attendee | {n} attendees',
+      guestCountHint: 'Only guests who confirmed or are still pending are counted',
       emptyTitle: 'No menus yet',
       emptyText: 'Add your first menu so guests can pick their dish when they confirm.',
       noDescription: 'No description',
@@ -1170,7 +1171,7 @@ export default {
       chosenByNobody: 'Nobody yet',
       nobodyYet: 'Nobody yet',
       summaryRatio: '{responded} of {total}',
-      summaryLabel: 'guest has chosen their menu | guests have chosen their menu',
+      summaryLabel: 'attendee has chosen their menu | attendees have chosen their menu',
       summaryProgress: 'Guests who have chosen their menu',
       filtersLabel: 'Filter the choices list',
       filters: {

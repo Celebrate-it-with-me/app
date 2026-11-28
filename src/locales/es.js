@@ -1097,7 +1097,8 @@ export default {
       add: 'Añadir menú',
       optionsTitle: 'Opciones de menú',
       guestsTitle: 'Elecciones de los invitados',
-      guestCount: '{n} invitado | {n} invitados',
+      guestCount: '{n} asistente | {n} asistentes',
+      guestCountHint: 'Solo cuentan quienes confirmaron que asisten o están pendientes',
       emptyTitle: 'Aún no hay menús',
       emptyText: 'Agrega tu primer menú para que los invitados elijan su plato al confirmar.',
       noDescription: 'Sin descripción',
@@ -1170,7 +1171,7 @@ export default {
       chosenByNobody: 'Nadie todavía',
       nobodyYet: 'Nadie todavía',
       summaryRatio: '{responded} de {total}',
-      summaryLabel: 'invitado ya eligió su menú | invitados ya eligieron su menú',
+      summaryLabel: 'asistente ya eligió su menú | asistentes ya eligieron su menú',
       summaryProgress: 'Invitados que ya eligieron su menú',
       filtersLabel: 'Filtrar la lista de elecciones',
       filters: {
