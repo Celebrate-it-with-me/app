@@ -1,7 +1,34 @@
-export const STATUS_TONE = { visible: 'success', pending: 'warning', hidden: 'danger' }
-export const STATUS_FILTERS = ['all', 'visible', 'pending', 'hidden']
-export const SORTS = ['newest', 'oldest', 'pinned']
+export const STATUS_TONE = { visible: 'success', pending_review: 'warning', hidden: 'danger' }
+export const SORTS = ['newest', 'oldest']
 export const MAX_LENGTH = 2000
+
+/** The filter chips, in display order. `pending` is only shown when the API reports comments awaiting review. */
+export const FILTERS = ['all', 'visible', 'hidden', 'pending', 'pinned', 'favorites']
+
+/** Query params the list endpoint understands for each chip (the server filters; the panel never filters locally). */
+const FILTER_PARAMS = {
+  all: {},
+  visible: { status: 'visible' },
+  hidden: { status: 'hidden' },
+  pending: { status: 'pending_review' },
+  pinned: { pinned: 1 },
+  favorites: { favorite: 1 }
+}
+
+export const filterParams = filter => FILTER_PARAMS[filter] ?? {}
+
+/** Reads `meta.counts` of the list response into the shape the chips use (zeros when missing). */
+export function normalizeCounts(counts) {
+  const c = counts || {}
+  return {
+    all: c.total ?? 0,
+    visible: c.visible ?? 0,
+    hidden: c.hidden ?? 0,
+    pending: c.pendingReview ?? 0,
+    pinned: c.pinned ?? 0,
+    favorites: c.favorites ?? 0
+  }
+}
 
 export const statusKey = status => {
   const s = (status || '').toLowerCase()
@@ -9,31 +36,6 @@ export const statusKey = status => {
 }
 
 export const statusTone = status => STATUS_TONE[statusKey(status)] || 'neutral'
-
-/** Client-side search, status filter and sort over normalized comments. */
-export function filterComments(list, { search = '', status = 'all', sort = 'newest' } = {}) {
-  let result = [...(list || [])]
-
-  const q = search.trim().toLowerCase()
-  if (q) {
-    result = result.filter(c => (c.authorName || '').toLowerCase().includes(q) || (c.comment || '').toLowerCase().includes(q))
-  }
-
-  if (status !== 'all') {
-    result = result.filter(c => (c.status || '').toLowerCase() === status)
-  }
-
-  result.sort((a, b) => {
-    if (sort === 'pinned') {
-      if (a.is_pinned && !b.is_pinned) return -1
-      if (!a.is_pinned && b.is_pinned) return 1
-    }
-    const diff = new Date(b.created_at) - new Date(a.created_at)
-    return sort === 'oldest' ? -diff : diff
-  })
-
-  return result
-}
 
 /** Validation for the new-comment form. Returns an i18n key or ''. */
 export function commentError(text) {

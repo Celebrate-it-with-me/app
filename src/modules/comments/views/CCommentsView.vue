@@ -1,15 +1,15 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MessageCircle, Plus, Search, SearchX } from 'lucide-vue-next'
-import { UiPageHeader, UiCard, UiButton, UiSelect, UiSkeleton, UiEmptyState, UiModal, UiPage } from '@/ui'
+import { MessageCircle, Plus, SearchX } from 'lucide-vue-next'
+import { UiPageHeader, UiCard, UiButton, UiSkeleton, UiEmptyState, UiModal, UiPage } from '@/ui'
 import { useEventCommentsStore } from '@/modules/comments/stores/useEventCommentsStore'
 import { useCommentsAdminController } from '@/modules/comments/composables/useCommentsAdminController'
 import ModuleTemplateGate from '@/modules/template-picker/components/ModuleTemplateGate.vue'
 import CommentRow from '../components/CommentRow.vue'
 import CommentDetails from '../components/CommentDetails.vue'
 import CommentFormModal from '../components/CommentFormModal.vue'
-import { SORTS, STATUS_FILTERS } from '../utils/comments'
+import CommentFilters from '../components/CommentFilters.vue'
 
 const { t } = useI18n()
 const commentsStore = useEventCommentsStore()
@@ -20,7 +20,9 @@ const normalizeComment = c => ({
   authorName: c.author?.name || t('app.comments.anonymous'),
   is_pinned: c.isPinned || false,
   is_favorite: c.isFavorite || false,
-  created_at: c.created_at || new Date().toISOString()
+  // The instant comes as ISO in `createdAtIso`; never invent "now" when it is missing (`createdAt` is humanized text).
+  created_at: c.createdAtIso || c.created_at || '',
+  created_label: c.createdAt || ''
 })
 
 const ctrl = useCommentsAdminController({ store: commentsStore, normalizeComment })
@@ -33,16 +35,18 @@ const {
   selectedCommentId,
   selectedComment,
   searchQuery,
-  statusFilter,
+  filter,
   sortOrder,
+  counts,
+  filtersActive,
+  loaded,
   eventComments,
-  filteredComments,
   hasMore,
   authorLabel
 } = ctrl
 
-const statusOptions = computed(() => STATUS_FILTERS.map(value => ({ value, label: t(`app.comments.status.${value}`) })))
-const sortOptions = computed(() => SORTS.map(value => ({ value, label: t(`app.comments.sort.${value}`) })))
+// "No comments yet" only when the event really has none: a filter or search that matches nothing keeps the filters.
+const isEmpty = computed(() => loaded.value && !eventComments.value.length && !filtersActive.value && !counts.value.all)
 
 // Details live in a side column on desktop and in a sheet on phones.
 const desktop = ref(true)
@@ -73,49 +77,37 @@ onBeforeUnmount(() => media?.removeEventListener('change', syncMedia))
     </UiPageHeader>
     <ModuleTemplateGate module="comments" />
 
-    <div v-if="loading && !eventComments.length" class="mt-6 space-y-3">
+    <div v-if="!loaded" class="mt-6 space-y-3">
       <UiSkeleton class="h-24" />
       <UiSkeleton class="h-24" />
       <UiSkeleton class="h-24" />
     </div>
 
-    <UiEmptyState v-else-if="!eventComments.length" class="mt-8" :title="t('app.comments.emptyTitle')" :description="t('app.comments.emptyText')">
+    <UiEmptyState v-else-if="isEmpty" class="mt-8" :title="t('app.comments.emptyTitle')" :description="t('app.comments.emptyText')">
       <template #icon><MessageCircle class="h-6 w-6" aria-hidden="true" /></template>
       <UiButton @click="ctrl.openCreate()">{{ t('app.comments.addFirst') }}</UiButton>
     </UiEmptyState>
 
     <template v-else>
-      <div class="mt-5 grid gap-3 sm:grid-cols-[1fr_12rem_12rem]">
-        <div class="relative">
-          <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" aria-hidden="true" />
-          <input
-            v-model="searchQuery"
-            type="search"
-            autocomplete="off"
-            :aria-label="t('app.comments.search')"
-            :placeholder="t('app.comments.search')"
-            class="h-11 w-full rounded-xl border border-line-strong bg-white pl-10 pr-3 text-base text-ink-900 placeholder:text-ink-500 focus-visible:outline-2 focus-visible:outline-rose-600"
-          />
-        </div>
-        <UiSelect v-model="statusFilter" :options="statusOptions" :aria-label="t('app.comments.statusLabel')" />
-        <UiSelect v-model="sortOrder" :options="sortOptions" :aria-label="t('app.comments.sortLabel')" />
-      </div>
+      <CommentFilters v-model:search="searchQuery" v-model:filter="filter" v-model:sort="sortOrder" :counts="counts" />
 
-      <div class="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div class="lg:col-span-5">
-          <UiCard padding="none" class="overflow-hidden">
-            <UiEmptyState v-if="!filteredComments.length" compact :title="t('app.comments.noResultsTitle')" :description="t('app.comments.noResultsText')">
+      <div class="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(340px,1fr)_minmax(0,1.15fr)]">
+        <div class="min-w-0">
+          <UiCard padding="none" class="overflow-hidden transition-opacity" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
+            <UiEmptyState v-if="!eventComments.length" compact :title="t('app.comments.noResultsTitle')" :description="t('app.comments.noResultsText')">
               <template #icon><SearchX class="h-6 w-6" aria-hidden="true" /></template>
             </UiEmptyState>
             <template v-else>
               <CommentRow
-                v-for="comment in filteredComments"
+                v-for="comment in eventComments"
                 :key="comment.id"
                 :comment="comment"
                 :selected="desktop && selectedCommentId === comment.id"
                 @select="ctrl.selectComment"
                 @toggle-pin="ctrl.togglePin"
                 @toggle-favorite="ctrl.toggleFavorite"
+                @update-status="ctrl.updateStatus"
+                @delete="ctrl.askDelete"
               />
             </template>
           </UiCard>
@@ -124,7 +116,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', syncMedia))
           </UiButton>
         </div>
 
-        <UiCard v-if="desktop && selectedComment" class="lg:sticky lg:top-4 lg:col-span-7">
+        <UiCard v-if="desktop && selectedComment" class="lg:sticky lg:top-4">
           <CommentDetails
             :comment="selectedComment"
             :author-label="authorLabel"

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MoreHorizontal, Pin, Star } from 'lucide-vue-next'
+import { Eye, EyeOff, MoreHorizontal, Pin, Star, Trash2 } from 'lucide-vue-next'
 import { UiAvatar, UiBadge, UiButton, UiDropdown } from '@/ui'
 import { statusKey, statusTone } from '../utils/comments'
 import { useEventDateTime } from '@/composables/useEventDateTime'
@@ -10,12 +10,22 @@ const props = defineProps({
   comment: { type: Object, required: true },
   selected: { type: Boolean, default: false }
 })
-const emit = defineEmits(['select', 'toggle-pin', 'toggle-favorite'])
+const emit = defineEmits(['select', 'toggle-pin', 'toggle-favorite', 'update-status', 'delete'])
 const { t } = useI18n()
 // A comment's moment is an instant: shown in the event's zone, 12 h (empty when the API does not send a date).
 const { format } = useEventDateTime()
 
+// Date and time (a comment from two weeks ago must not look like today's); the API's own text when there is no ISO.
+const when = computed(() => format(props.comment.created_at, 'dayTime') || props.comment.created_label || '')
+
+const isVisible = computed(() => statusKey(props.comment.status) === 'visible')
+
 const items = computed(() => [
+  {
+    label: t(isVisible.value ? 'app.comments.hideFromInvitation' : 'app.comments.showInInvitation'),
+    icon: isVisible.value ? EyeOff : Eye,
+    onSelect: () => emit('update-status', { id: props.comment.id, status: isVisible.value ? 'hidden' : 'visible' })
+  },
   {
     label: t(props.comment.is_pinned ? 'app.comments.unpin' : 'app.comments.pin'),
     icon: Pin,
@@ -25,36 +35,49 @@ const items = computed(() => [
     label: t(props.comment.is_favorite ? 'app.comments.unfavorite' : 'app.comments.favorite'),
     icon: Star,
     onSelect: () => emit('toggle-favorite', props.comment)
+  },
+  {
+    label: t('app.comments.deleteShort'),
+    icon: Trash2,
+    danger: true,
+    separator: true,
+    onSelect: () => emit('delete', props.comment)
   }
 ])
 </script>
 
 <template>
-  <div class="fab-safe flex items-start gap-1 border-b border-line last:border-0" :class="selected ? 'bg-rose-50' : ''">
+  <div class="fab-safe grid grid-cols-[minmax(0,1fr)_36px] items-start gap-x-1 border-b border-line py-3.5 pl-3.5 last:border-0" :class="selected ? 'bg-rose-50' : ''">
     <button
       type="button"
-      class="flex min-h-11 min-w-0 flex-1 items-start gap-3 p-4 text-left focus-visible:outline-2 focus-visible:outline-rose-600"
+      class="grid min-w-0 grid-cols-[32px_minmax(0,1fr)] items-start gap-x-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
       :aria-label="t('app.comments.open', { name: comment.authorName })"
       :aria-current="selected ? 'true' : undefined"
       @click="emit('select', comment.id)"
     >
-      <UiAvatar :name="comment.authorName" class="shrink-0" />
-      <span class="min-w-0 flex-1">
-        <span class="flex items-center justify-between gap-2">
-          <span class="truncate font-medium text-ink-900">{{ comment.authorName }}</span>
-          <span class="shrink-0 text-xs text-ink-500">{{ format(comment.created_at, 'time') }}</span>
+      <UiAvatar :name="comment.authorName" size="sm" />
+      <span class="min-w-0">
+        <span class="flex flex-col lg:flex-row lg:items-baseline lg:justify-between lg:gap-3">
+          <span class="break-words text-[15px] font-semibold text-ink-900" data-testid="author">{{ comment.authorName }}</span>
+          <time v-if="when" class="shrink-0 text-xs text-ink-500" :datetime="comment.created_at || undefined">{{ when }}</time>
         </span>
-        <span class="mt-0.5 line-clamp-2 block text-sm text-ink-700">{{ comment.comment }}</span>
-        <span class="mt-2 flex items-center gap-2">
+        <span class="mt-1.5 line-clamp-3 block break-words text-sm text-ink-700">{{ comment.comment }}</span>
+        <span class="mt-2 flex flex-wrap items-center gap-1.5">
           <UiBadge :tone="statusTone(comment.status)" size="sm" dot>{{ t(`app.comments.status.${statusKey(comment.status)}`) }}</UiBadge>
-          <Pin v-if="comment.is_pinned" class="h-4 w-4 text-gold-700" :aria-label="t('app.comments.pinned')" role="img" />
-          <Star v-if="comment.is_favorite" class="h-4 w-4 text-rose-600" :aria-label="t('app.comments.favorited')" role="img" />
+          <span v-if="comment.is_pinned" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-warning-50 px-2 text-[11px] font-semibold text-warning-700" data-testid="chip-pinned">
+            <Pin class="h-3 w-3" aria-hidden="true" />
+            {{ t('app.comments.pinned') }}
+          </span>
+          <span v-if="comment.is_favorite" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-rose-50 px-2 text-[11px] font-semibold text-rose-700" data-testid="chip-favorite">
+            <Star class="h-3 w-3" aria-hidden="true" />
+            {{ t('app.comments.favorited') }}
+          </span>
         </span>
       </span>
     </button>
     <UiDropdown :items="items">
       <template #trigger>
-        <UiButton variant="ghost" size="sm" icon class="mr-1 mt-3" :aria-label="t('app.comments.actions', { name: comment.authorName })">
+        <UiButton variant="ghost" size="sm" icon class="touch-target relative -mr-1.5 h-9 w-9 self-start" :aria-label="t('app.comments.actions', { name: comment.authorName })">
           <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
         </UiButton>
       </template>

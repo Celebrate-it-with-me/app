@@ -14,6 +14,10 @@ export const useEventCommentsStore = defineStore('eventCommentsStore', {
     pageSelected: 1,
     perPage: 10,
     searchValue: '',
+    // Server-side list query: { status?, pinned?, favorite?, sort? } (filter chips and order of the panel).
+    query: {},
+    // `meta.counts` of the last list response: totals of the whole event, regardless of the active filter.
+    counts: null,
     totalPages: 1,
     mode: 'create'
   }),
@@ -104,10 +108,12 @@ export const useEventCommentsStore = defineStore('eventCommentsStore', {
         eventId: userStore.activeEvent,
         currentPage: this.pageSelected,
         perPage: this.perPage,
-        search: this.searchValue
+        search: this.searchValue,
+        ...this.query
       })
 
       if (response.status === 200) {
+        if (response.data?.meta?.counts) this.counts = response.data.meta.counts
         if (this.pageSelected === 1) {
           this.eventComments = response.data?.data || []
         } else {
