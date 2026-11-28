@@ -84,8 +84,9 @@ const items = computed(() => {
           />
         </p>
         <p class="truncate text-[13px] leading-tight text-ink-500" :title="`${props.song.artist} · ${props.song.album}`">{{ props.song.artist }} · {{ props.song.album }}</p>
-        <p class="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-tight text-ink-500 md:gap-1.5">
-          <span class="min-w-0 truncate" :title="author">
+        <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-xs leading-tight text-ink-500 md:flex-nowrap md:gap-1.5">
+          <!-- Phones: the name never ends in an ellipsis; when the line is too narrow (320) the votes chip drops to the next line. -->
+          <span class="min-w-0 whitespace-nowrap md:truncate" :title="author">
             <span class="hidden md:inline">{{ t('app.music.list.suggestedBy', { name: author }) }}</span>
             <span class="md:hidden" data-testid="song-author-short">{{ t('app.music.list.by', { name: shortAuthor }) }}</span>
           </span>

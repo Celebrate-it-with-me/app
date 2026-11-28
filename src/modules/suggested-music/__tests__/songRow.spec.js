@@ -199,6 +199,13 @@ describe('SuggestedMusicSongItem on phones', () => {
     expect(mountItem().get('[data-testid=song-row]').classes()).not.toContain('bg-gold-100')
   })
 
+  it('the third line wraps instead of cutting the name: the votes chip drops first', () => {
+    const line = mountItem().get('[data-testid=song-origin]').element.parentElement
+    expect(line.className).toEqual(expect.stringContaining('flex-wrap'))
+    expect(line.className).toEqual(expect.stringContaining('md:flex-nowrap'))
+    expect(line.firstElementChild.className).toEqual(expect.stringContaining('whitespace-nowrap'))
+  })
+
   it('an organizer or an unknown suggester still reads well', () => {
     expect(mountItem({ song: song({ suggestedBy: { name: 'Marisol', isOrganizer: true } }) }).get('[data-testid=song-author-short]').text()).toBe('por Marisol')
     expect(mountItem({ song: song({ suggestedBy: null }) }).get('[data-testid=song-author-short]').text()).toBe('por alguien')
