@@ -209,6 +209,23 @@ describe('InvitationEditorView', () => {
     expect(change.attributes('disabled')).toBeDefined()
   })
 
+  it('a drop from the drag handle saves the new position once, and a drop where it started saves nothing', async () => {
+    await setup()
+    const list = wrapper.findComponent({ name: 'SectionsList' })
+    list.vm.$emit('reorder', 'program', 1) // already there
+    await flushPromises()
+    expect(svc.saveSections).not.toHaveBeenCalled()
+    list.vm.$emit('reorder', 'program', 2)
+    await flushPromises()
+    expect(svc.saveSections).toHaveBeenCalledTimes(1)
+    expect(svc.saveSections).toHaveBeenCalledWith(7, [
+      { type: 'cover', enabled: true, order: 1 },
+      { type: 'gallery', enabled: false, order: 2 },
+      { type: 'program', enabled: true, order: 3 },
+      { type: 'rsvp', enabled: true, order: 4 }
+    ])
+  })
+
   it('toggles and moves sections with PATCH sections, keeping the cover first', async () => {
     await setup()
     const program = wrapper.get('[data-section=program]')
