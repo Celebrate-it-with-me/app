@@ -70,7 +70,7 @@ const items = computed(() => [
         </template>
       </UiDropdown>
     </div>
-    <p class="col-span-2 col-start-2 mt-1.5 line-clamp-3 break-words text-sm text-ink-700">{{ comment.comment }}</p>
+    <p class="col-span-2 col-start-2 mt-1.5 line-clamp-3 break-words text-sm text-ink-700" :title="comment.comment">{{ comment.comment }}</p>
     <span class="col-span-2 col-start-2 mt-2 flex flex-wrap items-center gap-1.5">
       <UiBadge :tone="statusTone(comment.status)" size="sm" dot>{{ t(`app.comments.status.${statusKey(comment.status)}`) }}</UiBadge>
       <span v-if="comment.is_pinned" class="inline-flex h-[22px] items-center gap-1 rounded-full bg-warning-50 px-2 text-[11px] font-semibold text-warning-700" data-testid="chip-pinned">
