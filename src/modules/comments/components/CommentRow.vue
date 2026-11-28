@@ -44,7 +44,7 @@ const items = computed(() => [
 </script>
 
 <template>
-  <div class="fab-safe grid grid-cols-[minmax(0,1fr)_36px] items-start gap-x-1 border-b border-line py-3.5 pl-3.5 pr-3.5 last:border-0" :class="selected ? 'bg-rose-50' : ''">
+  <div class="fab-safe grid grid-cols-[minmax(0,1fr)_36px] items-start gap-x-1 border-b border-line py-3.5 pl-3.5 last:border-0" :class="selected ? 'bg-rose-50' : ''">
     <button
       type="button"
       class="grid min-w-0 grid-cols-[32px_minmax(0,1fr)] items-start gap-x-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600"
