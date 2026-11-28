@@ -157,7 +157,7 @@ const ask = action => (confirming.value = action)
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_270px]">
           <UiCard :title="t('app.saveTheDate.settingsTitle')" heading-level="h2">
             <template #actions>
-              <UiButton class="lg:hidden" variant="secondary" size="sm" data-testid="std-preview-open" @click="previewOpen = true">
+              <UiButton class="hit-44 relative lg:hidden" variant="secondary" size="sm" data-testid="std-preview-open" @click="previewOpen = true">
                 <Eye class="h-4 w-4" aria-hidden="true" />
                 {{ t('app.saveTheDate.preview.open') }}
               </UiButton>

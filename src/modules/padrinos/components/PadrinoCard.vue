@@ -95,7 +95,7 @@ const menu = computed(() => {
     </div>
 
     <div class="mt-auto flex flex-nowrap items-center gap-2 pt-3 md:flex-wrap">
-      <UiButton v-if="canEdit" class="min-w-0 flex-1 md:flex-none" size="sm" :variant="padrino.commitments.length ? 'secondary' : 'primary'" @click="emit('commitments', padrino)">
+      <UiButton v-if="canEdit" class="hit-44 relative min-w-0 flex-1 md:flex-none" size="sm" :variant="padrino.commitments.length ? 'secondary' : 'primary'" @click="emit('commitments', padrino)">
         <HandHeart class="h-4 w-4 shrink-0" aria-hidden="true" />
         <span class="truncate">{{ t(padrino.commitments.length ? 'app.padrinos.changeCommitments' : 'app.padrinos.addCommitments') }}</span>
       </UiButton>

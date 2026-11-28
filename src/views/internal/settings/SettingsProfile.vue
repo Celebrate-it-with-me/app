@@ -172,7 +172,7 @@ const removePhoto = async () => {
         <template #hint>
           <i18n-t keypath="account.profile.emailHint" scope="global">
             <template #email>
-              <a :href="mailto" class="font-medium text-rose-700 underline underline-offset-2" data-testid="email-change-link">{{ SUPPORT_EMAIL }}</a>
+              <a :href="mailto" class="hit-44 relative font-medium text-rose-700 underline underline-offset-2" data-testid="email-change-link">{{ SUPPORT_EMAIL }}</a>
             </template>
           </i18n-t>
         </template>
