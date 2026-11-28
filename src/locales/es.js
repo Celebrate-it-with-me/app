@@ -1007,11 +1007,12 @@ export default {
         pdf: 'PDF (.pdf)'
       },
       stats: {
-        songs: 'Canciones',
-        votes: 'Votos',
-        top: 'Canción favorita',
-        noTop: 'Aún no hay',
-        guests: 'Sugeridas por invitados'
+        songs: 'canción | canciones',
+        votes: 'voto | votos',
+        top: 'Favorita',
+        noTop: 'aún no hay',
+        goTop: 'Ir a la canción favorita: {title}',
+        guests: 'sugerida por invitados | sugeridas por invitados'
       },
       search: {
         title: 'Buscar y agregar canciones',
@@ -1237,6 +1238,8 @@ export default {
       pin: 'Fijar arriba',
       unpin: 'Quitar de fijados',
       pinHint: 'Sale primero en la invitación',
+      groupPinned: 'Fijados',
+      groupRest: 'Resto',
       favorite: 'Marcar favorito',
       unfavorite: 'Quitar de favoritos',
       favoriteHint: 'Para encontrarlo rápido',
@@ -2746,6 +2749,10 @@ export default {
       closingLast: 'El cierre siempre va al final de la invitación.',
       moveUp: 'Subir {name}',
       moveDown: 'Bajar {name}',
+      reorder: 'Reordenar {name}',
+      reorderHint: 'Arrastra con el dedo o el ratón, o usa las flechas arriba y abajo para moverla.',
+      fixedAria: '{name} no se puede mover',
+      moved: '{name}: posición {position} de {total}',
       types: {
         cover: 'Portada',
         countdown: 'Cuenta regresiva',

@@ -1007,11 +1007,12 @@ export default {
         pdf: 'PDF (.pdf)'
       },
       stats: {
-        songs: 'Songs',
-        votes: 'Votes',
-        top: 'Top song',
-        noTop: 'None yet',
-        guests: 'Suggested by guests'
+        songs: 'song | songs',
+        votes: 'vote | votes',
+        top: 'Favorite',
+        noTop: 'none yet',
+        goTop: 'Go to the favorite song: {title}',
+        guests: 'suggested by guests | suggested by guests'
       },
       search: {
         title: 'Search and add songs',
@@ -1237,6 +1238,8 @@ export default {
       pin: 'Pin to top',
       unpin: 'Unpin',
       pinHint: 'Shows first on the invitation',
+      groupPinned: 'Pinned',
+      groupRest: 'The rest',
       favorite: 'Mark as favorite',
       unfavorite: 'Remove from favorites',
       favoriteHint: 'To find it quickly',
@@ -2746,6 +2749,10 @@ export default {
       closingLast: 'The closing always stays at the end of the invitation.',
       moveUp: 'Move {name} up',
       moveDown: 'Move {name} down',
+      reorder: 'Reorder {name}',
+      reorderHint: 'Drag it with your finger or the mouse, or use the up and down arrow keys to move it.',
+      fixedAria: '{name} cannot be moved',
+      moved: '{name}: position {position} of {total}',
       types: {
         cover: 'Cover',
         countdown: 'Countdown',

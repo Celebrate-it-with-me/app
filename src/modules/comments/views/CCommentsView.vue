@@ -1,10 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MessageCircle, Plus, SearchX } from 'lucide-vue-next'
+import { MessageCircle, Pin, Plus, SearchX } from 'lucide-vue-next'
 import { UiPageHeader, UiCard, UiButton, UiSkeleton, UiEmptyState, UiModal, UiPage } from '@/ui'
 import { useEventCommentsStore } from '@/modules/comments/stores/useEventCommentsStore'
 import { useCommentsAdminController } from '@/modules/comments/composables/useCommentsAdminController'
+import { groupByPinned } from '../utils/comments'
 import ModuleTemplateGate from '@/modules/template-picker/components/ModuleTemplateGate.vue'
 import CommentRow from '../components/CommentRow.vue'
 import CommentDetails from '../components/CommentDetails.vue'
@@ -44,6 +45,11 @@ const {
   hasMore,
   authorLabel
 } = ctrl
+
+// Pinned comments always lead, whatever the order chosen. The labels only show when there is something to tell apart
+// (and not again on "Load more": it is one list, split once).
+const groups = computed(() => groupByPinned(eventComments.value))
+const showGroupLabels = computed(() => groups.value.pinned.length > 0 && (groups.value.rest.length > 0 || hasMore.value))
 
 // "No comments yet" only when the event really has none: a filter or search that matches nothing keeps the filters.
 const isEmpty = computed(() => loaded.value && !eventComments.value.length && !filtersActive.value && !counts.value.all)
@@ -98,17 +104,26 @@ onBeforeUnmount(() => media?.removeEventListener('change', syncMedia))
               <template #icon><SearchX class="h-6 w-6" aria-hidden="true" /></template>
             </UiEmptyState>
             <template v-else>
-              <CommentRow
-                v-for="comment in eventComments"
-                :key="comment.id"
-                :comment="comment"
-                :selected="desktop && selectedCommentId === comment.id"
-                @select="ctrl.selectComment"
-                @toggle-pin="ctrl.togglePin"
-                @toggle-favorite="ctrl.toggleFavorite"
-                @update-status="ctrl.updateStatus"
-                @delete="ctrl.askDelete"
-              />
+              <h2 v-if="showGroupLabels" class="flex items-center gap-1.5 border-b border-line bg-cream-50 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-ink-500" data-testid="group-pinned">
+                <Pin class="h-3.5 w-3.5 text-warning-700" aria-hidden="true" />
+                {{ t('app.comments.groupPinned') }}
+              </h2>
+              <template v-for="(group, index) in [groups.pinned, groups.rest]" :key="index">
+                <h2 v-if="showGroupLabels && index === 1 && group.length" class="border-b border-line bg-cream-50 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-ink-500" data-testid="group-rest">
+                  {{ t('app.comments.groupRest') }}
+                </h2>
+                <CommentRow
+                  v-for="comment in group"
+                  :key="comment.id"
+                  :comment="comment"
+                  :selected="desktop && selectedCommentId === comment.id"
+                  @select="ctrl.selectComment"
+                  @toggle-pin="ctrl.togglePin"
+                  @toggle-favorite="ctrl.toggleFavorite"
+                  @update-status="ctrl.updateStatus"
+                  @delete="ctrl.askDelete"
+                />
+              </template>
             </template>
           </UiCard>
           <UiButton v-if="hasMore" variant="secondary" block class="mt-3" :loading="loadingMore" @click="ctrl.loadMore()">

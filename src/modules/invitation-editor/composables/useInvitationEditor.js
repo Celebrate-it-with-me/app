@@ -9,6 +9,7 @@ import {
   fieldErrorsFrom,
   generalFieldsError,
   moveSection,
+  moveSectionTo,
   orderedSections,
   sameValue,
   sectionErrorFrom,
@@ -168,6 +169,14 @@ export function useInvitationEditor(eventId, { notify = () => {} } = {}) {
     return persistSections(moveSection(current, type, direction), current)
   }
 
+  /** Drag and drop: the section lands at position `index` (0-based). */
+  function reorderSection(type, index) {
+    const current = data.value.sections
+    const next = moveSectionTo(current, type, index)
+    if (next === current) return
+    return persistSections(next, current)
+  }
+
   const saveStatus = computed(() => {
     if (sectionState.value === 'saving' && autosave.status.value !== 'offline') return 'saving'
     return autosave.status.value
@@ -177,7 +186,7 @@ export function useInvitationEditor(eventId, { notify = () => {} } = {}) {
     data, loading, loadError, fields, groups, sections, locked,
     fieldErrors, fieldState: autosave.fieldState, saveStatus, lastSavedAt: autosave.lastSavedAt,
     sectionState, sectionError,
-    load, applyState, setValue, resetField, toggleSection, shiftSection,
+    load, applyState, setValue, resetField, toggleSection, shiftSection, reorderSection,
     retry: autosave.retryNow, flush: autosave.flush, hasPending: autosave.hasPending
   }
 }

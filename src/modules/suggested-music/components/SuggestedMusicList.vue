@@ -11,7 +11,9 @@ const props = defineProps({
   songs: { type: Array, default: () => [] },
   localSearch: { type: String, default: '' },
   sortBy: { type: String, default: 'recent' },
-  filterBy: { type: String, default: 'all' }
+  filterBy: { type: String, default: 'all' },
+  /** Id of the song to flash after "go to the favorite". */
+  highlightId: { type: [Number, String], default: null }
 })
 
 const emit = defineEmits(['update:localSearch', 'update:sortBy', 'update:filterBy', 'play', 'details', 'remove'])
@@ -28,8 +30,8 @@ const filterTabs = computed(() => FILTER_OPTIONS.map(value => ({ value, label: t
       <span class="text-sm text-ink-500">({{ props.songs.length }})</span>
     </div>
 
-    <!-- The filters keep the assistant button's column free on phones (fab-safe); the 4 short tabs still fit in what is left. -->
-    <div class="fab-safe">
+    <!-- Search and sort run edge to edge; the 4 short tabs keep the assistant button's column free (fab-safe) and still fit in what is left. -->
+    <div>
     <div class="mt-3 grid gap-3 sm:grid-cols-[1fr_14rem]">
       <UiInput
         :model-value="props.localSearch"
@@ -48,7 +50,7 @@ const filterTabs = computed(() => FILTER_OPTIONS.map(value => ({ value, label: t
       />
     </div>
 
-    <UiTabs class="mt-3" compact :model-value="props.filterBy" :tabs="filterTabs" @update:model-value="val => emit('update:filterBy', val)" />
+    <UiTabs class="fab-safe mt-3" compact :model-value="props.filterBy" :tabs="filterTabs" @update:model-value="val => emit('update:filterBy', val)" />
     </div>
 
     <UiEmptyState
@@ -66,6 +68,7 @@ const filterTabs = computed(() => FILTER_OPTIONS.map(value => ({ value, label: t
         :key="song.id"
         :song="song"
         :position="index + 1"
+        :highlighted="props.highlightId != null && String(props.highlightId) === String(song.id)"
         @play="emit('play', $event)"
         @details="emit('details', $event)"
         @remove="emit('remove', $event)"

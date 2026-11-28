@@ -209,6 +209,23 @@ describe('InvitationEditorView', () => {
     expect(change.attributes('disabled')).toBeDefined()
   })
 
+  it('a drop from the drag handle saves the new position once, and a drop where it started saves nothing', async () => {
+    await setup()
+    const list = wrapper.findComponent({ name: 'SectionsList' })
+    list.vm.$emit('reorder', 'program', 1) // already there
+    await flushPromises()
+    expect(svc.saveSections).not.toHaveBeenCalled()
+    list.vm.$emit('reorder', 'program', 2)
+    await flushPromises()
+    expect(svc.saveSections).toHaveBeenCalledTimes(1)
+    expect(svc.saveSections).toHaveBeenCalledWith(7, [
+      { type: 'cover', enabled: true, order: 1 },
+      { type: 'gallery', enabled: false, order: 2 },
+      { type: 'program', enabled: true, order: 3 },
+      { type: 'rsvp', enabled: true, order: 4 }
+    ])
+  })
+
   it('toggles and moves sections with PATCH sections, keeping the cover first', async () => {
     await setup()
     const program = wrapper.get('[data-section=program]')
@@ -383,11 +400,12 @@ describe('InvitationEditorView', () => {
     expect(wrapper.get('[data-testid=editor-preview] [data-testid=hero-phone]').element).not.toBe(before)
   })
 
-  it('section rows compact below 360 px: stacked arrows, 40 px, uniform minimum height', async () => {
+  it('section rows: a grip below 768 px, the arrows from 768 px, a padlock on the cover, a bar that leaves the assistant button its row', async () => {
     await setup()
     const row = wrapper.get('[data-section=program]')
-    expect(row.get('[data-testid=move-up]').classes()).toEqual(expect.arrayContaining(['max-[360px]:h-10', 'max-[360px]:w-10', 'h-11', 'w-11']))
-    expect(row.get('[data-testid=move-down]').element.parentElement.className).toContain('max-[360px]:flex-col')
-    expect(row.get('[data-testid=section-controls]').element.parentElement.className).toContain('max-[360px]:min-h-20')
+    expect(row.get('[data-testid=drag-handle]').classes()).toEqual(expect.arrayContaining(['hit-44', 'md:hidden']))
+    expect(row.get('[data-testid=move-up]').element.parentElement.className).toContain('hidden md:flex')
+    expect(wrapper.get('[data-section=cover] [data-testid=section-fixed]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid=action-bar]').classes()).toEqual(expect.arrayContaining(['left-4', 'right-[4.5rem]']))
   })
 })

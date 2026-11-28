@@ -19,11 +19,13 @@ const when = computed(() => format(props.comment.created_at, 'dateTime') || prop
 const STATUSES = ['visible', 'hidden']
 const isCurrent = status => statusKey(props.comment.status) === status
 
+// The root is the container (`@container`): the highlight buttons go side by side only when the panel itself is wide
+// enough, not by the window's width (the panel is a side column on desktop and a sheet on phones).
 const TOGGLE = 'flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 text-left text-[13px] text-ink-900 focus-visible:outline-2 focus-visible:outline-rose-600'
 </script>
 
 <template>
-  <div>
+  <div class="@container">
     <div class="flex items-start gap-3">
       <UiAvatar :name="comment.authorName" size="lg" class="shrink-0" />
       <div class="min-w-0 flex-1">
@@ -39,7 +41,7 @@ const TOGGLE = 'flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 t
     <p class="mt-5 whitespace-pre-wrap break-words rounded-xl bg-cream-100 p-4 text-base leading-relaxed text-ink-900">{{ comment.comment }}</p>
 
     <p class="mb-2 mt-4 text-sm text-ink-500">{{ t('app.comments.highlight') }}</p>
-    <div class="mb-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+    <div class="mb-4 grid grid-cols-1 gap-2 @min-[380px]:grid-cols-2" data-testid="highlight-toggles">
       <button
         type="button"
         data-testid="toggle-pin"
