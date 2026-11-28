@@ -1,7 +1,9 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '@/ui'
-import { filterComments } from '@/modules/comments/utils/comments'
+import { filterParams, normalizeCounts, statusKey } from '@/modules/comments/utils/comments'
+
+export const SEARCH_DEBOUNCE_MS = 300
 
 export function useCommentsAdminController({ store, normalizeComment }) {
   const { t } = useI18n()
@@ -11,6 +13,8 @@ export function useCommentsAdminController({ store, normalizeComment }) {
   const loading = ref(false)
   const loadingMore = ref(false)
   const error = ref(null)
+  // False until the first list response arrives (so a filter that matches nothing is not mistaken for "no comments").
+  const loaded = ref(false)
 
   const isCreating = ref(false)
   const isDetailOpenOnMobile = ref(false)
@@ -30,25 +34,20 @@ export function useCommentsAdminController({ store, normalizeComment }) {
     return list.map(normalizeComment)
   })
 
-  // Filters (client-side)
+  // Filters: the server does the filtering, searching and ordering; changing any of them reloads page 1.
   const searchQuery = ref('')
-  const statusFilter = ref('all')
+  const filter = ref('all')
   const sortOrder = ref('newest')
-  const filteredComments = computed(() =>
-    filterComments(eventComments.value, {
-      search: searchQuery.value,
-      status: statusFilter.value,
-      sort: sortOrder.value
-    })
-  )
+  const counts = computed(() => normalizeCounts(store.counts))
+  const filtersActive = computed(() => filter.value !== 'all' || !!searchQuery.value.trim())
 
   // Selection
   const selectedComment = computed(() => {
-    return filteredComments.value.find(c => c.id === selectedCommentId.value) || null
+    return eventComments.value.find(c => c.id === selectedCommentId.value) || null
   })
 
   const ensureSelection = () => {
-    const list = filteredComments.value
+    const list = eventComments.value
     if (!list.length) {
       selectedCommentId.value = null
       return
@@ -59,19 +58,33 @@ export function useCommentsAdminController({ store, normalizeComment }) {
   }
 
   // Loaders
+  let reloadQueued = false
   const loadFirstPage = async () => {
+    // One request at a time: a change made while loading queues a single reload so an old answer never wins.
+    if (loading.value) {
+      reloadQueued = true
+      return
+    }
     loading.value = true
     error.value = null
 
     try {
+      store.searchValue = searchQuery.value.trim()
+      store.query = { ...filterParams(filter.value), sort: sortOrder.value }
       store.pageSelected = 1
       await store.loadCommentsPaginated()
+      loaded.value = true
       ensureSelection()
     } catch (err) {
       console.error('Error fetching comments:', err)
       error.value = t('app.comments.loadError')
+      loaded.value = true
     } finally {
       loading.value = false
+    }
+    if (reloadQueued) {
+      reloadQueued = false
+      await loadFirstPage()
     }
   }
 
@@ -121,14 +134,23 @@ export function useCommentsAdminController({ store, normalizeComment }) {
     await refresh()
   }
 
+  // Keeps the chip counters right after a change, without asking the server again.
+  const bumpCount = (key, delta) => {
+    if (store.counts && typeof store.counts[key] === 'number') store.counts[key] = Math.max(0, store.counts[key] + delta)
+  }
+  const COUNT_KEY = { visible: 'visible', hidden: 'hidden', pending_review: 'pendingReview' }
+
   const updateStatus = async ({ id, status }) => {
-    const list = eventComments.value
-    const exists = list.some(c => c.id === id)
-    if (!exists) return
+    const current = eventComments.value.find(c => c.id === id)
+    if (!current) return
 
     try {
+      const before = statusKey(current.status)
       await store.updateStatus({ commentId: id, status })
-      // Optional: update local normalized list if store does not refresh automatically.
+      if (before !== status) {
+        if (COUNT_KEY[before]) bumpCount(COUNT_KEY[before], -1)
+        if (COUNT_KEY[status]) bumpCount(COUNT_KEY[status], 1)
+      }
     } catch {
       showError(t('app.comments.saveError'))
     }
@@ -141,6 +163,7 @@ export function useCommentsAdminController({ store, normalizeComment }) {
       // Keep UI responsive without reload.
       const raw = store.eventComments.find(x => x.id === comment.id)
       if (raw) raw.isPinned = !raw.isPinned
+      bumpCount('pinned', comment.is_pinned ? -1 : 1)
 
       // If your normalized mapping uses `is_pinned` based on `isPinned`,
       // this immediate toggle will reflect through computed normalization.
@@ -155,6 +178,7 @@ export function useCommentsAdminController({ store, normalizeComment }) {
 
       const raw = store.eventComments.find(x => x.id === comment.id)
       if (raw) raw.isFavorite = !raw.isFavorite
+      bumpCount('favorites', comment.is_favorite ? -1 : 1)
     } catch {
       showError(t('app.comments.saveError'))
     }
@@ -169,7 +193,12 @@ export function useCommentsAdminController({ store, normalizeComment }) {
     if (!commentToDelete.value) return
 
     try {
-      await store.deleteComment(commentToDelete.value.id)
+      const removed = commentToDelete.value
+      await store.deleteComment(removed.id)
+      bumpCount('total', -1)
+      if (COUNT_KEY[statusKey(removed.status)]) bumpCount(COUNT_KEY[statusKey(removed.status)], -1)
+      if (removed.is_pinned) bumpCount('pinned', -1)
+      if (removed.is_favorite) bumpCount('favorites', -1)
 
       // Remove from local state to keep UI snappy.
       store.eventComments = store.eventComments.filter(c => c.id !== commentToDelete.value.id)
@@ -189,21 +218,32 @@ export function useCommentsAdminController({ store, normalizeComment }) {
   )
 
   // Keep selection valid when filters change
-  watch(filteredComments, () => {
+  watch(eventComments, () => {
     ensureSelection()
   })
+
+  // Filter chips and order reload at once; typing waits for a pause so each keystroke does not hit the server.
+  watch([filter, sortOrder], () => loadFirstPage())
+  let searchTimer = null
+  watch(searchQuery, () => {
+    clearTimeout(searchTimer)
+    searchTimer = setTimeout(loadFirstPage, SEARCH_DEBOUNCE_MS)
+  })
+  onScopeDispose(() => clearTimeout(searchTimer))
 
   return {
     // Raw/Derived data
     eventComments,
-    filteredComments,
     selectedComment,
     hasMore,
 
     // Filter state (for v-model)
     searchQuery,
-    statusFilter,
+    filter,
     sortOrder,
+    counts,
+    filtersActive,
+    loaded,
 
     // UI state
     loading,

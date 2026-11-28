@@ -104,14 +104,10 @@ class EventCommentsService {
     })
   }
 
-  async loadCommentsPaginated({ eventId, currentPage, perPage, search }) {
-    return await CWM_API.get(`event/${eventId}/comments/paginated`, {
-      params: {
-        page: currentPage,
-        perPage,
-        search
-      }
-    })
+  async loadCommentsPaginated({ eventId, currentPage, perPage, search, status, pinned, favorite, sort }) {
+    // Empty values are left out so the server applies its defaults (no filter, newest first).
+    const params = { page: currentPage, perPage, search: search || undefined, status, pinned, favorite, sort }
+    return await CWM_API.get(`event/${eventId}/comments/paginated`, { params })
   }
 
   async addNewComment({ eventId, comment }) {
