@@ -227,6 +227,36 @@ export function canMove(sections, type, direction) {
   return true
 }
 
+/** A section that never moves: the cover (always first) and the closing while it is on (always last). */
+export const isFixedSection = section => section?.type === 'cover' || isClosingPinned(section)
+
+/**
+ * Range of positions (0-based, inclusive) a movable section may take: after the cover, and before a pinned closing.
+ * Returns `null` when the section does not move.
+ */
+export function moveRange(sections, type) {
+  const list = orderedSections(sections)
+  const current = list.find(s => s.type === type)
+  if (!current || isFixedSection(current)) return null
+  const min = list.length && list[0].type === 'cover' ? 1 : 0
+  const last = list.length - 1
+  const max = list.length && isClosingPinned(list[last]) ? last - 1 : last
+  return max >= min ? { min, max } : null
+}
+
+/** Move a section straight to position `index` (0-based; clamped to its range). Used by drag and drop. */
+export function moveSectionTo(sections, type, index) {
+  const range = moveRange(sections, type)
+  if (!range) return sections
+  const list = orderedSections(sections)
+  const from = list.findIndex(s => s.type === type)
+  const to = Math.min(range.max, Math.max(range.min, index))
+  if (to === from) return sections
+  const [item] = list.splice(from, 1)
+  list.splice(to, 0, item)
+  return list.map((s, n) => ({ ...s, order: n + 1 }))
+}
+
 export function moveSection(sections, type, direction) {
   if (!canMove(sections, type, direction)) return sections
   const list = orderedSections(sections)

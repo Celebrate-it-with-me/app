@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download, Users } from 'lucide-vue-next'
-import { UiButton, UiSelect, UiPagination, UiEmptyState, UiSkeleton, useToast } from '@/ui'
+import { UiButton, UiScrollFade, UiSelect, UiPagination, UiEmptyState, UiSkeleton, useToast } from '@/ui'
 import { useMenusStore } from '@/modules/menus/stores/useMenusStore'
 import { useUserStore } from '@/stores/useUserStore'
 import { GUEST_FILTERS, PER_PAGE_OPTIONS, chosenName, filterCount, totalPages } from '@/modules/menus/utils/menus'
@@ -14,6 +14,7 @@ const toast = useToast()
 const menuStore = useMenusStore()
 const userStore = useUserStore()
 const reloading = ref(false)
+
 const exporting = ref(false)
 
 const perPageOptions = PER_PAGE_OPTIONS.map(n => ({ value: n, label: String(n) }))
@@ -94,23 +95,27 @@ const emptyAll = computed(() => emptyList.value && menuStore.guestsFilter === 'a
   </UiEmptyState>
 
   <div v-else>
-    <div class="flex flex-wrap items-center gap-2 fab-safe" role="group" :aria-label="t('app.menus.filtersLabel')">
-      <button
-        v-for="filter in filters"
-        :key="filter.value"
-        type="button"
-        data-testid="guest-filter"
-        :aria-pressed="menuStore.guestsFilter === filter.value"
-        :class="[
-          'touch-target relative inline-flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-rose-600',
-          menuStore.guestsFilter === filter.value ? 'border-ink-900 bg-ink-900 text-white' : 'border-cream-300 bg-white text-ink-700 hover:bg-cream-100'
-        ]"
-        @click="onFilter(filter.value)"
-      >
-        {{ filter.label }}
-        <span v-if="filter.count !== null" class="tabular-nums opacity-70">{{ filter.count }}</span>
-      </button>
-      <UiButton variant="secondary" size="sm" class="ml-auto shrink-0" :loading="exporting" @click="exportMenu">
+    <div class="flex flex-col gap-2 fab-safe md:flex-row md:items-center">
+      <UiScrollFade class="md:flex-1">
+        <div class="flex w-max min-w-full flex-nowrap gap-2 py-0.5 pr-6" role="group" :aria-label="t('app.menus.filtersLabel')" data-testid="guest-filters">
+          <button
+            v-for="filter in filters"
+            :key="filter.value"
+            type="button"
+            data-testid="guest-filter"
+            :aria-pressed="menuStore.guestsFilter === filter.value"
+            :class="[
+              'hit-44 relative inline-flex h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-rose-600',
+              menuStore.guestsFilter === filter.value ? 'border-ink-900 bg-ink-900 text-white' : 'border-cream-300 bg-white text-ink-700 hover:bg-cream-100'
+            ]"
+            @click="onFilter(filter.value)"
+          >
+            {{ filter.label }}
+            <span v-if="filter.count !== null" class="tabular-nums opacity-70">{{ filter.count }}</span>
+          </button>
+        </div>
+      </UiScrollFade>
+      <UiButton variant="secondary" size="sm" class="hit-44 relative shrink-0 self-start md:ml-auto" :loading="exporting" @click="exportMenu">
         <Download class="h-4 w-4" aria-hidden="true" />
         {{ t('app.menus.export') }}
       </UiButton>

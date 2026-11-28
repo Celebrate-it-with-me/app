@@ -42,6 +42,15 @@ describe('ItemRow', () => {
     expect(w.get('[data-testid=status-chip]').text()).toBe('Pagado')
   })
 
+  it('lets a long sponsor name wrap on two lines instead of ending in an ellipsis, and widens the tap area of the actions', () => {
+    const w = mountIt({ padrinos: [{ padrinoId: 1, name: 'Tío Raúl y Tía Marisol Fernández de la Vega', committed: 1200, paid: 0 }], paid: 200, remaining: 1000, payments: [{ id: 1, amount: 200, paidOn: '2027-01-01' }] })
+    const label = w.get('[data-testid=sponsor-chip] span')
+    expect(label.classes()).toEqual(expect.arrayContaining(['line-clamp-2', 'break-words']))
+    expect(label.classes()).not.toContain('truncate')
+    expect(w.get('button[aria-label^="Acciones"], button[aria-label]').classes()).toEqual(expect.arrayContaining(['hit-44', 'relative']))
+    expect(w.get('[data-testid=pay-button]').classes()).toContain('hit-44')
+  })
+
   it('shows who sponsors it as a chip instead of the big block', () => {
     const w = mountIt({ padrinos: [{ padrinoId: 1, name: 'Tío Raúl', committed: 1200, paid: 1200 }] })
     expect(w.get('[data-testid=sponsor-chip]').text()).toBe('Apadrinado por Tío Raúl')

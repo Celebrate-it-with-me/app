@@ -147,7 +147,7 @@ watch(() => props.eventId, loadCurrent)
       <div class="min-w-0 flex-1">
         <UiSkeleton v-if="loadingCurrent" width="9rem" height="1.5rem" />
         <template v-else>
-          <p class="truncate font-heading text-xl text-ink-900">{{ shown?.name ?? t('templatePicker.entry.none') }}</p>
+          <p class="line-clamp-2 break-words font-heading text-xl text-ink-900">{{ shown?.name ?? t('templatePicker.entry.none') }}</p>
           <UiBadge v-if="shown" class="mt-1" :tone="shown.tier === 'premium' ? 'gold' : 'neutral'" size="sm">
             {{ shown.tier === 'premium' ? t('templatePicker.premium') : t('templatePicker.free') }}
           </UiBadge>

@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
         <span data-testid="dress-chip-name">{{ nameOf(hex) }}</span>
         <button
           type="button"
-          class="touch-target relative flex h-[26px] w-[26px] items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-cream-100 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-rose-600 disabled:opacity-60"
+          class="hit-44 relative flex h-[26px] w-[26px] items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-cream-100 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-rose-600 disabled:opacity-60"
           :aria-label="removeLabel(hex)"
           @click="toggle(hex)"
         >

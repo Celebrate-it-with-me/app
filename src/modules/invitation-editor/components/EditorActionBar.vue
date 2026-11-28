@@ -1,6 +1,6 @@
 <script setup>
 /**
- * The "Vista previa" / "Publicar" bar of the editor. Phones: fixed above the bottom navigation. 1024-1279 px: sticky at the
+ * The "Vista previa" / "Publicar" bar of the editor. Phones: fixed above the bottom navigation, with the assistant's button on its right (same row, 72 px kept free). 1024-1279 px: sticky at the
  * bottom of the form column, leaving the assistant button's column free on the right. 1280 px and up (`inline`): it is
  * placed under the phone preview, so it never goes over the form.
  */
@@ -21,7 +21,7 @@ const { t } = useI18n()
 
 <template>
   <div
-    :class="inline ? 'w-full' : 'pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-20 px-4 lg:sticky lg:inset-x-auto lg:bottom-4 lg:z-10 lg:px-0 max-xl:lg:mr-14'"
+    :class="inline ? 'w-full' : 'pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-4 right-[4.5rem] z-20 lg:sticky lg:inset-x-auto lg:bottom-4 lg:z-10 max-xl:lg:mr-14'"
     data-testid="action-bar"
   >
     <div class="grid gap-2 rounded-xl border border-line bg-cream-50 p-2 shadow-pop" :class="inline ? 'grid-cols-1' : 'pointer-events-auto ml-auto grid-cols-2 sm:max-w-md'">

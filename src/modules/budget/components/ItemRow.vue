@@ -65,9 +65,9 @@ const menu = computed(() => {
         <span v-if="item.dueDate" :class="status === 'overdue' && 'font-medium text-danger-700'">{{ t('app.budget.item.dueShort', { date: date(item.dueDate) }) }}</span>
         <a v-if="item.vendorPhone" :href="`tel:${item.vendorPhone}`" class="ml-1 text-rose-700 underline-offset-4 hover:underline">{{ item.vendorPhone }}</a>
       </p>
-      <span v-if="item.padrinos.length" class="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs text-rose-700" data-testid="sponsor-chip">
-        <Link2 class="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span class="truncate">{{ t('app.budget.item.sponsoredBy', { names: sponsorNames }) }}</span>
+      <span v-if="item.padrinos.length" class="mt-1.5 inline-flex max-w-full items-start gap-1 rounded-2xl bg-rose-50 px-2.5 py-0.5 text-xs text-rose-700" data-testid="sponsor-chip">
+        <Link2 class="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+        <span class="line-clamp-2 break-words">{{ t('app.budget.item.sponsoredBy', { names: sponsorNames }) }}</span>
       </span>
     </div>
 
@@ -77,7 +77,7 @@ const menu = computed(() => {
           variant="ghost"
           size="sm"
           icon
-          class="col-start-2 row-start-1 -mt-1.5 -mr-1.5 h-9 w-9 self-start xl:col-start-auto xl:row-start-auto xl:m-0 xl:self-center xl:order-last"
+          class="hit-44 relative col-start-2 row-start-1 -mt-1.5 -mr-1.5 h-9 w-9 self-start xl:col-start-auto xl:row-start-auto xl:m-0 xl:self-center xl:order-last"
           :aria-label="t('app.budget.item.menu', { name: item.title })"
         >
           <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
@@ -99,7 +99,7 @@ const menu = computed(() => {
     </div>
 
     <div class="col-span-2 xl:col-span-1">
-      <UiButton v-if="showPay" size="sm" class="h-10 w-full text-[13px] md:w-auto md:px-5 xl:h-[34px] xl:px-3.5" data-testid="pay-button" @click="emit('pay', item)">
+      <UiButton v-if="showPay" size="sm" class="hit-44 relative h-10 w-full text-[13px] md:w-auto md:px-5 xl:h-[34px] xl:px-3.5" data-testid="pay-button" @click="emit('pay', item)">
         {{ t('app.budget.item.pay') }}
       </UiButton>
     </div>
@@ -111,10 +111,10 @@ const menu = computed(() => {
           <p class="truncate text-ink-500">{{ date(payment.paidOn) }}<template v-if="payment.padrinoName"> · {{ t('app.budget.payment.paidByName', { name: payment.padrinoName }) }}</template><template v-if="payment.note"> · {{ payment.note }}</template></p>
         </div>
         <div v-if="canEdit" class="flex shrink-0">
-          <UiButton variant="ghost" size="sm" icon :aria-label="t('app.budget.item.editPayment')" @click="emit('edit-payment', { item, payment })">
+          <UiButton variant="ghost" size="sm" icon class="hit-44 relative" :aria-label="t('app.budget.item.editPayment')" @click="emit('edit-payment', { item, payment })">
             <Pencil class="h-4 w-4" aria-hidden="true" />
           </UiButton>
-          <UiButton variant="ghost" size="sm" icon :aria-label="t('app.budget.item.removePayment')" @click="emit('remove-payment', { item, payment })">
+          <UiButton variant="ghost" size="sm" icon class="hit-44 relative" :aria-label="t('app.budget.item.removePayment')" @click="emit('remove-payment', { item, payment })">
             <Trash2 class="h-4 w-4" aria-hidden="true" />
           </UiButton>
         </div>

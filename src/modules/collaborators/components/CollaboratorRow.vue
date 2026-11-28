@@ -52,7 +52,7 @@ const when = computed(() => {
     </span>
     <div class="min-w-0 flex-1">
       <p class="flex min-w-0 items-center text-base font-medium text-ink-900">
-        <span class="truncate" :title="row.name">{{ row.name }}</span>
+        <span class="min-w-0 line-clamp-2 break-words" :title="row.name">{{ row.name }}</span>
         <span v-if="isMe" class="ml-1.5 shrink-0 rounded-full bg-ink-900 px-2 text-[11px] font-semibold text-white" data-testid="me-chip">{{ t('app.collaborators.you') }}</span>
       </p>
       <p v-if="row.email && row.email !== row.name" class="truncate text-sm text-ink-500" :title="row.email">{{ row.email }}</p>
@@ -65,7 +65,7 @@ const when = computed(() => {
     <div v-if="canResend" class="order-last w-full pl-[52px] md:order-none md:w-auto md:pl-0">
       <button
         type="button"
-        class="relative inline-flex h-8 items-center gap-1.5 rounded-full border border-cream-300 bg-white px-3 text-[13px] font-semibold text-ink-900 transition-colors hover:bg-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:text-ink-400 touch-target"
+        class="relative inline-flex h-8 items-center gap-1.5 rounded-full border border-cream-300 bg-white px-3 text-[13px] font-semibold text-ink-900 transition-colors hover:bg-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:text-ink-400 hit-44"
         :disabled="busy || locked"
         :aria-label="t('app.collaborators.resendFor', { name: row.name })"
         data-testid="resend-button"

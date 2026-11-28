@@ -1007,11 +1007,12 @@ export default {
         pdf: 'PDF (.pdf)'
       },
       stats: {
-        songs: 'Songs',
-        votes: 'Votes',
-        top: 'Top song',
-        noTop: 'None yet',
-        guests: 'Suggested by guests'
+        songs: 'song | songs',
+        votes: 'vote | votes',
+        top: 'Favorite',
+        noTop: 'none yet',
+        goTop: 'Go to the favorite song: {title}',
+        guests: 'suggested by guests | suggested by guests'
       },
       search: {
         title: 'Search and add songs',
@@ -1097,7 +1098,8 @@ export default {
       add: 'Add menu',
       optionsTitle: 'Menu options',
       guestsTitle: 'Guest selections',
-      guestCount: '{n} guest | {n} guests',
+      guestCount: '{n} attendee | {n} attendees',
+      guestCountHint: 'Only guests who confirmed or are still pending are counted',
       emptyTitle: 'No menus yet',
       emptyText: 'Add your first menu so guests can pick their dish when they confirm.',
       noDescription: 'No description',
@@ -1170,7 +1172,7 @@ export default {
       chosenByNobody: 'Nobody yet',
       nobodyYet: 'Nobody yet',
       summaryRatio: '{responded} of {total}',
-      summaryLabel: 'guest has chosen their menu | guests have chosen their menu',
+      summaryLabel: 'attendee has chosen their menu | attendees have chosen their menu',
       summaryProgress: 'Guests who have chosen their menu',
       filtersLabel: 'Filter the choices list',
       filters: {
@@ -1237,6 +1239,8 @@ export default {
       pin: 'Pin to top',
       unpin: 'Unpin',
       pinHint: 'Shows first on the invitation',
+      groupPinned: 'Pinned',
+      groupRest: 'The rest',
       favorite: 'Mark as favorite',
       unfavorite: 'Remove from favorites',
       favoriteHint: 'To find it quickly',
@@ -2746,6 +2750,10 @@ export default {
       closingLast: 'The closing always stays at the end of the invitation.',
       moveUp: 'Move {name} up',
       moveDown: 'Move {name} down',
+      reorder: 'Reorder {name}',
+      reorderHint: 'Drag it with your finger or the mouse, or use the up and down arrow keys to move it.',
+      fixedAria: '{name} cannot be moved',
+      moved: '{name}: position {position} of {total}',
       types: {
         cover: 'Cover',
         countdown: 'Countdown',

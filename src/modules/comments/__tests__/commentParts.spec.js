@@ -171,6 +171,16 @@ describe('CommentRow', () => {
     w.unmount()
   })
 
+  it('lets the message run under the menu button: the text spans from the name column to the edge, the menu sits above the select button with a 44 px tap area', () => {
+    const w = mountRow()
+    const text = w.get('p')
+    expect(text.classes()).toEqual(expect.arrayContaining(['col-span-2', 'col-start-2']))
+    expect(w.get('[aria-label^="Acciones"]').classes()).toContain('hit-44')
+    expect(w.get('[aria-label^="Acciones"]').element.parentElement.className).toContain('z-10')
+    expect(w.get('[aria-label^="Abrir"]').classes()).toContain('absolute')
+    w.unmount()
+  })
+
   it('opens the comment on click', async () => {
     const w = mountRow({ selected: true })
     await w.get('[aria-label="Abrir comentario de Ana María Pérez"]').trigger('click')
@@ -248,6 +258,14 @@ describe('comment dates', () => {
 describe('CommentDetails', () => {
   const mountDetails = (props = {}) => mount(CommentDetails, { props: { comment: comment(), authorLabel: 'Invitado', ...props }, global: { plugins: [i18n] } })
 
+  it('lays out "Destacar" by the width of the panel (container query), not the window: one column below 380 px, two above', () => {
+    const w = mountDetails()
+    expect(w.classes()).toContain('@container')
+    const toggles = w.get('[data-testid=highlight-toggles]')
+    expect(toggles.classes()).toEqual(expect.arrayContaining(['grid-cols-1', '@min-[380px]:grid-cols-2']))
+    expect(toggles.classes().join(' ')).not.toContain('min-[420px]')
+  })
+
   it('puts "Destacar" after the message, with toggles that say what each does', () => {
     const w = mountDetails()
     expect(w.text()).toContain('Destacar')
@@ -278,5 +296,14 @@ describe('CommentDetails', () => {
     expect(w.emitted('toggle-favorite')).toHaveLength(1)
     expect(w.emitted('delete')[0][0].id).toBe(4)
     expect(w.emitted('update-status')[0]).toEqual([{ id: 4, status: 'hidden' }])
+  })
+})
+
+describe('groupByPinned', () => {
+  it('keeps the order of each group and puts the pinned ones first', async () => {
+    const { groupByPinned } = await import('../utils/comments')
+    const list = [{ id: 1 }, { id: 2, is_pinned: true }, { id: 3 }, { id: 4, is_pinned: true }]
+    expect(groupByPinned(list)).toEqual({ pinned: [{ id: 2, is_pinned: true }, { id: 4, is_pinned: true }], rest: [{ id: 1 }, { id: 3 }] })
+    expect(groupByPinned([])).toEqual({ pinned: [], rest: [] })
   })
 })

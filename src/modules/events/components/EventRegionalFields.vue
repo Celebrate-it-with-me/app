@@ -55,6 +55,7 @@ const zoneOptions = computed(() => timezoneOptions(props.timezone, search.value)
         <UiSelect
           :model-value="timezone"
           :options="zoneOptions"
+          wrap
           :disabled="disabled"
           :placeholder="t('events.regional.timezoneEmpty')"
           @update:model-value="value => emit('update:timezone', value)"

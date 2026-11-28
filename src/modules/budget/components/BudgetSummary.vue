@@ -40,22 +40,22 @@ const capPct = computed(() => (cap.value === null ? null : pct(cap.value)))
     <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
       <div class="min-w-0 rounded-[14px] bg-cream-50 p-3.5 sm:px-4" data-tile="owed">
         <dt class="text-xs text-ink-500">{{ t('app.budget.summary.owed') }}</dt>
-        <dd class="mt-0.5 truncate font-heading text-[22px] tabular-nums text-ink-900 md:text-[26px]">{{ money(coverage.total) }}</dd>
+        <dd class="mt-0.5 whitespace-nowrap font-heading text-[clamp(18px,6vw,26px)] tabular-nums text-ink-900">{{ money(coverage.total) }}</dd>
         <dd class="text-xs text-ink-500">{{ t('app.budget.summary.owedSub', { n: itemCount }, itemCount) }}</dd>
       </div>
       <div class="min-w-0 rounded-[14px] bg-cream-50 p-3.5 sm:px-4" data-tile="paid">
         <dt class="text-xs text-ink-500">{{ t('app.budget.summary.paid') }}</dt>
-        <dd class="mt-0.5 truncate font-heading text-[22px] tabular-nums text-success-700 md:text-[26px]">{{ money(coverage.paid) }}</dd>
+        <dd class="mt-0.5 whitespace-nowrap font-heading text-[clamp(18px,6vw,26px)] tabular-nums text-success-700">{{ money(coverage.paid) }}</dd>
         <dd class="text-xs text-ink-500">{{ t('app.budget.summary.paidSub', { percent: coverage.percent }) }}</dd>
       </div>
       <div class="min-w-0 rounded-[14px] bg-cream-50 p-3.5 sm:px-4" data-tile="remaining">
         <dt class="text-xs text-ink-500">{{ t('app.budget.summary.remaining') }}</dt>
-        <dd class="mt-0.5 truncate font-heading text-[22px] tabular-nums text-ink-900 md:text-[26px]">{{ money(coverage.remaining) }}</dd>
+        <dd class="mt-0.5 whitespace-nowrap font-heading text-[clamp(18px,6vw,26px)] tabular-nums text-ink-900">{{ money(coverage.remaining) }}</dd>
         <dd class="text-xs text-ink-500">{{ t('app.budget.summary.remainingSub', { n: toPayCount }, toPayCount) }}</dd>
       </div>
       <div class="min-w-0 rounded-[14px] p-3.5 sm:px-4" :class="overCap ? 'bg-rose-50' : 'bg-cream-50'" data-tile="cap">
         <dt class="text-xs text-ink-500">{{ t('app.budget.summary.cap') }}</dt>
-        <dd class="mt-0.5 truncate font-heading text-[22px] tabular-nums text-ink-900 md:text-[26px]">{{ cap === null ? '—' : money(cap) }}</dd>
+        <dd class="mt-0.5 whitespace-nowrap font-heading text-[clamp(18px,6vw,26px)] tabular-nums text-ink-900">{{ cap === null ? '—' : money(cap) }}</dd>
         <dd v-if="cap === null" class="text-xs text-ink-500">{{ t('app.budget.summary.noCap') }}</dd>
         <dd v-else-if="overCap" class="text-xs font-semibold text-danger-700" role="status">{{ t('app.budget.summary.capOver', { amount: money(Math.abs(capDelta)) }) }}</dd>
         <dd v-else class="text-xs text-success-700">{{ t('app.budget.summary.capLeft', { amount: money(capDelta) }) }}</dd>
@@ -90,7 +90,7 @@ const capPct = computed(() => (cap.value === null ? null : pct(cap.value)))
       <button
         v-if="overpaid.count"
         type="button"
-        class="touch-target relative inline-flex items-center gap-1 rounded-md font-semibold text-danger-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600"
+        class="hit-44 relative inline-flex items-center gap-1 rounded-md font-semibold text-danger-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600"
         :class="overpaidActive && 'underline'"
         :aria-pressed="overpaidActive"
         data-testid="overpaid-link"
@@ -100,7 +100,7 @@ const capPct = computed(() => (cap.value === null ? null : pct(cap.value)))
         {{ t('app.budget.summary.overpaid', { amount: money(overpaid.amount), n: overpaid.count }, overpaid.count) }}
       </button>
       <span v-if="totals.overdueCount" class="font-semibold text-danger-700">{{ t('app.budget.summary.overdue', { n: totals.overdueCount }, totals.overdueCount) }}</span>
-      <UiButton v-if="canEdit" class="ml-auto" variant="secondary" size="sm" @click="emit('cap')">
+      <UiButton v-if="canEdit" class="hit-44 relative ml-auto" variant="secondary" size="sm" @click="emit('cap')">
         {{ t(cap === null ? 'app.budget.summary.setCap' : 'app.budget.summary.changeCap') }}
       </UiButton>
     </div>

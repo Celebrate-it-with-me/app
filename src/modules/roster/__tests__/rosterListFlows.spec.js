@@ -25,6 +25,32 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('names of people are never cut with an ellipsis', () => {
+  const withCompanions = family(3, 'Familia Gómez Rodríguez de la Torre', { companions: [{ id: 31, name: 'Luis Alberto Gómez', status: 'pending' }, { id: 32, name: 'Miguel Ángel Torres', status: 'attending' }] })
+  const expectWrapped = el => {
+    expect(el.classes()).toEqual(expect.arrayContaining(['line-clamp-2', 'break-words']))
+    expect(el.classes()).not.toContain('truncate')
+    expect(el.attributes('title')).toBeTruthy()
+  }
+
+  it('wraps the guest and companion names in the table (up to two lines) and gives the actions a wide tap area', () => {
+    media(true)
+    const w = mount(GuestList, { props: { families: [withCompanions], canEdit: true }, global: { plugins: [i18n] } })
+    expectWrapped(w.get('[data-testid=guest-name]'))
+    w.findAll('[data-testid=companion-name]').forEach(expectWrapped)
+    expect(w.get('[data-testid=guest-table] button[aria-label]').classes()).toContain('hit-44')
+    expect(w.get('[role=row]').classes().join(' ')).toContain('_110px_')
+  })
+
+  it('wraps them in the compact list too', () => {
+    media(false)
+    const w = mount(GuestList, { props: { families: [withCompanions], canEdit: true }, global: { plugins: [i18n] } })
+    expectWrapped(w.get('[data-testid=guest-name]'))
+    w.findAll('[data-testid=companion-name]').forEach(expectWrapped)
+    expect(w.get('[data-testid=guest-list] button[aria-label]').classes()).toContain('hit-44')
+  })
+})
+
 describe('GuestList on a wide screen', () => {
   it('passes every action of a row up with its family', () => {
     media(true)

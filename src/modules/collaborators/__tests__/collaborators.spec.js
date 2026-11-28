@@ -165,11 +165,12 @@ describe('CollaboratorsView', () => {
       expect(wrapper.find('[data-testid=resend-button]').exists()).toBe(false)
     })
 
-    it('truncates long emails and keeps the full one in the title', async () => {
+    it('shows a long name or email in up to two lines, with the full text as title', async () => {
       const email = 'una.direccion.muy.larga.de.correo@dominio-extremadamente-largo.example.com'
       await setup({ list: [{ id: 6, type: 'invite', email, role: 'viewer', status: 'pending' }] })
-      const name = wrapper.get('[data-testid=collaborator-invite-6] span.truncate')
+      const name = wrapper.get('[data-testid=collaborator-invite-6] span.line-clamp-2')
       expect(name.attributes('title')).toBe(email)
+      expect(name.classes()).toContain('break-words')
     })
 
     it('explains each role in a collapsible list on the page and an open list in the invite dialog', async () => {

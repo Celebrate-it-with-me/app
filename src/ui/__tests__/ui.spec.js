@@ -315,3 +315,20 @@ describe('UiDropdown submenus', () => {
   })
 })
 
+describe('UiSelect wrap', () => {
+  const options = [{ value: 'ny', label: 'New York (America) · GMT-5' }]
+
+  it('lets a long value wrap and keeps its full text as title; without wrap it truncates as before', () => {
+    const wrapped = mount(UiSelect, { props: { modelValue: 'ny', options, lazy: true, wrap: true }, attachTo: document.body })
+    const label = wrapped.get('button span')
+    expect(label.classes()).toContain('break-words')
+    expect(label.classes()).not.toContain('truncate')
+    expect(label.attributes('title')).toBe('New York (America) · GMT-5')
+    expect(wrapped.get('button').classes()).toContain('min-h-11')
+    const plain = mount(UiSelect, { props: { modelValue: 'ny', options, lazy: true }, attachTo: document.body })
+    expect(plain.get('button span').classes()).toContain('truncate')
+    expect(plain.get('button').classes()).toContain('h-11')
+    wrapped.unmount()
+    plain.unmount()
+  })
+})

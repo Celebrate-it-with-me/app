@@ -17,7 +17,7 @@ const courses = computed(() => ITEM_TYPES.map(type => ({ type, rows: courseRows(
   <UiCard v-if="summary && summary.total > 0" padding="sm" data-testid="menu-summary" class="space-y-0">
     <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <p class="font-heading text-2xl text-ink-900" data-testid="summary-ratio">{{ t('app.menus.summaryRatio', { responded: summary.responded, total: summary.total }) }}</p>
-      <p class="text-sm text-ink-500">{{ t('app.menus.summaryLabel', {}, summary.responded) }}</p>
+      <p class="text-sm text-ink-500">{{ t('app.menus.summaryLabel', {}, summary.total) }}</p>
     </div>
     <div
       class="mt-2.5 h-2 overflow-hidden rounded-full bg-cream-200"

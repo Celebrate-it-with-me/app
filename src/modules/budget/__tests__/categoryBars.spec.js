@@ -50,6 +50,15 @@ describe('CategoryBars', () => {
     expect(w.get('[data-row="3"]').text()).toContain('$0 / $1,800')
   })
 
+  it('never truncates a category name: it wraps up to two lines, and the bar spans the whole row', () => {
+    const w = mountIt()
+    const name = w.get('[data-row="4"] span')
+    expect(name.classes()).toEqual(expect.arrayContaining(['line-clamp-2', 'break-words']))
+    expect(name.classes()).not.toContain('truncate')
+    const bar = w.get('[data-row="4"] [data-testid=cat-fill]').element.parentElement
+    expect(bar.className).toContain('max-md:col-span-2')
+  })
+
   it('tells the page which category was tapped', async () => {
     const w = mountIt()
     await w.get('[data-row="6"]').trigger('click')

@@ -32,7 +32,9 @@ const props = defineProps({
    * For long lists of selects (one per row): draws a plain button that looks the same and mounts the real select, already
    * open, on the first click or arrow key. Hundreds of idle Reka selects make a page slow to render and to type in.
    */
-  lazy: { type: Boolean, default: false }
+  lazy: { type: Boolean, default: false },
+  /** A long value (a time zone, an address) wraps onto more lines instead of ending in "…"; the box grows. */
+  wrap: { type: Boolean, default: false }
 })
 const emit = defineEmits(['update:modelValue'])
 const field = inject('ui-field', null)
@@ -58,9 +60,10 @@ const triggerClasses = computed(() =>
     'focus:outline-none focus:ring-2 focus:ring-rose-200 focus:border-rose-400',
     'disabled:bg-cream-200 disabled:text-ink-400 disabled:cursor-not-allowed',
     isInvalid.value ? 'border-danger-500' : 'border-line-strong',
-    SIZES[props.size]
+    props.wrap ? 'min-h-11 py-2 text-base' : SIZES[props.size]
   )
 )
+const valueClasses = computed(() => (props.wrap ? 'min-w-0 break-words text-left' : 'truncate'))
 
 /** Reka works with string values; keep the original type when emitting. */
 const byKey = computed(() => new Map(props.options.map(o => [String(o.value), o.value])))
@@ -89,7 +92,7 @@ function onUpdate(value) {
     @click="activated = true"
     @keydown.down.prevent="activated = true"
   >
-    <span class="truncate">{{ currentLabel }}</span>
+    <span :class="valueClasses" :title="currentLabel">{{ currentLabel }}</span>
     <ChevronDown class="h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
   </button>
   <SelectRoot v-else :model-value="selected" :disabled="disabled" :default-open="lazy" @update:model-value="onUpdate">
@@ -102,7 +105,7 @@ function onUpdate(value) {
       :aria-describedby="field?.describedBy.value"
       :aria-required="field?.required.value || undefined"
     >
-      <SelectValue :placeholder="placeholder" class="truncate" />
+      <SelectValue :placeholder="placeholder" :class="valueClasses" :title="currentLabel" />
       <ChevronDown class="h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
     </SelectTrigger>
     <SelectPortal>

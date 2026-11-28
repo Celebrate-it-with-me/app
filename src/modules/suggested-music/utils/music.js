@@ -100,6 +100,13 @@ export function netTone(score) {
   return 'neutral'
 }
 
+/** "Rosa Fernández" -> "Rosa F." (first name and the initial of the last one); a single name stays as it is. */
+export function shortName(name) {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean)
+  if (words.length < 2) return words[0] ?? ''
+  return `${words[0]} ${words[words.length - 1].charAt(0).toUpperCase()}.`
+}
+
 /** First letter of a guest name, or "G". */
 export function voterInitial(name) {
   return (name ?? '').trim().charAt(0).toUpperCase() || 'G'
