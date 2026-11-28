@@ -13,7 +13,7 @@ const emit = defineEmits(['update:search', 'update:year', 'toggle-sort'])
 const { t } = useI18n()
 
 const CHIP =
-  'inline-flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-rose-600 relative touch-target motion-reduce:transition-none'
+  'inline-flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-rose-600 relative hit-44 motion-reduce:transition-none'
 const chipClass = active =>
   active ? `${CHIP} border-ink-900 bg-ink-900 text-white` : `${CHIP} border-cream-300 bg-white text-ink-700 hover:bg-cream-100`
 </script>

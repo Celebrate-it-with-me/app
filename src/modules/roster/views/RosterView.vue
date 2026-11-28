@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Download, FileSpreadsheet, MoreHorizontal, Plus, Search, Send } from 'lucide-vue-next'
-import { UiPageHeader, UiBadge, UiButton, UiDropdown, UiTabs, UiSkeleton, UiEmptyState, UiModal, UiPagination, useToast, UiPage } from '@/ui'
+import { UiPageHeader, UiBadge, UiButton, UiDropdown, UiTabs, UiScrollFade, UiSkeleton, UiEmptyState, UiModal, UiPagination, useToast, UiPage } from '@/ui'
 import { useEventsStore } from '@/modules/events/stores/useEventsStore'
 import GuestLimitBanner from '@/components/internal/limits/GuestLimitBanner.vue'
 import { planLimitFrom } from '@/utils/planLimit'
@@ -477,14 +477,15 @@ async function copyLink(family) {
         <UiTabs v-model="status" :tabs="tabs" compact />
       </div>
 
-      <div v-if="chips.length && !emptyList" class="no-scrollbar -mx-0.5 -my-1 flex items-center gap-2 overflow-x-auto py-1 pl-0.5 fab-safe md:m-0 md:flex-wrap md:overflow-visible md:p-0" role="group" :aria-label="t('app.roster.filters.delivery')" data-testid="delivery-chips">
+      <UiScrollFade v-if="chips.length && !emptyList" class="-mx-0.5 -my-1 fab-safe md:m-0 md:[&>div:first-child]:overflow-visible">
+      <div class="flex w-max min-w-full items-center gap-2 py-1 pl-0.5 pr-6 md:w-auto md:flex-wrap md:p-0" role="group" :aria-label="t('app.roster.filters.delivery')" data-testid="delivery-chips">
         <span class="shrink-0 text-sm font-medium text-ink-500">{{ t('app.roster.filters.delivery') }}</span>
         <button
           v-for="chip in chips"
           :key="chip.value"
           type="button"
           :aria-pressed="delivery === chip.value"
-          class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+          class="hit-44 relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
           :class="delivery === chip.value ? 'border-ink-900 bg-ink-900 text-white' : chip.value === 'problem' && chip.count ? 'border-danger-500/40 bg-danger-50 text-danger-700 hover:bg-danger-50' : 'border-line-strong bg-white text-ink-700 hover:bg-cream-100'"
           @click="toggleChip(chip.value)"
         >
@@ -492,6 +493,7 @@ async function copyLink(family) {
           <span class="rounded-full px-1.5 text-xs font-semibold tabular-nums" :class="delivery === chip.value ? 'bg-white/20' : 'bg-cream-200'">{{ chip.count }}</span>
         </button>
       </div>
+      </UiScrollFade>
     </div>
 
     <div v-if="!emptyList && (canEdit || (event?.id && counts.all))" class="fab-safe mt-4 flex flex-nowrap items-center gap-2 md:flex-wrap">

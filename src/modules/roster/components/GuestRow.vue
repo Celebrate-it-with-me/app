@@ -44,7 +44,7 @@ const open = () => props.canEdit && emit('edit', props.family)
         <UiAvatar :name="family.name" class="h-[34px] w-[34px] text-xs" />
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="truncate font-heading text-[15px] leading-tight text-ink-900" :title="family.name" data-testid="guest-name">{{ family.name }}</span>
+            <span class="line-clamp-2 break-words font-heading text-[15px] leading-tight text-ink-900" :title="family.name" data-testid="guest-name">{{ family.name }}</span>
             <GuestLocaleChip :family="family" />
           </div>
           <p v-if="contact" class="mt-0.5 truncate text-xs text-ink-500">{{ contact }}</p>
@@ -63,7 +63,7 @@ const open = () => props.canEdit && emit('edit', props.family)
           <template #trigger>
             <button
               type="button"
-              class="touch-target relative flex h-[34px] w-[34px] items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
+              class="hit-44 relative flex h-[34px] w-[34px] items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
               :aria-label="t('app.roster.menu.label', { name: family.name })"
               @click.stop
             >
@@ -74,9 +74,9 @@ const open = () => props.canEdit && emit('edit', props.family)
       </div>
     </div>
     <div v-for="companion in family.companions" :key="companion.id" role="row" :class="[GUEST_GRID, 'min-h-[30px] -mt-1 pb-2']" data-testid="companion-row">
-      <div role="cell" class="flex min-w-0 items-center gap-1.5 pl-[46px] text-sm text-ink-700">
-        <CornerDownRight class="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
-        <span class="truncate" :title="companion.name" data-testid="companion-name">{{ companion.name }}</span>
+      <div role="cell" class="flex min-w-0 items-start gap-1.5 pl-[46px] text-sm text-ink-700">
+        <CornerDownRight class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
+        <span class="line-clamp-2 break-words" :title="companion.name" data-testid="companion-name">{{ companion.name }}</span>
       </div>
       <div role="cell" class="flex items-center">
         <UiBadge :tone="STATUS_TONE[companion.status]" size="sm" dot>{{ t(`app.roster.status.${companion.status}`) }}</UiBadge>

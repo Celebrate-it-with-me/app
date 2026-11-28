@@ -22,7 +22,7 @@ defineEmits(['add'])
     <button
       v-if="canEdit"
       type="button"
-      class="relative inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-cream-300 bg-white px-3.5 text-[13px] font-semibold text-ink-900 transition-colors touch-target hover:bg-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 max-md:w-full"
+      class="relative inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-cream-300 bg-white px-3.5 text-[13px] font-semibold text-ink-900 transition-colors hit-44 hover:bg-cream-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 max-md:w-full"
       data-testid="location-empty-add"
       @click="$emit('add')"
     >

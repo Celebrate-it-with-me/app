@@ -118,12 +118,25 @@ describe('MenusView', () => {
     await setup()
     const summary = wrapper.find('[data-testid=menu-summary]')
     expect(summary.find('[data-testid=summary-ratio]').text()).toBe('4 de 6')
-    expect(summary.text()).toContain('invitados ya eligieron su menú')
+    expect(summary.text()).toContain('asistentes ya eligieron su menú')
     expect(summary.find('[role=progressbar]').attributes('aria-valuenow')).toBe('67')
     const courses = summary.findAll('[data-testid=summary-course]')
     expect(courses).toHaveLength(3)
     expect(courses[1].findAll('li').map(li => li.text())).toEqual(['Pollo×3', 'Pasta×1'])
     expect(courses[2].text()).toContain('Nadie todavía')
+  })
+
+  it('names the people as attendees: the badge explains who counts and the filters sit in one non-wrapping row with a fade', async () => {
+    await setup()
+    const badge = wrapper.get('[data-testid=guest-count]')
+    expect(badge.text()).toBe('6 asistentes')
+    expect(badge.attributes('title')).toBe('Solo cuentan quienes confirmaron que asisten o están pendientes')
+    const filters = wrapper.get('[data-testid=guest-filters]')
+    expect(filters.classes()).toEqual(expect.arrayContaining(['flex-nowrap', 'w-max']))
+    expect(filters.element.parentElement.className).toContain('overflow-x-auto')
+    expect(filters.findAll('[data-testid=guest-filter]').map(b => b.text().replace(/\s+/g, ' '))).toEqual(['Todos 6', 'Sin elegir 2', 'Ya eligieron 4'])
+    // The row is a kit scroller (UiScrollFade), so the "there is more" fade comes with it.
+    expect(filters.element.parentElement.parentElement.className).toContain('relative')
   })
 
   it('hides the summary (and the counts) when the summary cannot load, the page keeps working', async () => {

@@ -291,8 +291,10 @@ describe('Roster on phones: filters and actions', () => {
   it('keeps the Envío chips on one row that scrolls without a bar below md', async () => {
     await setup()
     const row = body().querySelector('[data-testid="delivery-chips"]')
-    expect(row.className).toContain('no-scrollbar')
-    expect(row.className).toContain('overflow-x-auto')
+    // The kit scroller (UiScrollFade) owns the bar-less scrolling and the "more" fade.
+    expect(row.parentElement.className).toContain('no-scrollbar')
+    expect(row.parentElement.className).toContain('overflow-x-auto')
+    expect(row.className).toContain('w-max')
     expect(row.className).not.toMatch(/(^|\s)flex-wrap/)
     expect(row.className).toContain('md:flex-wrap')
     for (const chip of row.querySelectorAll('button')) expect(chip.className).toContain('whitespace-nowrap')
@@ -333,7 +335,7 @@ describe('Roster on wide screens: table', () => {
     const grids = [...table.querySelectorAll('[role="row"]')].map(r => r.className.match(/grid-cols-\[[^\]]+\]/)?.[0])
     expect(grids).toHaveLength(4)
     expect(new Set(grids).size).toBe(1)
-    expect(grids[0]).toBe('grid-cols-[minmax(0,1fr)_130px_130px_80px_48px]')
+    expect(grids[0]).toBe('grid-cols-[minmax(0,1fr)_130px_110px_80px_48px]')
     expect(table.querySelectorAll('[role="rowgroup"] [role="row"]')).toHaveLength(3)
   })
 

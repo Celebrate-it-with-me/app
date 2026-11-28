@@ -23,7 +23,7 @@ const { t } = useI18n()
       <UiAvatar :name="family.name" />
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
-          <span class="truncate font-heading text-[15px] text-ink-900 max-[360px]:text-sm" :title="family.name" data-testid="guest-name">{{ family.name }}</span>
+          <span class="line-clamp-2 break-words font-heading text-[15px] text-ink-900 max-[360px]:text-sm" :title="family.name" data-testid="guest-name">{{ family.name }}</span>
           <GuestLocaleChip :family="family" />
         </div>
         <div class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -38,7 +38,7 @@ const { t } = useI18n()
       </div>
       <button
         type="button"
-        class="touch-target relative -mr-2 -mt-1.5 flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors active:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
+        class="hit-44 relative -mr-2 -mt-1.5 flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors active:bg-black/5 focus-visible:outline-2 focus-visible:outline-rose-600"
         :aria-label="t('app.roster.menu.label', { name: family.name })"
         aria-haspopup="dialog"
         @click="emit('menu', family, $event.currentTarget)"
@@ -46,10 +46,10 @@ const { t } = useI18n()
         <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
-    <div v-for="companion in family.companions" :key="companion.id" class="mt-2 flex items-center justify-between gap-2 pl-[50px]" data-testid="companion-row">
-      <span class="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-700">
-        <CornerDownRight class="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
-        <span class="truncate" :title="companion.name" data-testid="companion-name">{{ companion.name }}</span>
+    <div v-for="companion in family.companions" :key="companion.id" class="mt-2 flex items-start justify-between gap-2 pl-[50px]" data-testid="companion-row">
+      <span class="flex min-w-0 items-start gap-1.5 text-[13px] text-ink-700">
+        <CornerDownRight class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden="true" />
+        <span class="line-clamp-2 break-words" :title="companion.name" data-testid="companion-name">{{ companion.name }}</span>
       </span>
       <UiBadge :tone="STATUS_TONE[companion.status]" size="sm" dot class="shrink-0">{{ t(`app.roster.status.${companion.status}`) }}</UiBadge>
     </div>

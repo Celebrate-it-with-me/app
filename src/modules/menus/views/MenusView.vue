@@ -30,7 +30,7 @@ const { loading, guestMenuCount, createMenu } = useMenusView()
     <section class="mt-10" aria-labelledby="menus-guests-title">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 id="menus-guests-title" class="font-heading text-xl text-ink-900">{{ t('app.menus.guestsTitle') }}</h2>
-        <UiBadge v-if="guestMenuCount">{{ t('app.menus.guestCount', { n: guestMenuCount }, guestMenuCount) }}</UiBadge>
+        <UiBadge v-if="guestMenuCount" :title="t('app.menus.guestCountHint')" data-testid="guest-count">{{ t('app.menus.guestCount', { n: guestMenuCount }, guestMenuCount) }}</UiBadge>
       </div>
       <MenuSummary class="mt-3" />
       <GuestsMenu class="mt-3" :loading="loading" />

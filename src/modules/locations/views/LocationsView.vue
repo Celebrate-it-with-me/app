@@ -11,7 +11,7 @@ import LocationForm from '../components/LocationForm.vue'
 import LocationCard from '../components/LocationCard.vue'
 import LocationEmpty from '../components/LocationEmpty.vue'
 import { formFromLocation, toPayload } from '../utils/locationForm'
-import { groupPlaces, momentOfType, scheduleOf } from '../utils/placeCard'
+import { EVENT_COUNTRY, groupPlaces, momentOfType, scheduleOf, sharedCountry } from '../utils/placeCard'
 import { rangeLabel } from '@/modules/timeline/utils/timeMath'
 
 const { t, locale } = useI18n()
@@ -52,6 +52,8 @@ function openForm(location = null, type = 'ceremony') {
 }
 
 const groups = computed(() => groupPlaces(store.locations))
+// Events carry no country: leave it out of the addresses when every place shares one (or fall back to the market's).
+const eventCountry = computed(() => sharedCountry(store.locations) || EVENT_COUNTRY)
 const scheduleFor = place => scheduleOf(place, timeline.timelines, locale.value)
 
 /** What a section without places says, from the program: a moment of that kind with no place, or a plain invitation to add one. */
@@ -130,7 +132,7 @@ async function confirmRemove() {
         <h2 class="mb-2 font-body text-[11px] font-semibold uppercase tracking-[.06em] text-ink-500">{{ t(`app.locations.types.${type}`) }}</h2>
         <ul v-if="groups[type].length" class="flex flex-col gap-3">
           <li v-for="place in groups[type]" :key="place.id">
-            <LocationCard :place="place" :schedule="scheduleFor(place)" :can-edit="canEdit" @edit="openForm($event)" @remove="removing = $event" />
+            <LocationCard :place="place" :schedule="scheduleFor(place)" :event-country="eventCountry" :can-edit="canEdit" @edit="openForm($event)" @remove="removing = $event" />
           </li>
         </ul>
         <LocationEmpty v-else v-bind="emptyFor(type)" :action="t('app.locations.addPlace')" :can-edit="canEdit" @add="openForm(null, type)" />
@@ -143,7 +145,7 @@ async function confirmRemove() {
         </h2>
         <ul v-if="groups.other.length" class="flex flex-col gap-3">
           <li v-for="place in groups.other" :key="place.id">
-            <LocationCard :place="place" :can-edit="canEdit" :suggest-reception="place.id === suggestedId" @edit="openForm($event)" @remove="removing = $event" @retype="retypeToReception" />
+            <LocationCard :place="place" :event-country="eventCountry" :can-edit="canEdit" :suggest-reception="place.id === suggestedId" @edit="openForm($event)" @remove="removing = $event" @retype="retypeToReception" />
           </li>
         </ul>
         <div v-if="canEdit" :class="groups.other.length ? 'mt-3' : ''">

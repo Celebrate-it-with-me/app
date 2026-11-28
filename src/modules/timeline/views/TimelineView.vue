@@ -84,7 +84,7 @@ async function confirmRemove() {
 }
 
 const ACTION_BTN =
-  'inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-black/5 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600'
+  'hit-44 relative inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-ink-500 transition-colors hover:bg-black/5 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600'
 const SHEET_DELAY_MS = 180
 
 // One entry per moment with what is needed to draw it. Only what is drawn is 12 h; the form keeps 24 h.
@@ -184,7 +184,7 @@ function fromSheet(action) {
             <div v-if="canEdit" class="pt-1.5 md:pt-2">
               <button
                 type="button"
-                class="-mr-1.5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors active:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600 md:hidden"
+                class="hit-44 relative -mr-1.5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors active:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600 md:hidden"
                 :aria-label="t('app.timeline.actionsFor', { name: row.moment.title })"
                 data-testid="timeline-more"
                 @click="openSheet(row.moment)"

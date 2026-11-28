@@ -92,6 +92,10 @@ describe('BudgetView page flows', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     api.exportCsv.mockResolvedValue(new Blob(['a']))
     const exportBtn = wrapper.findAll('button').find(b => b.text().includes(i18n.global.t('app.budget.export')))
+    // Under 400 px the button turns into a 44 px icon: the label stays for screen readers.
+    expect(exportBtn.attributes('aria-label')).toBe('Descargar')
+    expect(exportBtn.get('span').classes()).toContain('max-[399px]:sr-only')
+    expect(exportBtn.classes()).toContain('max-[399px]:w-11')
     await exportBtn.trigger('click')
     await flushPromises()
     expect(api.exportCsv).toHaveBeenCalledWith(7)

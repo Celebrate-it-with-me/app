@@ -3,11 +3,25 @@ import { minutesOf, rangeLabel } from '@/modules/timeline/utils/timeMath'
 /** The country of every event for now: events carry none, and the product starts in the US. */
 export const EVENT_COUNTRY = 'US'
 
+const US_NAMES = ['us', 'usa', 'u.s.', 'u.s.a.', 'united states', 'united states of america', 'estados unidos', 'ee. uu.', 'ee.uu.', 'eeuu']
+
+/** A country as a comparable key: no case, no accents, no spaces around; every spelling of the United States is one. */
+export function countryKey(country) {
+  const key = String(country ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+  return US_NAMES.includes(key) ? 'us' : key
+}
+
+/** The country shared by every place of the event ('' when they differ or none says one). Events carry no country of their own. */
+export function sharedCountry(places) {
+  const keys = new Set((places ?? []).map(p => countryKey(p.country)).filter(Boolean))
+  return keys.size === 1 ? [...keys][0] : ''
+}
+
 /** The two lines of an address: the street, then "City, ST 12345" (plus the country only when it is not the event's). */
 export function addressLines(place, eventCountry = EVENT_COUNTRY) {
   const region = [place.state, place.zipCode].filter(Boolean).join(' ')
   const line2 = [place.city, region].filter(Boolean).join(', ')
-  const foreign = place.country && eventCountry && place.country.toUpperCase() !== eventCountry.toUpperCase()
+  const foreign = place.country && eventCountry && countryKey(place.country) !== countryKey(eventCountry)
   return [place.address ?? '', foreign ? [line2, place.country].filter(Boolean).join(', ') : line2]
 }
 
