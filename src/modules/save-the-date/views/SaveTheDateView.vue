@@ -149,7 +149,7 @@ const ask = action => (confirming.value = action)
               {{ t('app.saveTheDate.sequence.invitation') }}
             </li>
           </ol>
-          <router-link to="/dashboard/invitation" class="text-sm font-semibold whitespace-nowrap text-wine-800 underline-offset-4 hover:underline">
+          <router-link to="/dashboard/invitation" class="hit-44 relative text-sm font-semibold whitespace-nowrap text-wine-800 underline-offset-4 hover:underline">
             {{ t('app.saveTheDate.viewInvitation') }}
           </router-link>
         </section>

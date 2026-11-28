@@ -20,7 +20,7 @@ const open = ref(false)
     <template v-if="variant === 'page'">
       <button
         type="button"
-        class="relative mt-3.5 inline-flex min-h-8 items-center gap-1.5 rounded-md text-[13px] font-semibold text-wine-800 hover:text-wine-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 touch-target md:hidden"
+        class="relative mt-3.5 inline-flex min-h-8 items-center gap-1.5 rounded-md text-[13px] font-semibold text-wine-800 hover:text-wine-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 hit-44 md:hidden"
         :aria-expanded="open"
         aria-controls="role-help-list"
         data-testid="role-help-toggle"

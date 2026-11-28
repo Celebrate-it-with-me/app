@@ -91,7 +91,7 @@ function submit() {
               <AlertTriangle class="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{{ t('app.padrinos.commitments.over', { paid: money(overs[row.budgetItemId].paid), name: padrino?.name ?? '', excess: money(overs[row.budgetItemId].excess) }) }} {{ t('app.padrinos.commitments.keep') }}</span>
             </p>
-            <button v-if="overs[row.budgetItemId].reduceTo > 0" type="button" class="relative touch-target mt-1.5 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" data-reduce @click="reduce(row)">
+            <button v-if="overs[row.budgetItemId].reduceTo > 0" type="button" class="relative hit-44 mt-1.5 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" data-reduce @click="reduce(row)">
               {{ t('app.padrinos.commitments.reduce', { amount: money(overs[row.budgetItemId].reduceTo) }) }}
             </button>
           </div>

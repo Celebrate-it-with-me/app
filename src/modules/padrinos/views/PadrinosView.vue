@@ -198,7 +198,7 @@ const openWhatsapp = padrino =>
           <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-rose-600" aria-hidden="true" />{{ t('app.padrinos.summary.paid') }}</li>
           <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-cream-200 ring-1 ring-line-strong" aria-hidden="true" />{{ t('app.padrinos.summary.remaining') }}</li>
         </ul>
-        <button v-if="conflicts.length" type="button" class="relative touch-target mt-2 block text-left text-xs text-warning-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" data-conflicts-line @click="goToConflict">
+        <button v-if="conflicts.length" type="button" class="relative hit-44 mt-2 block text-left text-xs text-warning-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" data-conflicts-line @click="goToConflict">
           ⚠ {{ t('app.padrinos.conflict.summaryLine', { count: conflicts.length }, conflicts.length) }}
         </button>
         <p class="mt-2 text-sm text-ink-500">{{ t('app.padrinos.summary.note') }}</p>

@@ -53,7 +53,7 @@ const menu = computed(() => {
       </div>
       <UiDropdown :items="menu">
         <template #trigger>
-          <UiButton class="relative touch-target self-start" variant="ghost" size="sm" icon :aria-label="t('app.padrinos.menu.label', { name: padrino.name })">
+          <UiButton class="relative hit-44 self-start" variant="ghost" size="sm" icon :aria-label="t('app.padrinos.menu.label', { name: padrino.name })">
             <MoreHorizontal class="h-5 w-5" aria-hidden="true" />
           </UiButton>
         </template>
@@ -83,7 +83,7 @@ const menu = computed(() => {
               <AlertTriangle class="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <p class="min-w-0">
                 {{ t('app.padrinos.conflict.inline', { item: line.title, paid: money(line.conflict.paid), total: money(line.conflict.total), name: padrino.name, pending: money(line.conflict.pending) }) }}
-                <button type="button" class="relative touch-target ml-1 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" @click="emit('review', line)">
+                <button type="button" class="relative hit-44 ml-1 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600" @click="emit('review', line)">
                   {{ t('app.padrinos.conflict.review') }}
                 </button>
               </p>
@@ -102,7 +102,7 @@ const menu = computed(() => {
       <button
         v-if="hasPhone"
         type="button"
-        class="relative touch-target inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-success-500/30 bg-success-50 text-[13px] font-semibold text-success-700 transition-colors hover:bg-success-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success-700 md:h-[34px] md:w-auto md:px-3"
+        class="relative hit-44 inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-success-500/30 bg-success-50 text-[13px] font-semibold text-success-700 transition-colors hover:bg-success-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success-700 md:h-[34px] md:w-auto md:px-3"
         :aria-label="t('app.padrinos.whatsappTo', { name: padrino.name })"
         data-whatsapp
         @click="emit('whatsapp', padrino)"

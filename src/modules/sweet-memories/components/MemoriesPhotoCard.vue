@@ -40,7 +40,7 @@ const menuItems = () => [
 
     <button
       type="button"
-      class="touch-target absolute left-2.5 top-2.5 inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/90 px-[9px] text-[11px] font-semibold shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+      class="hit-44 absolute left-2.5 top-2.5 inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/90 px-[9px] text-[11px] font-semibold shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
       :class="memory.visible ? 'text-success-700' : 'text-ink-500'"
       :aria-pressed="!!memory.visible"
       :aria-label="t(memory.visible ? 'app.memories.card.toggleHide' : 'app.memories.card.toggleShow', { title: name() })"
@@ -54,7 +54,7 @@ const menuItems = () => [
       <template #trigger>
         <button
           type="button"
-          class="touch-target absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+          class="hit-44 absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
           :aria-label="t('app.memories.card.menu', { title: name() })"
         >
           <MoreHorizontal class="h-4 w-4" aria-hidden="true" />

@@ -47,7 +47,7 @@ const GRID = 'grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(210
         </span>
         <button
           type="button"
-          class="relative touch-target rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+          class="relative hit-44 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
           :class="c.hiddenOnly.value ? 'font-semibold text-rose-600 underline' : 'hover:text-ink-900'"
           :aria-pressed="c.hiddenOnly.value"
           :aria-label="t('app.memories.summary.showHidden')"
