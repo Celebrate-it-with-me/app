@@ -62,7 +62,7 @@ const barClass = table => {
           @click="emit('select', table)"
         >
           <span class="flex flex-wrap items-center gap-2">
-            <span class="line-clamp-2 break-words text-base font-medium text-ink-900" :title="table.name">{{ table.name }}</span>
+            <span class="line-clamp-2 [overflow-wrap:normal] text-base font-medium text-ink-900" :title="table.name">{{ table.name }}</span>
             <UiBadge size="sm" :tone="table.type === 'vip' ? 'gold' : 'neutral'">
               {{ t(`app.seating.type.${table.type || 'general'}`) }}
             </UiBadge>

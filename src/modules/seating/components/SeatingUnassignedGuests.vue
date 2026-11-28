@@ -98,19 +98,19 @@ const isSelected = guest => props.selectedIds.includes(guest.id)
         <UiCheckbox :model-value="allSelected" :label="t('app.seating.unassigned.selectAll')" @update:model-value="emit('toggle-all')" />
       </div>
       <ul class="mt-2 divide-y divide-line rounded-lg border border-line bg-white">
-        <li v-for="guest in guests" :key="guest.id" class="flex items-center gap-2 p-3" :class="isSelected(guest) && 'bg-rose-50/60'">
+        <li v-for="guest in guests" :key="guest.id" class="flex flex-wrap items-center gap-x-2 gap-y-1 p-3" :class="isSelected(guest) && 'bg-rose-50/60'">
           <UiCheckbox :model-value="isSelected(guest)" @update:model-value="emit('toggle', guest)">
             <span class="sr-only">{{ t('app.seating.unassigned.pick', { name: guest.name }) }}</span>
           </UiCheckbox>
           <button
             type="button"
-            class="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+            class="flex min-h-11 min-w-[9.5rem] flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
             :disabled="busy || !hasTables"
             @click="emit('seat', guest)"
           >
             <UiAvatar :name="guest.name" size="sm" />
             <span class="min-w-0 flex-1">
-              <span class="block break-words text-base font-medium text-ink-900">{{ guest.name }}</span>
+              <span class="block [overflow-wrap:normal] text-base font-medium text-ink-900">{{ guest.name }}</span>
               <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <UiBadge size="sm" :tone="rsvpTone(guest.rsvpStatus)">{{ t(`app.seating.rsvp.${guest.rsvpStatus || 'pending'}`) }}</UiBadge>
                 <span v-if="companionName(guest)" class="text-xs text-ink-500">
@@ -119,6 +119,7 @@ const isSelected = guest => props.selectedIds.includes(guest.id)
               </span>
             </span>
           </button>
+          <div class="ml-auto flex items-center gap-2">
           <UiButton
             v-if="groupSize(guest) > 1"
             size="sm"
@@ -133,6 +134,7 @@ const isSelected = guest => props.selectedIds.includes(guest.id)
           <UiButton size="sm" variant="secondary" :disabled="busy || !hasTables" @click="emit('seat', guest)">
             {{ t('app.seating.unassigned.assign') }}
           </UiButton>
+          </div>
         </li>
       </ul>
       <UiButton v-if="hiddenCount > 0" class="mt-3" block variant="ghost" @click="emit('show-more')">

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Download, Plus, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, Download, Plus, Trash2 } from 'lucide-vue-next'
 import { UiButton, UiCard, UiModal, UiPageHeader, UiStat, UiTabs, UiPage } from '@/ui'
 import { useEventsStore } from '@/modules/events/stores/useEventsStore'
 import { useSeatingController } from '@/modules/seating/composables/useSeatingController'
@@ -28,6 +28,9 @@ const tabs = computed(() => [
   { value: 'unassigned', label: t('app.seating.tabs.unassigned'), count: c.unassigned.value.length }
 ])
 const panel = value => (c.tab.value === value ? 'block' : 'hidden lg:block')
+/** 1024-1439 px: the table detail takes the side panel in place of the unseated list ("back" returns to it). */
+const detailInPanel = computed(() => !c.isWide.value && c.isDesktop.value && c.detailOpen.value && !!c.selectedTable.value)
+const showDetail = computed(() => c.isDesktop.value && (c.isWide.value || detailInPanel.value))
 </script>
 
 <template>
@@ -72,8 +75,8 @@ const panel = value => (c.tab.value === value ? 'block' : 'hidden lg:block')
       @update:model-value="val => (c.tab.value = val)"
     />
 
-    <div class="mt-4 grid grid-cols-1 gap-6 pb-24 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:pb-8">
-      <section :class="panel('tables')" aria-labelledby="seating-tables-title">
+    <div class="mt-4 grid grid-cols-1 gap-6 pb-24 lg:mt-6 lg:max-[1439px]:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:pb-8 min-[1440px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
+      <section :class="[panel('tables'), 'lg:col-start-1 lg:row-start-1']" aria-labelledby="seating-tables-title">
         <h2 id="seating-tables-title" class="mb-3 hidden font-heading text-xl text-ink-900 lg:block">
           {{ t('app.seating.tables.title') }}
         </h2>
@@ -96,7 +99,11 @@ const panel = value => (c.tab.value === value ? 'block' : 'hidden lg:block')
         </div>
       </section>
 
-      <section v-if="c.isDesktop.value" class="lg:sticky lg:top-4">
+      <section v-if="showDetail" class="lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1" data-testid="seating-detail-panel">
+        <UiButton v-if="detailInPanel" class="mb-2 -ml-3" size="sm" variant="ghost" @click="c.closeDetail()">
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          {{ t('app.seating.details.back') }}
+        </UiButton>
         <UiCard
           :title="c.selectedTable.value ? c.selectedTable.value.name : t('app.seating.details.title')"
           heading-level="h2"
@@ -111,7 +118,11 @@ const panel = value => (c.tab.value === value ? 'block' : 'hidden lg:block')
         </UiCard>
       </section>
 
-      <section :class="panel('unassigned')" aria-labelledby="seating-unassigned-title">
+      <section
+        v-show="!detailInPanel"
+        :class="[panel('unassigned'), 'lg:row-start-1 lg:max-[1439px]:col-start-2 lg:max-[1439px]:sticky lg:max-[1439px]:top-4 min-[1440px]:col-start-3']"
+        aria-labelledby="seating-unassigned-title"
+      >
         <h2 id="seating-unassigned-title" class="mb-3 font-heading text-xl text-ink-900">
           {{ t('app.seating.unassigned.title') }}
           <span class="text-sm font-body text-ink-500">({{ c.unassigned.value.length }})</span>

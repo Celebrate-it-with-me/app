@@ -23,6 +23,10 @@ export function useSeatingController() {
   const { toast } = useToast()
   const store = useSeatingStore()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  /** From 1440 px the plan, the detail and the unseated list sit side by side; below that the detail shares the side panel. */
+  const isWide = useMediaQuery('(min-width: 1440px)')
+  /** Between 1024 and 1439 px: the table detail is open in the side panel (otherwise the panel lists the unseated guests). */
+  const detailOpen = ref(false)
 
   const loading = ref(true)
   const loadFailed = ref(false)
@@ -87,7 +91,7 @@ export function useSeatingController() {
 
   /** On desktop the detail panel is never empty: keep a table selected. */
   const ensureSelection = () => {
-    if (isDesktop.value && !store.selectedTable && tables.value.length) store.selectTable(tables.value[0])
+    if (isWide.value && !store.selectedTable && tables.value.length) store.selectTable(tables.value[0])
   }
 
   async function load() {
@@ -109,6 +113,10 @@ export function useSeatingController() {
   const selectTable = table => {
     store.selectTable(table)
     if (!isDesktop.value) showDetailsModal.value = true
+    else detailOpen.value = true
+  }
+  const closeDetail = () => {
+    detailOpen.value = false
   }
 
   const openCreate = () => {
@@ -282,6 +290,9 @@ export function useSeatingController() {
 
   return {
     isDesktop,
+    isWide,
+    detailOpen,
+    closeDetail,
     loading,
     loadFailed,
     saving,

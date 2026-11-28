@@ -882,7 +882,8 @@ export default {
         removeShort: 'Remove from table',
         move: 'Move {name} to another table',
         moveShort: 'Move to another table',
-        assignGuests: 'Seat guests'
+        assignGuests: 'Seat guests',
+        back: 'Back to Unseated'
       },
       unassigned: {
         title: 'Unseated',

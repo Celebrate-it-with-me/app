@@ -64,7 +64,7 @@ const description = computed(() => {
           @click="emit('pick', table)"
         >
           <span class="min-w-0 flex-1">
-            <span class="block break-words text-base font-medium text-ink-900" :class="!fits && 'text-ink-500'">{{ table.name }}</span>
+            <span class="block [overflow-wrap:normal] text-base font-medium text-ink-900" :class="!fits && 'text-ink-500'">{{ table.name }}</span>
             <span class="block text-sm text-ink-500">
               <template v-if="left === 0">{{ t('app.seating.tables.full') }}</template>
               <template v-else-if="!fits">{{ t('app.seating.sheet.noRoom', { left, need }, left) }}</template>

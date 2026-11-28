@@ -53,7 +53,7 @@ const { t } = useI18n()
       <li v-for="guest in table.assigned_guests" :key="guest.id" class="flex items-center gap-2 p-3">
         <UiAvatar :name="guest.name" size="sm" />
         <div class="min-w-0 flex-1">
-          <p class="break-words text-base font-medium text-ink-900">{{ guest.name }}</p>
+          <p class="[overflow-wrap:normal] text-base font-medium text-ink-900">{{ guest.name }}</p>
           <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <UiBadge size="sm" :tone="rsvpTone(guest.rsvpStatus)">{{ t(`app.seating.rsvp.${guest.rsvpStatus || 'pending'}`) }}</UiBadge>
             <span v-if="companionName(guest)" class="text-xs text-ink-500">{{ t('app.seating.guest.companionOf', { name: companionName(guest) }) }}</span>
