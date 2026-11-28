@@ -49,6 +49,15 @@ describe('LocationsView', () => {
     expect(w.findAllComponents(LocationEmpty)).toHaveLength(0)
   })
 
+  it('passes the shared country of the places to the cards, or the market default when they differ', async () => {
+    const same = await setup([place(1, 'ceremony', { country: 'Estados Unidos' }), place(2, 'reception', { country: 'USA' })], [])
+    expect(same.findAllComponents(LocationCard).map(c => c.props('eventCountry'))).toEqual(['us', 'us'])
+    const mixed = await setup([place(1, 'ceremony', { country: 'México' }), place(2, 'reception', { country: 'USA' })], [])
+    expect(mixed.findAllComponents(LocationCard).map(c => c.props('eventCountry'))).toEqual(['US', 'US'])
+    const lone = await setup([place(1, 'ceremony', { country: 'México' })], [])
+    expect(lone.findComponent(LocationCard).props('eventCountry')).toBe('mexico')
+  })
+
   it('names the program moment in the empty state, with its time', async () => {
     const w = await setup([place(1, 'ceremony')], [moment('reception', 'Recepción', '19:00', '23:00')])
     const empty = w.findComponent(LocationEmpty)
@@ -128,6 +137,15 @@ describe('LocationCard', () => {
     expect(a.attributes('href')).toContain(encodeURIComponent('Lugar 1 1 Main St, Miami, FL 33131'))
     expect(a.attributes('target')).toBe('_blank')
     expect(a.attributes('rel')).toBe('noopener noreferrer')
+  })
+
+  it('leaves the event country out of the address, however it is spelled, and keeps a different one', () => {
+    for (const country of ['Estados Unidos', 'USA', 'United States', 'US']) {
+      expect(card(place(1, 'ceremony', { country })).findAll('[data-testid=location-address] span').map(s => s.text())[1]).toBe('Miami, FL 33131')
+    }
+    const mx = card(place(1, 'ceremony', { country: 'México' }))
+    expect(mx.findAll('[data-testid=location-address] span')[1].text()).toBe('Miami, FL 33131, México')
+    expect(card(place(1, 'ceremony', { country: 'México' }), { eventCountry: 'mexico' }).findAll('[data-testid=location-address] span')[1].text()).toBe('Miami, FL 33131')
   })
 
   it('copies the address and thanks, or reports a failure without breaking', async () => {

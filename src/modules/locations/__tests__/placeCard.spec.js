@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { addressLines, fullAddress, mapsUrl, staticMapUrl, imageFor, momentOfType, scheduleOf, groupPlaces } from '../utils/placeCard'
+import { countryKey, sharedCountry, addressLines, fullAddress, mapsUrl, staticMapUrl, imageFor, momentOfType, scheduleOf, groupPlaces } from '../utils/placeCard'
 
 const place = { name: 'Salón Palma', address: '100 Brickell Ave', city: 'Miami', state: 'FL', zipCode: '33131', country: 'US', latitude: 25.76, longitude: -80.19, images: [] }
 
@@ -13,6 +13,17 @@ describe('placeCard helpers', () => {
     expect(addressLines({ ...place, country: 'MX' })[1]).toBe('Miami, FL 33131, MX')
     expect(addressLines({ ...place, country: 'MX' }, 'MX')[1]).toBe('Miami, FL 33131')
     expect(fullAddress(place)).toBe('100 Brickell Ave, Miami, FL 33131')
+  })
+
+  it('compares countries without case, accents or the many ways of writing the United States', () => {
+    expect(countryKey(' Estados Unidos ')).toBe('us')
+    expect(countryKey('EE. UU.')).toBe('us')
+    expect(countryKey('México')).toBe('mexico')
+    expect(countryKey(null)).toBe('')
+    expect(sharedCountry([{ country: 'US' }, { country: 'USA' }, { country: '' }])).toBe('us')
+    expect(sharedCountry([{ country: 'US' }, { country: 'MX' }])).toBe('')
+    expect(sharedCountry(undefined)).toBe('')
+    expect(addressLines({ ...place, country: 'Estados Unidos' })[1]).toBe('Miami, FL 33131')
   })
 
   it('builds an encoded Maps search with name and address', () => {

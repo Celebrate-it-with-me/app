@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Clock, MapPin, MoreHorizontal, Navigation, Trash2 } from 'lucide-vue-next'
 import { UiDropdown, useToast } from '@/ui'
-import { addressLines, fullAddress, imageFor, mapsUrl } from '../utils/placeCard'
+import { EVENT_COUNTRY, addressLines, fullAddress, imageFor, mapsUrl } from '../utils/placeCard'
 
 const props = defineProps({
   place: { type: Object, required: true },
@@ -11,7 +11,9 @@ const props = defineProps({
   schedule: { type: String, default: '' },
   canEdit: { type: Boolean, default: false },
   /** Offer to turn an "other place" into the reception. */
-  suggestReception: { type: Boolean, default: false }
+  suggestReception: { type: Boolean, default: false },
+  /** The country the event is in: the address leaves it out when the place is there too. */
+  eventCountry: { type: String, default: EVENT_COUNTRY }
 })
 const emit = defineEmits(['edit', 'remove', 'retype'])
 const { t } = useI18n()
@@ -19,11 +21,11 @@ const { success, error: showError } = useToast()
 
 const mapFailed = ref(false)
 const image = computed(() => imageFor(props.place, import.meta.env.VITE_GOOGLE_MAPS_API_KEY, mapFailed.value))
-const lines = computed(() => addressLines(props.place))
+const lines = computed(() => addressLines(props.place, props.eventCountry))
 
 async function copyAddress() {
   try {
-    await navigator.clipboard.writeText(fullAddress(props.place))
+    await navigator.clipboard.writeText(fullAddress(props.place, props.eventCountry))
     success(t('app.locations.copied'))
   } catch {
     showError(t('app.locations.copyError'))
@@ -31,7 +33,7 @@ async function copyAddress() {
 }
 
 const PILL =
-  'relative inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors touch-target focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 max-md:flex-1'
+  'relative inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors hit-44 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 max-md:flex-1'
 const PRIMARY = `${PILL} bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800`
 const SECONDARY = `${PILL} border border-cream-300 bg-white text-ink-900 hover:bg-cream-100 active:bg-cream-200`
 </script>
@@ -58,7 +60,7 @@ const SECONDARY = `${PILL} border border-cream-300 bg-white text-ink-900 hover:b
           <template #trigger>
             <button
               type="button"
-              class="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors touch-target hover:bg-black/5 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600 max-md:absolute max-md:left-2.5 max-md:top-2.5 max-md:bg-white/90 max-md:text-ink-900 max-md:shadow-sm md:ml-auto"
+              class="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors hit-44 hover:bg-black/5 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600 max-md:absolute max-md:left-2.5 max-md:top-2.5 max-md:bg-white/90 max-md:text-ink-900 max-md:shadow-sm md:ml-auto"
               :aria-label="t('app.locations.actionsFor', { name: place.name })"
               data-testid="location-more"
             >
@@ -76,7 +78,7 @@ const SECONDARY = `${PILL} border border-cream-300 bg-white text-ink-900 hover:b
 
       <p v-if="canEdit && suggestReception" class="flex flex-wrap items-center gap-x-2 text-sm text-ink-500" data-testid="location-suggestion">
         {{ t('app.locations.suggestReception') }}
-        <button type="button" class="font-semibold text-rose-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600" @click="emit('retype', place)">
+        <button type="button" class="hit-44 relative font-semibold text-rose-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-rose-600" @click="emit('retype', place)">
           {{ t('app.locations.suggestAction') }}
         </button>
       </p>
