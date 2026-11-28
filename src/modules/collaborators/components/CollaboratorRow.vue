@@ -52,7 +52,7 @@ const when = computed(() => {
     </span>
     <div class="min-w-0 flex-1">
       <p class="flex min-w-0 items-center text-base font-medium text-ink-900">
-        <span class="truncate" :title="row.name">{{ row.name }}</span>
+        <span class="min-w-0 line-clamp-2 break-words" :title="row.name">{{ row.name }}</span>
         <span v-if="isMe" class="ml-1.5 shrink-0 rounded-full bg-ink-900 px-2 text-[11px] font-semibold text-white" data-testid="me-chip">{{ t('app.collaborators.you') }}</span>
       </p>
       <p v-if="row.email && row.email !== row.name" class="truncate text-sm text-ink-500" :title="row.email">{{ row.email }}</p>
