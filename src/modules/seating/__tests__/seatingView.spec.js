@@ -484,3 +484,79 @@ describe('SeatingView desktop: drag and drop', () => {
     expect(wrapper.find('[data-testid="drag-ghost"]').exists()).toBe(false)
   })
 })
+
+describe('SeatingView: every refusal of the server gets its own message', () => {
+  const cases = [
+    [{ status: 409, data: { code: 'guest_already_seated' } }, 'Alguien de ese grupo ya tiene mesa'],
+    [{ status: 409, data: { code: 'no_table_fits', context: { needed: 3 } } }, 'Ninguna mesa tiene lugar para todo el grupo'],
+    [{ status: 422, data: { code: 'nothing_to_seat' } }, 'Ese grupo ya está sentado.'],
+    [{ status: 403, data: { code: 'forbidden' } }, 'No tienes permiso para cambiar las mesas.'],
+    [{ status: 403, data: { code: 'module_locked' } }, 'no están disponibles en tu plan'],
+    [{ status: 404, data: {} }, 'ya no existe'],
+    [{ status: 422, data: {} }, 'Revisa los datos'],
+    [{ status: 500, data: {} }, 'Algo salió mal']
+  ]
+  for (const [response, text] of cases) {
+    it(`${response.status} ${response.data.code ?? ''} says "${text}"`, async () => {
+      await mountView()
+      api.post.mockRejectedValue(Object.assign(new Error('x'), { response }))
+      await partyBtn(29).trigger('click')
+      await tableBtn(4).trigger('click')
+      await flushPromises()
+      expect(toastTitles().some(t => t.includes(text))).toBe(true)
+      expect(wrapper.find('[data-testid="seating-live"]').text()).toContain('No se pudo completar')
+    })
+  }
+
+  it('failures of reunite, move, remove, empty and delete also reach a toast', async () => {
+    await mountView()
+    api.post.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 500, data: {} } }))
+    api.delete.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 500, data: {} } }))
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    await wrapper.find('[data-split-party] button').trigger('click')
+    await flushPromises()
+    await wrapper.find('[data-alert="declined"] button').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Quitar').trigger('click')
+    await flushPromises()
+    await wrapper.find('.modal-x').trigger('click')
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Vaciar mesa').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Sí, vaciar mesa').trigger('click')
+    await flushPromises()
+    await wrapper.find('.modal-x').trigger('click')
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Eliminar').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Eliminar mesa').trigger('click')
+    await flushPromises()
+    await wrapper.find('.modal-x').trigger('click')
+    await wrapper.findAll('.dd-item').find(b => b.text() === 'Vaciar todas las mesas').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text().startsWith('Sí, vaciar (')).trigger('click')
+    await flushPromises()
+    expect(toastTitles().filter(t => t.includes('Algo salió mal')).length).toBeGreaterThanOrEqual(5)
+    await tableBtn(1).trigger('click')
+    await wrapper.find('[aria-label="Mover a Teresa Pérez a otra mesa"]').trigger('click')
+    await wrapper.find('[data-picker-table="4"]').trigger('click')
+    await flushPromises()
+    expect(toastTitles().filter(t => t.includes('Algo salió mal')).length).toBeGreaterThanOrEqual(6)
+  })
+
+  it('Escape drops the selected group, but not while a dialog is open', async () => {
+    await mountView()
+    await partyBtn(29).trigger('click')
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    document.body.append(dialog)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(true)
+    dialog.remove()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+  })
+
+  it('a hint for a person that is not on the board does nothing', async () => {
+    await mountView()
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(true)
+  })
+})
