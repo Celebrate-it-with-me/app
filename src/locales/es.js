@@ -882,7 +882,8 @@ export default {
         removeShort: 'Quitar de la mesa',
         move: 'Mover a {name} a otra mesa',
         moveShort: 'Mover a otra mesa',
-        assignGuests: 'Sentar invitados'
+        assignGuests: 'Sentar invitados',
+        back: 'Volver a Sin sentar'
       },
       unassigned: {
         title: 'Sin sentar',
