@@ -90,16 +90,8 @@ function devTemplatePackages() {
 }
 
 export default defineConfig({
-  plugins: [
-    vue({
-      compilerOptions: {
-        isCustomElement: tag => tag.startsWith('add-')
-      }
-    }),
-    tailwindcss(),
-    devTemplatePackages(),
-    versionFile()
-  ],
+  // Vitest only needs the Vue compiler: Tailwind, the dev package server and /version.json are for dev and build.
+  plugins: [vue({ compilerOptions: { isCustomElement: tag => tag.startsWith('add-') } }), ...(process.env.VITEST ? [] : [tailwindcss(), devTemplatePackages(), versionFile()])],
   define: {
     __APP_VERSION__: JSON.stringify(versionInfo.version),
     __APP_COMMIT__: JSON.stringify(versionInfo.commit),
