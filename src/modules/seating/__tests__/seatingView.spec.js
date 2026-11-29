@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { createI18n } from 'vue-i18n'
-import es from '@/locales/es'
 
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }))
 vi.mock('@/services/axios', () => ({ CWM_API: api }))
@@ -11,568 +9,554 @@ vi.mock('@/ui', async importOriginal => ({ ...(await importOriginal()), useToast
 vi.mock('@/modules/events/stores/useEventsStore', () => ({ useEventsStore: () => ({ activeEvent: { id: 1 } }) }))
 
 import SeatingView from '../views/SeatingView.vue'
-import { useSeatingStore } from '../stores/useSeatingStore'
-import { UiTabs } from '@/ui'
+import {
+  ModalStub,
+  SheetStub,
+  apiError,
+  assignResponse,
+  boardResponse,
+  i18n,
+  reuniteResponse,
+  rejection,
+  unassignResponse,
+  viewerResponse,
+  viewport
+} from './helpers'
 
-const Modal = {
-  props: ['open', 'title', 'description'],
-  emits: ['update:open'],
-  template: '<div v-if="open" class="modal" :data-title="title"><h2>{{ title }}</h2><p class="desc">{{ description }}</p><button class="modal-x" @click="$emit(\'update:open\', false)">x</button><slot /><slot name="footer" /></div>'
-}
-
-const g = (id, name, rsvpStatus = 'attending', parentId = null) => ({ id, name, rsvpStatus, parentId })
-let state
-const reset = () => {
-  state = {
-    guests: [g(1, 'Rosa Fernandez'), g(2, 'Jorge Fernandez', 'attending', 1), g(3, 'Hector Fernandez', 'pending', 1), g(4, 'Andres Castillo', 'not-attending'), g(5, 'Sofia Rivas', 'pending')],
-    tables: [
-      { id: 1, name: 'Honor', capacity: 4, type: 'vip', priority: 10, reserved_for: 'Padres', location: 'front', seats: [g(101, 'Valentina'), g(102, 'Padre')] },
-      { id: 2, name: 'Familia', capacity: 3, type: 'family', priority: 5, reserved_for: null, location: null, seats: [] },
-      { id: 3, name: 'Llena', capacity: 1, type: 'general', priority: 1, reserved_for: null, location: null, seats: [g(103, 'Solo')] }
-    ]
-  }
-}
-const tableJson = t => ({ ...t, assigned_guests: t.seats, available_seats: t.capacity - t.seats.length })
-const seatedIds = () => state.tables.flatMap(t => t.seats.map(s => s.id))
-const fail = (status, data = {}) => Object.assign(new Error('x'), { response: { status, data } })
-let failNext
-let moved = []
-
-const wire = () => {
-  api.get.mockImplementation(url => {
-    if (failNext?.get) return Promise.reject(fail(500))
-    if (url.endsWith('/seating/unassigned')) return Promise.resolve({ data: { data: state.guests.filter(x => !seatedIds().includes(x.id)) } })
-    return Promise.resolve({ data: { data: state.tables.map(tableJson) } })
-  })
-  api.post.mockImplementation((url, body) => {
-    if (failNext?.post) return Promise.reject(failNext.post)
-    let m
-    if (url.endsWith('/seating/bulk-assign')) {
-      let n = 0
-      const errors = []
-      for (const a of body.assignments) {
-        const t = state.tables.find(x => x.id === a.table_id)
-        for (const id of a.guest_ids) {
-          if (t.seats.length >= t.capacity) { errors.push('full'); break }
-          t.seats.push(state.guests.find(x => x.id === id)); n++
-        }
-      }
-      return Promise.resolve({ data: { meta: { total_assigned: n, errors } } })
-    }
-    if (url.endsWith('/seating/move')) {
-      if (failNext?.move) return Promise.reject(failNext.move)
-      const from = state.tables.find(x => x.seats.some(q => q.id === body.guest_id))
-      const guest = from.seats.find(q => q.id === body.guest_id)
-      from.seats = from.seats.filter(q => q.id !== body.guest_id)
-      state.tables.find(x => x.id === body.to_table_id).seats.push(guest)
-      return Promise.resolve({ data: { data: {}, meta: { declined: false } } })
-    }
-    if ((m = url.match(/tables\/(\d+)\/assign$/))) {
-      const everyone = [...state.guests, ...state.tables.flatMap(t => t.seats), ...moved]
-      state.tables.find(x => x.id === +m[1]).seats.push(everyone.find(x => x.id === body.guest_id))
-      return Promise.resolve({ data: {} })
-    }
-    const created = { id: 9, name: body.name, capacity: body.capacity, type: body.type, priority: body.priority, seats: [] }
-    state.tables.push(created)
-    return Promise.resolve({ data: { data: tableJson(created) } })
-  })
-  api.put.mockImplementation(() => (failNext?.put ? Promise.reject(failNext.put) : Promise.resolve({ data: {} })))
-  api.delete.mockImplementation(url => {
-    if (failNext?.delete) return Promise.reject(failNext.delete)
-    let m
-    if (url.endsWith('/seating/clear-all')) {
-      const n = seatedIds().length
-      state.tables.forEach(t => (t.seats = []))
-      return Promise.resolve({ data: { meta: { guests_unassigned: n } } })
-    }
-    if ((m = url.match(/tables\/(\d+)\/guest\/(\d+)$/))) {
-      const t = state.tables.find(x => x.id === +m[1])
-      moved.push(...t.seats.filter(s => s.id === +m[2]))
-      t.seats = t.seats.filter(s => s.id !== +m[2])
-      return Promise.resolve({ data: {} })
-    }
-    if ((m = url.match(/tables\/(\d+)$/))) {
-      const t = state.tables.find(x => x.id === +m[1])
-      state.tables = state.tables.filter(x => x !== t)
-      return Promise.resolve({ data: { meta: { guests_unassigned: t.seats.length } } })
-    }
-    return Promise.resolve({ data: {} })
-  })
-}
-
-const media = desktop => {
-  window.matchMedia = () => ({ matches: desktop, addEventListener() {}, removeEventListener() {} })
+const DropdownStub = {
+  props: ['items'],
+  template: '<div class="dd"><slot name="trigger" /><button v-for="(i, n) in items" :key="n" class="dd-item" :disabled="i.disabled" @click="i.onSelect()">{{ i.label }}</button></div>'
 }
 
 let wrapper
-const mountView = async ({ desktop = false } = {}) => {
-  media(desktop)
-  const i18n = createI18n({ legacy: false, locale: 'es', fallbackLocale: 'es', messages: { es } })
+const mountView = async ({ width = 1280, response = boardResponse() } = {}) => {
+  viewport(width)
+  api.get.mockResolvedValue({ data: response })
   wrapper = mount(SeatingView, {
+    attachTo: document.body,
     global: {
-      plugins: [i18n],
-      stubs: { UiModal: Modal, ModuleTemplateGate: true, ModuleTemplateNotice: true }
+      plugins: [i18n()],
+      stubs: { UiModal: ModalStub, UiBottomSheet: SheetStub, UiDropdown: DropdownStub, ModuleTemplateGate: true, ModuleTemplateNotice: true, SeatingExportModal: true }
     }
   })
   await flushPromises()
   return wrapper
 }
-const btn = (text, root = wrapper) => root.findAll('button').find(b => b.text().includes(text))
-const click = async (text, root = wrapper) => {
-  const b = btn(text, root)
-  if (!b) throw new Error(`no button "${text}"`)
-  await b.trigger('click')
-  await flushPromises()
-}
-const sheet = () => wrapper.find('.modal[data-title*="Sentar"], .modal[data-title*="Mover"]')
-const lastToast = () => toasts.toast.mock.calls.at(-1)[0]
+const party = id => wrapper.find(`[data-party-card][data-party-id="${id}"]`)
+const partyBtn = id => party(id).find('[data-party-btn]')
+const tableCard = id => wrapper.find(`[data-drop-table="${id}"]`)
+const tableBtn = id => tableCard(id).find('[data-table-btn]')
+const button = text => wrapper.findAll('button').find(b => b.text().includes(text))
+const toastTitles = () => toasts.toast.mock.calls.map(c => c[0].title)
 
 beforeEach(() => {
   setActivePinia(createPinia())
-  reset()
-  failNext = null
-  moved = []
   Object.values(api).forEach(fn => fn.mockReset())
   toasts.toast.mockReset()
-  wire()
 })
-afterEach(() => wrapper?.unmount())
+afterEach(() => {
+  wrapper?.unmount()
+  document.body.innerHTML = ''
+})
 
-describe('SeatingView (phone)', () => {
-  it('shows the counters with seats free and declined guests', async () => {
+describe('SeatingView desktop: the plan', () => {
+  it('shows the summary line, the alerts and the plan with the demo numbers', async () => {
     await mountView()
-    const text = wrapper.text()
-    expect(text).toContain('3/8')
-    expect(text).toContain('5 libres')
-    expect(text).toContain('1 no asisten')
-    expect(wrapper.findAll('[role="progressbar"]').length).toBe(3)
-    expect(text).toContain('Casi llena')
+    const summary = wrapper.find('[data-testid="seating-summary"]').text()
+    expect(summary).toContain('32 sentados de 39')
+    expect(summary).toContain('16 lugares libres')
+    expect(summary).toContain('5 por sentar')
+    expect(summary).toContain('2 no asisten')
+    const alerts = wrapper.find('[data-testid="seating-alerts"]').text()
+    expect(alerts).toContain('7 grupos separados en mesas distintas')
+    expect(alerts).toContain('Andrés Castillo está sentado y no asiste')
+    expect(wrapper.findAll('[data-drop-table]')).toHaveLength(4)
+    expect(wrapper.findAll('[data-testid="split-ring"]')).toHaveLength(16)
+    expect(wrapper.find('[data-testid="seating-side-panel"]').text()).toContain('Por sentar · 5 personas')
   })
 
-  it('seats a guest from the unseated list through the sheet', async () => {
+  it('draws the chairs of a table: occupied, free and the full label', async () => {
     await mountView()
-    await click('Sin sentar')
-    const seatButtons = wrapper.findAll('button').filter(b => b.text() === 'Sentar')
-    await seatButtons[4].trigger('click') // Sofia Rivas
+    const amigos = tableCard(3).find('[data-testid="table-svg"]')
+    expect(amigos.attributes('role')).toBe('img')
+    expect(amigos.attributes('aria-label')).toContain('Amigos de Valentina: 12 de 12')
+    expect(amigos.text()).toContain('12/12')
+    expect(amigos.text()).toContain('Llena')
+    expect(amigos.findAll('[data-chair="not-attending"]')).toHaveLength(1)
+    expect(amigos.findAll('[data-chair="pending"]')).toHaveLength(1)
+    const honor = tableCard(1).find('[data-testid="table-svg"]')
+    expect(honor.findAll('[data-chair="free"]')).toHaveLength(7)
+    expect(honor.text()).toContain('7 libres')
+    expect(tableCard(4).text()).toContain('4 con su grupo en otra mesa')
+  })
+
+  it('names who is split in the tooltip of a chair', async () => {
+    await mountView()
+    const titles = tableCard(4).findAll('title').map(t => t.text())
+    expect(titles.find(t => t.startsWith('Elena Marrero'))).toContain('su grupo también está en Mesa de Honor, Familia Fernández')
+  })
+})
+
+describe('SeatingView desktop: seating a group', () => {
+  it('selecting a group marks which tables fit, then a click seats it all at once', async () => {
+    await mountView()
+    api.post.mockResolvedValue({ data: assignResponse() })
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').text()).toContain('Ricardo Peña + Marta Peña')
+    expect(tableCard(4).attributes('data-drop')).toBe('fits')
+    expect(tableCard(3).attributes('data-drop')).toBe('nofit')
+    expect(tableCard(4).text()).toContain('Caben aquí')
+    await tableBtn(4).trigger('click')
     await flushPromises()
-    expect(sheet().exists()).toBe(true)
-    expect(sheet().text()).toContain('Sentar a Sofia Rivas en')
-    expect(sheet().text()).toContain('Llena')
-    // the full table is disabled
-    const llena = btn('Llena', sheet())
-    expect(llena.attributes('disabled')).toBeDefined()
-    await click('Familia', sheet())
-    expect(api.post).toHaveBeenCalledWith('event/1/tables/2/assign', { guest_id: 5 })
-    expect(lastToast().title).toBe('Sofia Rivas ahora está en Familia.')
-    expect(sheet().exists()).toBe(false)
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/assign', { party_id: 29, table_id: 4, version: 'a4416c6c5fcee5f2' })
+    expect(toastTitles()).toContain('Ricardo Peña + Marta Peña sentados en Mesa general.')
+    expect(wrapper.find('[data-testid="seating-summary"]').text()).toContain('34 sentados de 39')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="seating-live"]').text()).toContain('sentados en Mesa general')
   })
 
-  it('warns, without blocking, when the guest declined', async () => {
+  it('refuses a table without room and explains why, without calling the API', async () => {
     await mountView()
-    await click('Sin sentar')
-    await click('No asisten')
-    const seat = wrapper.findAll('button').find(b => b.text() === 'Sentar')
-    await seat.trigger('click')
-    await flushPromises()
-    expect(sheet().text()).toContain('Andres Castillo dijo que no asiste')
-    await click('Honor', sheet())
-    expect(api.post).toHaveBeenCalledWith('event/1/tables/1/assign', { guest_id: 4 })
-  })
-
-  it('ticks a family at once and seats them with bulk-assign', async () => {
-    await mountView()
-    await click('Sin sentar')
-    const group = wrapper.find('button[aria-label^="Marcar a su grupo"]')
-    expect(group.exists()).toBe(true)
-    await group.trigger('click')
-    expect(wrapper.text()).toContain('3 marcados')
-    await click('Sentar en...')
-    expect(sheet().text()).toContain('Sentar 3 invitados en')
-    // Honor has 2 free seats: it does not fit 3
-    expect(btn('Honor', sheet()).attributes('disabled')).toBeDefined()
-    expect(sheet().text()).toContain('Solo quedan 2 lugares (necesitas 3)')
-    await click('Familia', sheet())
-    expect(api.post).toHaveBeenCalledWith('event/1/seating/bulk-assign', { assignments: [{ table_id: 2, guest_ids: [1, 2, 3] }] })
-    expect(lastToast().title).toBe('3 invitados sentados en Familia.')
-    expect(wrapper.text()).not.toContain('marcados')
-  })
-
-  it('unticks a group, ticks everything shown and clears the ticks', async () => {
-    await mountView()
-    await click('Sin sentar')
-    const group = () => wrapper.find('button[aria-label^="Marcar a su grupo"]')
-    await group().trigger('click')
-    await group().trigger('click')
-    expect(wrapper.text()).not.toContain('marcado')
-    await wrapper.find('[role="checkbox"]').trigger('click') // "tick everyone shown"
-    await flushPromises()
-    expect(wrapper.text()).toContain('5 marcados')
-    await click('Quitar marcas')
-    expect(wrapper.text()).not.toContain('5 marcados')
-    // single tick through a row checkbox, then untick all shown
-    const boxes = wrapper.findAll('[role="checkbox"]')
-    await boxes[1].trigger('click')
-    expect(wrapper.text()).toContain('1 marcado')
-    await boxes[0].trigger('click')
-    await boxes[0].trigger('click')
-    expect(wrapper.text()).not.toContain('marcado')
-  })
-
-  it('reports a partial bulk result', async () => {
-    await mountView()
-    await click('Sin sentar')
-    const boxes = wrapper.findAll('[role="checkbox"]')
-    for (const i of [1, 2]) await boxes[i].trigger('click')
-    await click('Sentar en...')
-    state.tables[0].seats.push(g(104, 'Race')) // somebody else takes a seat meanwhile
-    await click('Honor', sheet())
-    expect(lastToast().tone).toBe('warning')
-    expect(lastToast().title).toContain('no se pudieron sentar')
-  })
-
-  it('shows the companion of whoever comes with someone', async () => {
-    await mountView()
-    await click('Sin sentar')
-    expect(wrapper.text()).toContain('Acompañante de Rosa Fernandez')
-  })
-
-  it('moves a guest from the table detail', async () => {
-    await mountView()
-    await click('Honor')
-    const modal = wrapper.find('.modal[data-title="Honor"]')
-    expect(modal.text()).toContain('Reservada para: Padres')
-    expect(modal.text()).toContain('quedan 2 libres')
-    await modal.find('button[aria-label="Mover a Valentina a otra mesa"]').trigger('click')
-    await flushPromises()
-    expect(sheet().text()).toContain('Mover a Valentina a')
-    expect(sheet().text()).toContain('Ahora está en Honor.')
-    expect(btn('Honor', sheet())).toBeUndefined()
-    await click('Familia', sheet())
-    expect(api.post).toHaveBeenCalledWith('event/1/seating/move', { guest_id: 101, to_table_id: 2 })
-    expect(lastToast().title).toBe('Valentina se movió a Familia.')
-  })
-
-  it('keeps the guest and explains when the target is full (table_full)', async () => {
-    await mountView()
-    await click('Honor')
-    await wrapper.find('button[aria-label="Mover a Valentina a otra mesa"]').trigger('click')
-    await flushPromises()
-    failNext = { move: fail(422, { code: 'table_full' }) }
-    await click('Familia', sheet())
-    expect(lastToast().title).toContain('ya está llena')
-    expect(api.get).toHaveBeenCalled()
-  })
-
-  it('says so when the guest is already at that table', async () => {
-    await mountView()
-    await click('Honor')
-    await wrapper.find('button[aria-label="Mover a Valentina a otra mesa"]').trigger('click')
-    await flushPromises()
-    failNext = { move: fail(422, { code: 'same_table' }) }
-    await click('Familia', sheet())
-    expect(lastToast().title).toContain('ya está en esa mesa')
-  })
-
-  it('removes a guest from the table after confirming', async () => {
-    await mountView()
-    await click('Honor')
-    await wrapper.find('button[aria-label="Quitar a Padre de la mesa"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.text()).toContain('¿Quitar a Padre de Honor?')
-    await click('Quitar', wrapper.find('.modal[data-title="Quitar de la mesa"]'))
-    expect(api.delete).toHaveBeenCalledWith('event/1/tables/1/guest/102')
-    expect(lastToast().title).toBe('Padre salió de Honor.')
-  })
-
-  it('goes from the table detail to the unseated list', async () => {
-    await mountView()
-    await click('Familia')
-    await click('Sentar invitados')
-    expect(wrapper.find('#seating-unassigned-title').exists()).toBe(true)
-    expect(wrapper.find('.modal[data-title="Familia"]').exists()).toBe(false)
-  })
-
-  it('previews who loses the table before deleting, and reports them after', async () => {
-    await mountView()
-    await click('Eliminar Honor'.replace('Eliminar ', '')) // open to make sure list renders
-    wrapper.unmount()
-    await mountView()
-    await wrapper.find('button[aria-label="Eliminar Honor"]').trigger('click')
-    await flushPromises()
-    const del = wrapper.find('.modal[data-title="Eliminar mesa"]')
-    expect(del.text()).toContain('2 invitados sentados')
-    expect(del.text()).toContain('Valentina, Padre')
-    await click('Eliminar mesa', del)
-    expect(lastToast().title).toContain('2 invitados volvieron a "Sin sentar"')
-  })
-
-  it('deletes an empty table with the plain toast', async () => {
-    await mountView()
-    await wrapper.find('button[aria-label="Eliminar Familia"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('.modal[data-title="Eliminar mesa"]').text()).toContain('La mesa está vacía')
-    await click('Eliminar mesa', wrapper.find('.modal[data-title="Eliminar mesa"]'))
-    expect(lastToast().title).toBe('Mesa "Familia" eliminada.')
-  })
-
-  it('asks with the exact count before emptying every table', async () => {
-    await mountView()
-    await click('Vaciar todas las mesas')
-    const modal = wrapper.find('.modal[data-title="Vaciar todas las mesas"]')
-    expect(modal.text()).toContain('3 personas')
-    expect(api.delete).not.toHaveBeenCalled()
-    await click('Sí, vaciar (3 personas)', modal)
-    expect(api.delete).toHaveBeenCalledWith('event/1/seating/clear-all')
-    expect(lastToast().title).toContain('3 personas volvieron')
-    expect(btn('Vaciar todas las mesas')).toBeUndefined()
-  })
-
-  it('can cancel the clear-all', async () => {
-    await mountView()
-    await click('Vaciar todas las mesas')
-    await click('Cancelar', wrapper.find('.modal[data-title="Vaciar todas las mesas"]'))
-    expect(wrapper.find('.modal[data-title="Vaciar todas las mesas"]').exists()).toBe(false)
-  })
-
-  it('reports clear-all failures', async () => {
-    await mountView()
-    await click('Vaciar todas las mesas')
-    failNext = { delete: fail(500) }
-    await click('Sí, vaciar', wrapper.find('.modal[data-title="Vaciar todas las mesas"]'))
-    expect(lastToast().tone).toBe('danger')
-  })
-
-  it.each([
-    [409, { }, 'ya no existe'],
-    [404, {}, 'ya no existe'],
-    [422, { message: 'Guest is already assigned' }, 'ya tiene mesa'],
-    [422, {}, 'Revisa los datos'],
-    [500, {}, 'Algo salió mal']
-  ])('shows a specific toast for status %s', async (status, data, text) => {
-    await mountView()
-    await click('Sin sentar')
-    failNext = { post: fail(status === 409 ? 404 : status, data) }
-    await wrapper.findAll('button').filter(b => b.text() === 'Sentar')[0].trigger('click')
-    await flushPromises()
-    await click('Familia', sheet())
-    expect(lastToast().title).toContain(text)
-  })
-
-  it('creates a table, validating like the API', async () => {
-    await mountView()
-    await click('Nueva mesa')
-    const form = wrapper.find('form')
-    await form.trigger('submit')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Ponle un nombre a la mesa.')
+    await partyBtn(29).trigger('click')
+    await tableBtn(3).trigger('click')
     expect(api.post).not.toHaveBeenCalled()
-    const inputs = form.findAll('input')
-    const submit = () => form.trigger('submit').then(flushPromises)
-    await inputs[0].setValue('x'.repeat(50))
-    await inputs[1].setValue('80')
-    await submit()
-    expect(wrapper.text()).toContain('hasta 50 plazas')
-    await inputs[1].setValue('8')
-    await submit()
-    expect(api.post).toHaveBeenCalledWith('event/1/tables', expect.objectContaining({ capacity: 8, priority: 5 }))
-    expect(lastToast().tone).toBe('success')
-    expect(wrapper.find('form').exists()).toBe(false)
+    expect(toastTitles()).toContain('No caben en Amigos de Valentina: quedan 0 lugares.')
   })
 
-  it('edits a table and says so when the API refuses', async () => {
+  it('puts the group back when the server says there is no room (409) and reloads the board', async () => {
     await mountView()
-    await wrapper.find('button[aria-label="Editar Honor"]').trigger('click')
+    api.post.mockRejectedValue(rejection('capacity_exceeded'))
+    await partyBtn(29).trigger('click')
+    await tableBtn(4).trigger('click')
     await flushPromises()
-    failNext = { put: fail(422, {}) }
-    await wrapper.find('form').trigger('submit')
+    expect(toastTitles().some(t => t.startsWith('No caben en'))).toBe(true)
+    expect(wrapper.find('[data-testid="seating-summary"]').text()).toContain('32 sentados de 39')
+    expect(party(29).exists()).toBe(true)
+    expect(api.get).toHaveBeenCalledTimes(2)
+  })
+
+  it('adopts the fresh board the server sends with a version conflict', async () => {
+    await mountView()
+    const fresh = rejection('version_conflict')
+    fresh.response.data.data.summary.seated = 33
+    api.post.mockRejectedValue(fresh)
+    await partyBtn(29).trigger('click')
+    await tableBtn(4).trigger('click')
     await flushPromises()
-    expect(lastToast().title).toContain('Revisa los datos')
-    failNext = null
-    await wrapper.find('form').trigger('submit')
+    expect(toastTitles()).toContain('El plano cambió mientras trabajabas. Lo actualizamos; revísalo y vuelve a intentarlo.')
+    expect(wrapper.find('[data-testid="seating-summary"]').text()).toContain('33 sentados')
+    expect(api.get).toHaveBeenCalledTimes(1)
+  })
+
+  it('Escape-less cancel: the banner button drops the selection', async () => {
+    await mountView()
+    await partyBtn(29).trigger('click')
+    await wrapper.find('[data-testid="seating-banner"] button').trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+    expect(tableCard(4).attributes('data-drop')).toBeUndefined()
+  })
+
+  it('a click on the selected group again unselects it', async () => {
+    await mountView()
+    await partyBtn(29).trigger('click')
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+  })
+})
+
+describe('SeatingView desktop: review, reunite and remove', () => {
+  it('"Revisar" opens the split groups; "Reunir" sends the party and the chosen table', async () => {
+    await mountView()
+    api.post.mockResolvedValue({ data: reuniteResponse() })
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    const review = wrapper.find('[data-testid="seating-review"]')
+    expect(review.text()).toContain('Grupo de Héctor Fernández')
+    expect(review.findAll('[data-split-party]')).toHaveLength(7)
+    const row = review.findAll('[data-split-party]').find(r => r.text().includes('Héctor Fernández'))
+    await row.find('button').trigger('click')
     await flushPromises()
-    expect(lastToast().title).toBe('Mesa "Honor" actualizada.')
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/reunite', { party_id: 3, table_id: 1, version: 'a4416c6c5fcee5f2' })
+    expect(toastTitles().some(t => t.includes('ya están juntos'))).toBe(true)
+    expect(wrapper.find('[data-alert="split"]').text()).toContain('6 grupos separados')
   })
 
-  it('searches, filters and pages the unseated list', async () => {
-    state.guests = Array.from({ length: 30 }, (_, i) => g(200 + i, `Invitado ${i + 1}`, i < 5 ? 'pending' : 'attending'))
-    await mountView()
-    await click('Sin sentar')
-    expect(wrapper.findAll('li').filter(li => li.text().includes('Invitado')).length).toBe(25)
-    await click('Ver 5 más')
-    expect(wrapper.text()).toContain('Invitado 30')
-    await wrapper.find('input[type="search"]').setValue('Invitado 2')
-    expect(wrapper.text()).not.toContain('Invitado 30')
-    await wrapper.find('input[type="search"]').setValue('zzz')
-    expect(wrapper.text()).toContain('Prueba con otra búsqueda')
-    await wrapper.find('input[type="search"]').setValue('')
-    await click('Pendientes')
-    expect(wrapper.text()).toContain('Invitado 1')
+  it('says why a group cannot be brought together when no table has room', async () => {
+    const response = boardResponse()
+    response.data.split_parties[0].suggested_table_id = null
+    response.data.split_parties[0].suggestion_reason = 'none_fits'
+    response.data.split_parties[0].reunite_options.forEach(o => (o.fits = false))
+    await mountView({ response })
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    expect(wrapper.find('[data-testid="no-fit"]').text()).toContain('Ninguna mesa tiene lugar para todo el grupo')
   })
 
-  it('says everybody has a table when nobody is left', async () => {
-    state.guests = []
+  it('highlights the people of a row while it is hovered and offers other tables', async () => {
     await mountView()
-    await click('Sin sentar')
-    expect(wrapper.text()).toContain('Todos tus invitados ya tienen mesa.')
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    const row = wrapper.findAll('[data-split-party]')[0]
+    await row.trigger('mouseenter')
+    expect(wrapper.findAll('svg circle[stroke-width="4"]').length).toBeGreaterThan(0)
+    await row.trigger('mouseleave')
+    expect(row.text()).toContain('o en:')
   })
 
-  it('shows an empty state without tables and an error state with retry', async () => {
-    state.tables = []
+  it('"Quitar de la mesa" on the alert confirms and unassigns the person who is not attending', async () => {
     await mountView()
-    expect(wrapper.text()).toContain('Aún no tienes mesas')
-    wrapper.unmount()
-    failNext = { get: true }
+    api.post.mockResolvedValue({ data: unassignResponse() })
+    await wrapper.find('[data-alert="declined"] button').trigger('click')
+    expect(wrapper.find('.modal').text()).toContain('Andrés Castillo')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Quitar').trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/unassign', { guest_ids: [16], version: 'a4416c6c5fcee5f2' })
+    expect(wrapper.find('[data-alert="declined"]').exists()).toBe(false)
+  })
+
+  it('shows the hints of a group and acts on them', async () => {
     await mountView()
+    const card = party(23)
+    expect(card.text()).toContain('Camila Torres ya está sentado en Amigos de Valentina. Esa mesa está llena.')
+    expect(card.text()).toContain('Andrés Castillo no asiste y ocupa un lugar en Amigos de Valentina.')
+    await card.findAll('button').find(b => b.text() === 'Ver mesa').trigger('click')
+    expect(wrapper.find('[data-testid="table-details"]').text()).toContain('Camila Torres')
+    await wrapper.find('[data-testid="seating-side-panel"] button').trigger('click')
+    expect(wrapper.find('[data-testid="party-list"]').exists()).toBe(true)
+    api.post.mockResolvedValue({ data: unassignResponse() })
+    await party(23).findAll('button').find(b => b.text() === 'Quitar de la mesa').trigger('click')
+    expect(wrapper.find('.modal').text()).toContain('Andrés Castillo')
+  })
+})
+
+describe('SeatingView desktop: tables and details', () => {
+  it('opens the detail of a table in the side panel and goes back', async () => {
+    await mountView()
+    await tableBtn(1).trigger('click')
+    const panel = wrapper.find('[data-testid="seating-side-panel"]')
+    expect(panel.text()).toContain('Mesa de Honor')
+    expect(panel.text()).toContain('Teresa Pérez')
+    await panel.findAll('button').find(b => b.text().includes('Volver')).trigger('click')
+    expect(panel.find('[data-testid="party-list"]').exists()).toBe(true)
+  })
+
+  it('moves a seated person through the table list', async () => {
+    await mountView()
+    api.post.mockResolvedValue({ data: assignResponse() })
+    await tableBtn(1).trigger('click')
+    await wrapper.find('[aria-label="Mover a Teresa Pérez a otra mesa"]').trigger('click')
+    expect(wrapper.find('.sheet').text()).toContain('Mover a Teresa Pérez a...')
+    await wrapper.find('[data-picker-table="4"]').trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/move', { guest_ids: [6], to_table_id: 4, version: 'a4416c6c5fcee5f2' })
+    expect(wrapper.find('.sheet').exists()).toBe(false)
+  })
+
+  it('removes a person from the detail with a confirmation', async () => {
+    await mountView()
+    api.post.mockResolvedValue({ data: unassignResponse() })
+    await tableBtn(1).trigger('click')
+    await wrapper.find('[aria-label="Quitar a Teresa Pérez de la mesa"]').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Quitar').trigger('click')
+    await flushPromises()
+    expect(api.post.mock.calls[0][1]).toMatchObject({ guest_ids: [6] })
+  })
+
+  it('empties a table and all the tables only after a confirmation', async () => {
+    await mountView()
+    api.post.mockResolvedValue({ data: unassignResponse() })
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Vaciar mesa').trigger('click')
+    expect(api.post).not.toHaveBeenCalled()
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Sí, vaciar mesa').trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/unassign', { table_id: 1, version: 'a4416c6c5fcee5f2' })
+    await wrapper.findAll('.dd-item').find(b => b.text() === 'Vaciar todas las mesas').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text().startsWith('Sí, vaciar (')).trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenLastCalledWith('event/1/seating/unassign', { all: true, version: expect.any(String) })
+  })
+
+  it('deletes a table after confirming and reloads from the board in the answer', async () => {
+    await mountView()
+    const answer = unassignResponse()
+    api.delete.mockResolvedValue({ data: { success: true, meta: { board: answer.data, guests_unassigned: 3 } } })
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Eliminar').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Eliminar mesa').trigger('click')
+    await flushPromises()
+    expect(api.delete).toHaveBeenCalledWith('event/1/tables/1', { params: { version: 'a4416c6c5fcee5f2' } })
+    expect(toastTitles().some(t => t.includes('3 personas volvieron a "Por sentar"'))).toBe(true)
+  })
+
+  it('creates and edits a table', async () => {
+    await mountView()
+    const created = { id: 9, name: 'Nueva' }
+    api.post.mockResolvedValue({ data: { data: created, meta: { board: boardResponse().data } } })
+    api.put.mockResolvedValue({ data: { data: {}, meta: {} } })
+    await button('Nueva mesa').trigger('click')
+    await wrapper.find('.modal form').find('input').setValue('Nueva')
+    await wrapper.find('.modal form').find('input[type="number"]').setValue(8)
+    await wrapper.find('.modal form').trigger('submit')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/tables', expect.objectContaining({ name: 'Nueva' }))
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Editar').trigger('click')
+    await wrapper.find('.modal form').trigger('submit')
+    await flushPromises()
+    expect(api.put).toHaveBeenCalledWith('event/1/tables/1', expect.objectContaining({ version: expect.any(String) }))
+    expect(api.get.mock.calls.length).toBeGreaterThan(1)
+  })
+
+  it('keeps the form open and shows the notice when the template does not allow tables', async () => {
+    await mountView()
+    api.post.mockRejectedValue(apiError(409, { code: 'template_missing_module', module: 'seating', template: { slug: 'm', name: 'Mínima' } }))
+    await button('Nueva mesa').trigger('click')
+    await wrapper.find('.modal form').find('input').setValue('Nueva')
+    await wrapper.find('.modal form').find('input[type="number"]').setValue(8)
+    await wrapper.find('.modal form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('.modal form').exists()).toBe(true)
+    expect(toasts.toast).not.toHaveBeenCalled()
+  })
+
+  it('lets the keyboard walk the plan with arrows, Home and End', async () => {
+    await mountView()
+    await tableBtn(4).trigger('focus')
+    const list = wrapper.find('[data-testid="seating-plan"]')
+    await list.trigger('keydown', { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(wrapper.findAll('[data-table-btn]')[1].element)
+    await list.trigger('keydown', { key: 'End' })
+    expect(document.activeElement).toBe(wrapper.findAll('[data-table-btn]')[3].element)
+    await list.trigger('keydown', { key: 'Home' })
+    expect(document.activeElement).toBe(wrapper.findAll('[data-table-btn]')[0].element)
+    await list.trigger('keydown', { key: 'a' })
+    expect(wrapper.findAll('[data-table-btn]').map(b => b.attributes('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
+  })
+})
+
+describe('SeatingView: read only (viewer)', () => {
+  it('shows the plan but every control that changes it is gone or disabled', async () => {
+    await mountView({ response: viewerResponse() })
+    expect(wrapper.find('[data-testid="read-only"]').text()).toContain('Solo lectura')
+    expect(button('Nueva mesa')).toBeUndefined()
+    expect(wrapper.find('.dd').exists()).toBe(false)
+    expect(partyBtn(29).attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-alert="declined"] button')).toBeTruthy()
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+    await tableBtn(1).trigger('click')
+    expect(wrapper.find('[data-testid="table-details"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label^="Mover a"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="seating-plan"]').text()).not.toContain('Nueva mesa')
+  })
+})
+
+describe('SeatingView: load states', () => {
+  it('shows the retry state when loading fails', async () => {
+    viewport(1280)
+    api.get.mockRejectedValue(apiError(500))
+    wrapper = mount(SeatingView, { global: { plugins: [i18n()], stubs: { UiModal: ModalStub, UiBottomSheet: SheetStub, ModuleTemplateGate: true, SeatingExportModal: true } } })
+    await flushPromises()
     expect(wrapper.text()).toContain('No pudimos cargar tus mesas')
-    expect(toasts.toast).toHaveBeenCalled()
-    failNext = null
-    reset()
-    await click('Intentar de nuevo')
-    expect(wrapper.text()).toContain('Honor')
+    api.get.mockResolvedValue({ data: boardResponse() })
+    await wrapper.findAll('button').find(b => b.text() === 'Intentar de nuevo').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('[data-drop-table]')).toHaveLength(4)
   })
 
-  it('offers no table to seat at when none exists', async () => {
-    state.tables = []
+  it('stays quiet when the module is locked by the plan', async () => {
+    viewport(1280)
+    api.get.mockRejectedValue(apiError(403, { code: 'module_locked' }))
+    wrapper = mount(SeatingView, { global: { plugins: [i18n()], stubs: { UiModal: ModalStub, UiBottomSheet: SheetStub, ModuleTemplateGate: true, SeatingExportModal: true } } })
+    await flushPromises()
+    expect(toasts.toast).not.toHaveBeenCalled()
+  })
+
+  it('guides the first table when there are none', async () => {
+    const response = boardResponse()
+    response.data.tables = []
+    response.data.unseated_parties = []
+    await mountView({ response })
+    expect(wrapper.text()).toContain('Aún no tienes mesas')
+    expect(wrapper.text()).toContain('Crea una mesa para empezar')
+  })
+})
+
+describe('SeatingView phone (390 px)', () => {
+  it('has the two tabs and a two-column plan; tapping a table opens its detail sheet', async () => {
+    await mountView({ width: 390 })
+    expect(wrapper.find('[data-testid="seating-side-panel"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Mesas')
+    expect(wrapper.text()).toContain('Por sentar')
+    await tableBtn(1).trigger('click')
+    expect(wrapper.find('.sheet').text()).toContain('Mesa de Honor')
+    expect(wrapper.find('.sheet').text()).toContain('Teresa Pérez')
+    await wrapper.find('.sheet').findAll('button').find(b => b.text().includes('Sentar invitados')).trigger('click')
+    expect(wrapper.find('[data-testid="party-list"]').exists()).toBe(true)
+  })
+
+  it('"Sentar" opens the table list with the suggested table first and the ones without room disabled', async () => {
+    await mountView({ width: 390 })
+    api.post.mockResolvedValue({ data: assignResponse() })
+    wrapper.findComponent({ name: 'UiTabs' }).vm.$emit('update:modelValue', 'toSeat')
+    await flushPromises()
+    await party(29).findAll('button').find(b => b.text() === 'Sentar').trigger('click')
+    const sheet = wrapper.find('.sheet')
+    expect(sheet.text()).toContain('Sentar a Ricardo Peña + Marta Peña')
+    expect(sheet.find('.sheet-sub').text()).toBe('Necesitan 2 lugares juntos')
+    expect(sheet.text()).toContain('Sugerida')
+    expect(sheet.find('[data-picker-table="3"]').attributes('disabled')).toBeDefined()
+    expect(sheet.find('[data-picker-table="3"]').text()).toContain('Llena')
+    expect(sheet.findAll('[data-picker-table]')[0].attributes('data-picker-table')).toBe('4')
+    expect(sheet.find('[data-picker-table="2"]').text()).toContain('4 libres · caben')
+    await sheet.find('[data-picker-table="4"]').trigger('click')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/assign', { party_id: 29, table_id: 4, version: expect.any(String) })
+    expect(wrapper.find('.sheet').exists()).toBe(false)
+  })
+
+  it('opens the review in a sheet from the alert chip', async () => {
+    await mountView({ width: 390 })
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    expect(wrapper.find('.sheet').text()).toContain('Grupos separados')
+    await wrapper.find('.sheet-x').trigger('click')
+    expect(wrapper.find('.sheet').exists()).toBe(false)
+  })
+})
+
+describe('SeatingView desktop: drag and drop', () => {
+  const fire = (type, x, y) => {
+    const event = new MouseEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true })
+    Object.assign(event, { pointerId: 1, pointerType: 'mouse' })
+    window.dispatchEvent(event)
+  }
+  const press = async id => {
+    const event = new MouseEvent('pointerdown', { button: 0, clientX: 5, clientY: 5, bubbles: true })
+    Object.assign(event, { pointerId: 1, pointerType: 'mouse' })
+    partyBtn(id).element.dispatchEvent(event)
+    await flushPromises()
+  }
+
+  it('shows a ghost, marks the table under the pointer and seats the group on drop', async () => {
     await mountView()
-    await click('Sin sentar')
-    const seat = wrapper.findAll('button').find(b => b.text() === 'Sentar')
-    expect(seat.attributes('disabled')).toBeDefined()
+    api.post.mockResolvedValue({ data: assignResponse() })
+    document.elementFromPoint = vi.fn(() => tableCard(4).element)
+    await press(29)
+    fire('pointermove', 80, 80)
+    await flushPromises()
+    expect(wrapper.find('[data-testid="drag-ghost"]').text()).toBe('Ricardo Peña + Marta Peña')
+    expect(tableCard(4).attributes('data-drop')).toBe('over')
+    fire('pointerup', 80, 80)
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('event/1/seating/assign', { party_id: 29, table_id: 4, version: 'a4416c6c5fcee5f2' })
+    expect(wrapper.find('[data-testid="drag-ghost"]').exists()).toBe(false)
+    await partyBtn(20).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(true)
   })
 
-  it('counts the seated from the guests listed, not from a separate counter (ghost seats)', async () => {
-    state.tables[0].seats = [g(101, 'Valentina')]
-    const original = tableJson
-    api.get.mockImplementation(url => {
-      if (url.endsWith('/seating/unassigned')) return Promise.resolve({ data: { data: [] } })
-      // the API says 2 seats are taken but lists a single person
-      return Promise.resolve({ data: { data: [{ ...original(state.tables[0]), available_seats: 2 }] } })
+  it('dropping on a table without room explains it and sends nothing', async () => {
+    await mountView()
+    document.elementFromPoint = vi.fn(() => tableCard(3).element)
+    await press(29)
+    fire('pointermove', 80, 80)
+    fire('pointerup', 80, 80)
+    await flushPromises()
+    expect(api.post).not.toHaveBeenCalled()
+    expect(toastTitles()).toContain('No caben en Amigos de Valentina: quedan 0 lugares.')
+  })
+
+  it('Escape drops the idea and says so; the click after a drag does not select the group', async () => {
+    await mountView()
+    document.elementFromPoint = vi.fn(() => null)
+    await press(29)
+    fire('pointermove', 80, 80)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="seating-live"]').text()).toContain('Se canceló')
+    expect(wrapper.find('[data-testid="drag-ghost"]').exists()).toBe(false)
+    await press(29)
+    fire('pointermove', 80, 80)
+    fire('pointerup', 80, 80)
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
+  })
+
+  it('a viewer cannot drag', async () => {
+    await mountView({ response: viewerResponse() })
+    document.elementFromPoint = vi.fn(() => tableCard(4).element)
+    await press(29)
+    fire('pointermove', 80, 80)
+    expect(wrapper.find('[data-testid="drag-ghost"]').exists()).toBe(false)
+  })
+})
+
+describe('SeatingView: every refusal of the server gets its own message', () => {
+  const cases = [
+    [{ status: 409, data: { code: 'guest_already_seated' } }, 'Alguien de ese grupo ya tiene mesa'],
+    [{ status: 409, data: { code: 'no_table_fits', context: { needed: 3 } } }, 'Ninguna mesa tiene lugar para todo el grupo'],
+    [{ status: 422, data: { code: 'nothing_to_seat' } }, 'Ese grupo ya está sentado.'],
+    [{ status: 403, data: { code: 'forbidden' } }, 'No tienes permiso para cambiar las mesas.'],
+    [{ status: 403, data: { code: 'module_locked' } }, 'no están disponibles en tu plan'],
+    [{ status: 404, data: {} }, 'ya no existe'],
+    [{ status: 422, data: {} }, 'Revisa los datos'],
+    [{ status: 500, data: {} }, 'Algo salió mal']
+  ]
+  for (const [response, text] of cases) {
+    it(`${response.status} ${response.data.code ?? ''} says "${text}"`, async () => {
+      await mountView()
+      api.post.mockRejectedValue(Object.assign(new Error('x'), { response }))
+      await partyBtn(29).trigger('click')
+      await tableBtn(4).trigger('click')
+      await flushPromises()
+      expect(toastTitles().some(t => t.includes(text))).toBe(true)
+      expect(wrapper.find('[data-testid="seating-live"]').text()).toContain('No se pudo completar')
     })
-    await mountView()
-    expect(wrapper.text()).toContain('1 de 4')
-    expect(wrapper.text()).toContain('1/4')
-  })
+  }
 
-  it('shows the sheet empty state when no other table exists to move to', async () => {
-    state.tables = [state.tables[0]]
+  it('failures of reunite, move, remove, empty and delete also reach a toast', async () => {
     await mountView()
-    await click('Honor')
-    await wrapper.find('button[aria-label="Mover a Valentina a otra mesa"]').trigger('click')
+    api.post.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 500, data: {} } }))
+    api.delete.mockRejectedValue(Object.assign(new Error('x'), { response: { status: 500, data: {} } }))
+    await wrapper.find('[data-alert="split"] button').trigger('click')
+    await wrapper.find('[data-split-party] button').trigger('click')
     await flushPromises()
-    expect(sheet().text()).toContain('No hay otra mesa disponible')
-  })
-
-  it('closes the sheet and the details from their close controls', async () => {
-    await mountView()
-    await click('Honor')
-    await wrapper.find('button[aria-label="Mover a Valentina a otra mesa"]').trigger('click')
+    await wrapper.find('[data-alert="declined"] button').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Quitar').trigger('click')
     await flushPromises()
-    await sheet().find('.modal-x').trigger('click')
-    expect(sheet().exists()).toBe(false)
-    await wrapper.find('.modal[data-title="Honor"] .modal-x').trigger('click')
-    expect(wrapper.find('.modal[data-title="Honor"]').exists()).toBe(false)
-  })
-})
-
-describe('SeatingView extras', () => {
-  it('switches tabs from the tab bar', async () => {
-    await mountView()
-    wrapper.findComponent(UiTabs).vm.$emit('update:modelValue', 'unassigned')
-    await flushPromises()
-    expect(wrapper.find('section[aria-labelledby="seating-unassigned-title"]').classes()).toContain('block')
-  })
-
-  it('creates the first table from the empty state', async () => {
-    state.tables = []
-    await mountView()
-    const buttons = wrapper.findAll('button').filter(b => b.text().includes('Nueva mesa'))
-    await buttons.at(-1).trigger('click')
-    expect(wrapper.find('form').exists()).toBe(true)
     await wrapper.find('.modal-x').trigger('click')
-    expect(wrapper.find('form').exists()).toBe(false)
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Vaciar mesa').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Sí, vaciar mesa').trigger('click')
+    await flushPromises()
+    await wrapper.find('.modal-x').trigger('click')
+    await tableCard(1).findAll('.dd-item').find(b => b.text() === 'Eliminar').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text() === 'Eliminar mesa').trigger('click')
+    await flushPromises()
+    await wrapper.find('.modal-x').trigger('click')
+    await wrapper.findAll('.dd-item').find(b => b.text() === 'Vaciar todas las mesas').trigger('click')
+    await wrapper.find('.modal').findAll('button').find(b => b.text().startsWith('Sí, vaciar (')).trigger('click')
+    await flushPromises()
+    expect(toastTitles().filter(t => t.includes('Algo salió mal')).length).toBeGreaterThanOrEqual(5)
+    await tableBtn(1).trigger('click')
+    await wrapper.find('[aria-label="Mover a Teresa Pérez a otra mesa"]').trigger('click')
+    await wrapper.find('[data-picker-table="4"]').trigger('click')
+    await flushPromises()
+    expect(toastTitles().filter(t => t.includes('Algo salió mal')).length).toBeGreaterThanOrEqual(6)
   })
 
-  it('shows the template notice when the API refuses the first table', async () => {
-    state.tables = []
+  it('Escape drops the selected group, but not while a dialog is open', async () => {
     await mountView()
-    await wrapper.findAll('button').filter(b => b.text().includes('Nueva mesa'))[0].trigger('click')
-    failNext = { post: fail(409, { code: 'template_missing_module', module: 'seating', template: { slug: 'm', name: 'Mínima' } }) }
-    const inputs = wrapper.find('form').findAll('input')
-    await inputs[0].setValue('Mesa 1')
-    await inputs[1].setValue('4')
-    await wrapper.find('form').trigger('submit')
+    await partyBtn(29).trigger('click')
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    document.body.append(dialog)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
-    expect(wrapper.find('form').exists()).toBe(true)
-    expect(wrapper.html()).toContain('module-template-notice')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(true)
+    dialog.remove()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(false)
   })
 
-  it('cancels the delete and remove confirmations', async () => {
+  it('a hint for a person that is not on the board does nothing', async () => {
     await mountView()
-    await wrapper.find('button[aria-label="Eliminar Honor"]').trigger('click')
-    await flushPromises()
-    await click('Cancelar', wrapper.find('.modal[data-title="Eliminar mesa"]'))
-    expect(wrapper.find('.modal[data-title="Eliminar mesa"]').exists()).toBe(false)
-    await click('Honor')
-    await wrapper.find('button[aria-label="Quitar a Padre de la mesa"]').trigger('click')
-    await flushPromises()
-    await click('Cancelar', wrapper.find('.modal[data-title="Quitar de la mesa"]'))
-    expect(wrapper.find('.modal[data-title="Quitar de la mesa"]').exists()).toBe(false)
-  })
-
-  it('unticks a single guest', async () => {
-    await mountView()
-    const boxes = () => wrapper.findAll('[role="checkbox"]')
-    await boxes()[2].trigger('click')
-    expect(wrapper.text()).toContain('1 marcado')
-    await boxes()[2].trigger('click')
-    expect(wrapper.text()).not.toContain('1 marcado')
-  })
-
-  it('tolerates tables without a capacity', async () => {
-    state.tables = [{ id: 1, name: 'X', priority: 1, seats: [] }]
-    await mountView()
-    expect(wrapper.text()).toContain('0/0')
-  })
-})
-
-describe('SeatingView (desktop)', () => {
-  it('keeps a table open in the detail panel and shows its facts', async () => {
-    await mountView({ desktop: true })
-    expect(wrapper.text()).toContain('Honor')
-    expect(wrapper.text()).toContain('Reservada para: Padres')
-    expect(wrapper.text()).toContain('Valentina')
-  })
-
-  it('selects another table and keeps the selection after deleting the open one', async () => {
-    await mountView({ desktop: true })
-    await click('Familia')
-    expect(wrapper.text()).toContain('Nadie sentado todavía')
-    await wrapper.find('button[aria-label="Eliminar Familia"]').trigger('click')
-    await flushPromises()
-    await click('Eliminar mesa', wrapper.find('.modal[data-title="Eliminar mesa"]'))
-    const store = useSeatingStore()
-    expect(store.selectedTable).not.toBeNull()
-    expect(store.selectedTable.name).not.toBe('Familia')
-  })
-
-  it('removes a guest from the desktop panel', async () => {
-    await mountView({ desktop: true })
-    await wrapper.find('button[aria-label="Quitar a Padre de la mesa"]').trigger('click')
-    await flushPromises()
-    await click('Quitar', wrapper.find('.modal[data-title="Quitar de la mesa"]'))
-    expect(api.delete).toHaveBeenCalledWith('event/1/tables/1/guest/102')
-  })
-
-  it('moves a guest from the desktop panel', async () => {
-    await mountView({ desktop: true })
-    await wrapper.find('button[aria-label="Mover a Padre a otra mesa"]').trigger('click')
-    await flushPromises()
-    expect(sheet().text()).toContain('Mover a Padre a')
-  })
-
-  it('opens the sheet for the table shown first', async () => {
-    await mountView({ desktop: true })
-    await wrapper.findAll('button').find(b => b.text() === 'Sentar').trigger('click')
-    await flushPromises()
-    expect(sheet().text()).toContain('Mesa abierta')
+    await partyBtn(29).trigger('click')
+    expect(wrapper.find('[data-testid="seating-banner"]').exists()).toBe(true)
   })
 })

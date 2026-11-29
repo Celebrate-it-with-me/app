@@ -1,122 +1,193 @@
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '@/ui'
 import { useSeatingStore } from '@/modules/seating/stores/useSeatingStore'
 import { useMediaQuery } from '@/modules/seating/composables/useMediaQuery'
-import {
-  companionOfName,
-  countByStatus,
-  errorKind,
-  filterUnassigned,
-  formToPayload,
-  groupOf,
-  seatsLeft,
-  sortTables
-} from '@/modules/seating/utils/seating'
+import { useSeatingSelection } from '@/modules/seating/composables/useSeatingSelection'
+import { useSeatingDrag } from '@/modules/seating/composables/useSeatingDrag'
+import { boardError, fits, freeSeats, partyNames } from '@/modules/seating/utils/board'
+import { formToPayload } from '@/modules/seating/utils/seating'
 import { templateMissingFrom } from '@/modules/template-picker/utils/templatePicker'
 
-/** How many unseated rows show before "Show more". */
-export const PAGE_SIZE = 25
-
+/**
+ * State and actions of the seating screen. The board lives in the store; this holds what only the screen knows
+ * (panel, sheets, modals, selection, drag) and turns every answer into a toast and an aria-live announcement.
+ */
 export function useSeatingController() {
   const { t } = useI18n()
   const { toast } = useToast()
   const store = useSeatingStore()
+  /** From 1024 px: the plan with a 300 px side panel. Below: tabs and bottom sheets. */
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  /** From 1440 px the plan, the detail and the unseated list sit side by side; below that the detail shares the side panel. */
-  const isWide = useMediaQuery('(min-width: 1440px)')
-  /** Between 1024 and 1439 px: the table detail is open in the side panel (otherwise the panel lists the unseated guests). */
-  const detailOpen = ref(false)
 
   const loading = ref(true)
   const loadFailed = ref(false)
-  const saving = ref(false)
+  /** Phones: which tab shows. */
   const tab = ref('tables')
-  const search = ref('')
-  const status = ref('all')
-  const visible = ref(PAGE_SIZE)
+  /** Desktop side panel: 'parties' (to seat) | 'table' (detail) | 'review' (split parties and declined). */
+  const panel = ref('parties')
+  const detailSheet = ref(false)
+  const reviewSheet = ref(false)
+  /** `{ party }` while the "Sentar a ..." sheet is open; `{ member, from }` while moving one person. */
+  const seatSheet = ref(null)
 
   const showFormModal = ref(false)
   const editingTable = ref(null)
   const tableToDelete = ref(null)
+  const tableToClear = ref(null)
   const guestToRemove = ref(null)
-  const showDetailsModal = ref(false)
   const showClearAll = ref(false)
-  /** Ids of the unseated guests ticked for "seat them together". */
-  const selectedIds = ref([])
-  /** `{ guests: [...], fromTable: table|null }` while the "Seat at..." sheet is open (fromTable set when moving). */
-  const seatSheet = ref(null)
-  /** `{ module, templateName }` after the API refused the first table with 409 template_missing_module (the form stays open). */
   const blocked = ref(null)
+  const formSaving = ref(false)
+  /** guest_ids drawn with the strong halo while a row of the review is hovered or focused. */
+  const highlight = ref(new Set())
 
-  const tables = computed(() => sortTables(store.tables))
-  const selectedTable = computed(() => store.selectedTable)
-  const unassigned = computed(() => store.unassigned)
-  const statusCounts = computed(() => countByStatus(store.unassigned))
-  const filteredUnassigned = computed(() =>
-    filterUnassigned(store.unassigned, { search: search.value, status: status.value })
-  )
-  const visibleUnassigned = computed(() => filteredUnassigned.value.slice(0, visible.value))
-  const hiddenCount = computed(() => Math.max(0, filteredUnassigned.value.length - visible.value))
-  const selectedGuests = computed(() => store.unassigned.filter(g => selectedIds.value.includes(g.id)))
-  const totalSeats = computed(() => store.tables.reduce((sum, tb) => sum + (Number(tb.capacity) || 0), 0))
-  /** Seated people, counted from the guests the API lists per table (never from a separate counter). */
-  const seatedCount = computed(() =>
-    store.tables.reduce((sum, tb) => sum + (tb.assigned_guests?.length || 0), 0)
-  )
-  const freeSeats = computed(() => store.tables.reduce((sum, tb) => sum + seatsLeft(tb), 0))
-  const companionName = guest => companionOfName(guest, store.guestIndex)
+  const canEdit = computed(() => store.canEdit)
+  const saving = computed(() => store.saving)
+  const tables = computed(() => store.tables)
+  const tableById = id => store.board?.tables.find(tb => tb.id === id)
 
-  watch([search, status], () => {
-    visible.value = PAGE_SIZE
+  const drag = useSeatingDrag({
+    canDrag: () => store.canEdit && isDesktop.value && !store.saving,
+    onDrop: (party, tableId) => dropParty(party, tableId),
+    onCancel: party => selection.announce(t('app.seating.announce.cancelled', { names: label(party) }))
   })
+  const selection = useSeatingSelection(store, { dragging: drag.dragging })
 
-  const fail = (error, fallbackKey = 'app.seating.toast.error') => {
-    const kind = errorKind(error)
-    if (kind === 'full') toast({ title: t('app.seating.toast.full'), tone: 'warning' })
-    else if (kind === 'already') toast({ title: t('app.seating.toast.already'), tone: 'warning' })
-    else if (kind === 'same') toast({ title: t('app.seating.toast.same'), tone: 'warning' })
-    else if (kind === 'missing') toast({ title: t('app.seating.toast.missing'), tone: 'warning' })
-    else if (kind === 'validation') toast({ title: t('app.seating.toast.invalid'), tone: 'danger' })
-    else toast({ title: t(fallbackKey), tone: 'danger' })
+  const label = party => {
+    const n = partyNames(party)
+    return n.shown.join(' + ') + (n.more ? ` + ${n.more}` : '')
   }
 
-  const resync = async () => {
-    try {
-      await store.refresh()
-    } catch {
-      /* nothing else to do */
-    }
-  }
+  /** Highlighted people: the row of the review under the pointer, or everybody with the amber ring while it is open. */
+  const reviewing = computed(() => (isDesktop.value ? panel.value === 'review' : reviewSheet.value))
+  const highlightIds = computed(() => (highlight.value.size ? highlight.value : reviewing.value ? store.splitIds : new Set()))
+  const dimmedOf = table => reviewing.value && !(table.warnings || []).some(w => w.type === 'party_split' || w.type === 'not_attending')
 
-  /** On desktop the detail panel is never empty: keep a table selected. */
-  const ensureSelection = () => {
-    if (isWide.value && !store.selectedTable && tables.value.length) store.selectTable(tables.value[0])
+  const toastError = (error, context = {}) => {
+    const e = boardError(error)
+    const table = context.table
+    if (e.kind === 'capacity') {
+      const left = e.context.free ?? (table ? freeSeats(table) : 0)
+      toast({ title: t('app.seating.toast.capacity', { table: tableById(e.context.table_id)?.name || table?.name || '', count: left }, left), tone: 'warning' })
+    } else if (e.kind === 'version') toast({ title: t('app.seating.toast.version'), tone: 'warning' })
+    else if (e.kind === 'already') toast({ title: t('app.seating.toast.already'), tone: 'warning' })
+    else if (e.kind === 'noFit') toast({ title: t('app.seating.toast.noFit', { count: e.context.needed ?? 0 }, e.context.needed ?? 0), tone: 'warning' })
+    else if (e.kind === 'nothing') toast({ title: t('app.seating.toast.nothing'), tone: 'warning' })
+    else if (e.kind === 'forbidden') toast({ title: t('app.seating.toast.forbidden'), tone: 'danger' })
+    else if (e.kind === 'locked') toast({ title: t('app.seating.toast.locked'), tone: 'danger' })
+    else if (e.kind === 'missing') toast({ title: t('app.seating.toast.missing'), tone: 'warning' })
+    else if (e.kind === 'validation') toast({ title: t('app.seating.toast.invalid'), tone: 'danger' })
+    else toast({ title: t(context.fallback || 'app.seating.toast.error'), tone: 'danger' })
+    selection.announce(t('app.seating.announce.failed'))
   }
 
   async function load() {
     loading.value = true
     loadFailed.value = false
     try {
-      await store.refresh()
-      ensureSelection()
-    } catch {
+      await store.loadBoard()
+    } catch (error) {
       loadFailed.value = true
+      if (boardError(error).kind === 'locked') return
       toast({ title: t('app.seating.toast.loadError'), tone: 'danger' })
     } finally {
       loading.value = false
     }
   }
-
   onMounted(load)
 
-  const selectTable = table => {
-    store.selectTable(table)
-    if (!isDesktop.value) showDetailsModal.value = true
-    else detailOpen.value = true
+  /** Escape drops the selected group (unless a dialog is open: Escape closes that first). */
+  function onEscape(event) {
+    if (event.key !== 'Escape' || !selection.selectedPartyId.value || document.querySelector('[role="dialog"]')) return
+    cancelSelection()
   }
-  const closeDetail = () => {
-    detailOpen.value = false
+  onMounted(() => window.addEventListener('keydown', onEscape))
+  onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
+
+  /* ---- which party is being seated ---- */
+
+  function selectParty(party) {
+    if (drag.consumeClick()) return
+    if (!store.canEdit) return
+    selection.toggle(party)
+    selection.announce(
+      selection.selectedPartyId.value === party.party_id
+        ? t('app.seating.announce.pick', { names: label(party), count: party.size }, party.size)
+        : t('app.seating.announce.cancelled', { names: label(party) })
+    )
+  }
+  function cancelSelection() {
+    const party = selection.selectedParty.value
+    selection.clear()
+    if (party) selection.announce(t('app.seating.announce.cancelled', { names: label(party) }))
+  }
+
+  /** The one path to seat a party: a click on a table, a drop and a pick in the phone sheet all end here. */
+  async function seatParty(party, table, { keyboard = false } = {}) {
+    if (!store.canEdit || !party || !table) return false
+    if (!fits(table, party)) {
+      const left = freeSeats(table)
+      toast({ title: t('app.seating.toast.capacity', { table: table.name, count: left }, left), tone: 'warning' })
+      selection.announce(t('app.seating.toast.capacity', { table: table.name, count: left }, left))
+      return false
+    }
+    try {
+      await store.assignParty(party, table.id)
+      const n = party.size
+      toast({ title: t('app.seating.toast.seated', { names: label(party), table: table.name }, n), tone: 'success' })
+      selection.announce(t('app.seating.announce.seated', { names: label(party), table: table.name }))
+      selection.clear()
+      if (keyboard) await focusNextParty()
+      return true
+    } catch (error) {
+      toastError(error, { table })
+      return false
+    }
+  }
+  function dropParty(party, tableId) {
+    const table = tableById(tableId)
+    selection.clear()
+    return seatParty(party, table)
+  }
+  async function focusNextParty() {
+    await nextTick()
+    document.querySelector('[data-party-btn]:not([disabled])')?.focus()
+  }
+
+  /* ---- tables ---- */
+
+  function activateTable(table, event) {
+    if (selection.activeParty.value && store.canEdit) {
+      seatParty(selection.selectedParty.value, table, { keyboard: event?.detail === 0 })
+      return
+    }
+    openTable(table)
+  }
+  function openTable(table) {
+    store.selectTable(table)
+    if (isDesktop.value) panel.value = 'table'
+    else detailSheet.value = true
+  }
+  function viewTable(tableId) {
+    const table = tableById(tableId)
+    if (table) openTable(table)
+  }
+  function closeTable() {
+    panel.value = 'parties'
+    detailSheet.value = false
+  }
+  function openReview() {
+    if (isDesktop.value) panel.value = 'review'
+    else reviewSheet.value = true
+  }
+  function closeReview() {
+    panel.value = 'parties'
+    reviewSheet.value = false
+    highlight.value = new Set()
+  }
+  function setHighlight(row) {
+    highlight.value = new Set(row?.guest_ids || [])
   }
 
   const openCreate = () => {
@@ -129,7 +200,7 @@ export function useSeatingController() {
   }
 
   async function saveTable(form) {
-    saving.value = true
+    formSaving.value = true
     blocked.value = null
     try {
       const payload = formToPayload(form)
@@ -141,18 +212,17 @@ export function useSeatingController() {
         toast({ title: t('app.seating.toast.created', { name: created.name }), tone: 'success' })
       }
       showFormModal.value = false
-    } catch (e) {
-      blocked.value = templateMissingFrom(e)
-      if (!blocked.value) fail(e)
+    } catch (error) {
+      blocked.value = templateMissingFrom(error)
+      if (!blocked.value) toastError(error)
     } finally {
-      saving.value = false
+      formSaving.value = false
     }
   }
 
   async function confirmDelete() {
     const table = tableToDelete.value
     if (!table) return
-    saving.value = true
     try {
       const freed = await store.deleteTable(table.id)
       toast({
@@ -161,186 +231,156 @@ export function useSeatingController() {
           : t('app.seating.toast.deleted', { name: table.name }),
         tone: 'success'
       })
-      if (showDetailsModal.value && !store.selectedTable) showDetailsModal.value = false
-      ensureSelection()
+      if (!store.selectedTable) closeTable()
       tableToDelete.value = null
-    } catch (e) {
-      fail(e)
-    } finally {
-      saving.value = false
+    } catch (error) {
+      toastError(error)
     }
   }
 
-  /* ---- selection of unseated guests ---- */
-
-  const isSelected = guest => selectedIds.value.includes(guest.id)
-  const toggleSelect = guest => {
-    selectedIds.value = isSelected(guest)
-      ? selectedIds.value.filter(id => id !== guest.id)
-      : [...selectedIds.value, guest.id]
-  }
-  const clearSelection = () => {
-    selectedIds.value = []
-  }
-  /** Ticks (or unticks) the guest together with the rest of their group among the unseated. */
-  const toggleGroup = guest => {
-    const ids = groupOf(guest, store.unassigned).map(g => g.id)
-    const allIn = ids.every(id => selectedIds.value.includes(id))
-    selectedIds.value = allIn
-      ? selectedIds.value.filter(id => !ids.includes(id))
-      : [...new Set([...selectedIds.value, ...ids])]
-  }
-  const groupSize = guest => groupOf(guest, store.unassigned).length
-  const allVisibleSelected = computed(
-    () => filteredUnassigned.value.length > 0 && filteredUnassigned.value.every(g => selectedIds.value.includes(g.id))
-  )
-  const toggleAllVisible = () => {
-    const ids = filteredUnassigned.value.map(g => g.id)
-    selectedIds.value = allVisibleSelected.value
-      ? selectedIds.value.filter(id => !ids.includes(id))
-      : [...new Set([...selectedIds.value, ...ids])]
-  }
-  const showMore = () => {
-    visible.value += PAGE_SIZE
-  }
-
-  /* ---- seat / move ---- */
-
-  const openSeat = guests => {
-    const list = (Array.isArray(guests) ? guests : [guests]).filter(Boolean)
-    if (list.length) seatSheet.value = { guests: list, fromTable: null }
-  }
-  const openSeatSelected = () => openSeat(selectedGuests.value)
-  const openMove = guest => {
-    const table = store.selectedTable
-    if (table && guest) seatSheet.value = { guests: [guest], fromTable: table }
-  }
-  const closeSeat = () => {
-    seatSheet.value = null
-  }
-
-  async function seatAt(table) {
-    const sheet = seatSheet.value
-    if (!sheet || !table) return
-    const { guests, fromTable } = sheet
-    saving.value = true
+  async function confirmClearTable() {
+    const table = tableToClear.value
+    if (!table) return
     try {
-      if (fromTable) {
-        await store.moveGuest(guests[0].id, table.id)
-        toast({
-          title: t('app.seating.toast.moved', { guest: guests[0].name, table: table.name }),
-          tone: 'success'
-        })
-      } else if (guests.length === 1) {
-        await store.assignGuestToTable(guests[0].id, table.id)
-        toast({ title: t('app.seating.toast.assigned', { guest: guests[0].name, table: table.name }), tone: 'success' })
-      } else {
-        const { seated, failed } = await store.bulkAssign(table.id, guests.map(g => g.id))
-        if (failed > 0) {
-          toast({ title: t('app.seating.toast.bulkPartial', { seated, failed, table: table.name }), tone: 'warning' })
-        } else {
-          toast({ title: t('app.seating.toast.bulk', { count: seated, table: table.name }, seated), tone: 'success' })
-        }
-      }
-      const seatedIds = guests.map(g => g.id)
-      selectedIds.value = selectedIds.value.filter(id => !seatedIds.includes(id))
-      seatSheet.value = null
-    } catch (e) {
-      fail(e)
-      // The table may have filled up elsewhere: resync.
-      await resync()
-    } finally {
-      saving.value = false
-    }
-  }
-
-  async function confirmRemoveGuest() {
-    const guest = guestToRemove.value
-    const table = store.selectedTable
-    if (!guest || !table) return
-    saving.value = true
-    try {
-      await store.removeGuestFromTable(guest.id, table.id)
-      toast({ title: t('app.seating.toast.removed', { guest: guest.name, table: table.name }), tone: 'success' })
-      guestToRemove.value = null
-    } catch (e) {
-      fail(e)
-    } finally {
-      saving.value = false
+      await store.unassign({ tableId: table.id })
+      toast({ title: t('app.seating.toast.tableCleared', { table: table.name, count: table.occupied }, table.occupied), tone: 'success' })
+      tableToClear.value = null
+    } catch (error) {
+      toastError(error)
     }
   }
 
   async function confirmClearAll() {
-    saving.value = true
+    const count = store.summary?.seated || 0
     try {
-      const count = await store.clearAll()
+      await store.unassign({ all: true })
       toast({ title: t('app.seating.toast.cleared', { count }, count), tone: 'success' })
       showClearAll.value = false
-    } catch (e) {
-      fail(e)
-    } finally {
-      saving.value = false
+      closeTable()
+    } catch (error) {
+      toastError(error)
     }
   }
 
-  const goAssign = () => {
-    showDetailsModal.value = false
-    tab.value = 'unassigned'
+  /* ---- people ---- */
+
+  /** A seated person (a member of a table, or an entry of `not_attending`) to take off their table. */
+  function askRemove(person) {
+    const id = person.guest_id
+    const known = store.guests.get(id)
+    guestToRemove.value = { guest_id: id, name: person.name || known?.name || '', table: tableById(person.table_id ?? known?.tableId) || store.selectedTable }
+  }
+  function askRemoveById(guestId) {
+    const known = store.guests.get(guestId)
+    if (known) askRemove({ guest_id: guestId, name: known.name, table_id: known.tableId })
+  }
+  async function confirmRemoveGuest() {
+    const guest = guestToRemove.value
+    if (!guest) return
+    try {
+      await store.unassign({ guestIds: [guest.guest_id] })
+      toast({ title: t('app.seating.toast.removed', { guest: guest.name, table: guest.table?.name || '' }), tone: 'success' })
+      selection.announce(t('app.seating.toast.removed', { guest: guest.name, table: guest.table?.name || '' }))
+      guestToRemove.value = null
+    } catch (error) {
+      toastError(error)
+    }
+  }
+
+  const openMove = member => {
+    seatSheet.value = { member, from: store.selectedTable }
+  }
+  const openSeatSheet = party => {
+    seatSheet.value = { party }
+  }
+  const closeSeatSheet = () => {
+    seatSheet.value = null
+  }
+  /** A pick in the sheet: seat the party, or move the person. */
+  async function pickInSheet(table) {
+    const sheet = seatSheet.value
+    if (!sheet) return
+    if (sheet.party) {
+      if (await seatParty(sheet.party, table)) seatSheet.value = null
+      return
+    }
+    try {
+      await store.moveGuests([sheet.member.guest_id], table.id)
+      toast({ title: t('app.seating.toast.moved', { guest: sheet.member.name, table: table.name }), tone: 'success' })
+      seatSheet.value = null
+    } catch (error) {
+      toastError(error, { table })
+    }
+  }
+
+  async function reuniteParty(row, tableId) {
+    try {
+      const meta = await store.reunite(row.party_id, tableId)
+      const table = tableById(meta.table_id ?? tableId)
+      toast({ title: t('app.seating.toast.reunited', { name: row.label, table: table?.name || '' }), tone: 'success' })
+      selection.announce(t('app.seating.toast.reunited', { name: row.label, table: table?.name || '' }))
+    } catch (error) {
+      toastError(error)
+    }
+  }
+
+  const goSeat = () => {
+    detailSheet.value = false
+    tab.value = 'toSeat'
   }
 
   return {
+    store,
     isDesktop,
-    isWide,
-    detailOpen,
-    closeDetail,
     loading,
     loadFailed,
     saving,
+    canEdit,
     tab,
-    search,
-    status,
+    panel,
+    detailSheet,
+    reviewSheet,
+    seatSheet,
     showFormModal,
     editingTable,
     tableToDelete,
+    tableToClear,
     guestToRemove,
-    showDetailsModal,
     showClearAll,
-    seatSheet,
-    selectedIds,
     blocked,
+    formSaving,
     tables,
-    selectedTable,
-    unassigned,
-    statusCounts,
-    filteredUnassigned,
-    visibleUnassigned,
-    hiddenCount,
-    selectedGuests,
-    totalSeats,
-    seatedCount,
-    freeSeats,
-    allVisibleSelected,
-    companionName,
-    groupSize,
-    isSelected,
+    selection,
+    drag,
+    highlightIds,
+    dimmedOf,
     load,
-    selectTable,
+    label,
+    selectParty,
+    cancelSelection,
+    seatParty,
+    activateTable,
+    openTable,
+    viewTable,
+    closeTable,
+    openReview,
+    closeReview,
+    setHighlight,
     openCreate,
     openEdit,
     saveTable,
     confirmDelete,
-    toggleSelect,
-    toggleGroup,
-    toggleAllVisible,
-    clearSelection,
-    showMore,
-    openSeat,
-    openSeatSelected,
-    openMove,
-    closeSeat,
-    seatAt,
-    confirmRemoveGuest,
+    confirmClearTable,
     confirmClearAll,
-    goAssign
+    askRemove,
+    askRemoveById,
+    confirmRemoveGuest,
+    openMove,
+    openSeatSheet,
+    closeSeatSheet,
+    pickInSheet,
+    reuniteParty,
+    goSeat,
+    tableById
   }
 }

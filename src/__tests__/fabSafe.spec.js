@@ -43,7 +43,7 @@ describe('assistant button column (fab-safe)', () => {
       'modules/comments/components/CommentRow.vue',
       'modules/menus/components/MenuItem.vue',
       'modules/menus/components/MenuCards.vue',
-      'modules/seating/components/SeatingTablesList.vue',
+      'modules/seating/views/SeatingView.vue',
       'modules/suggested-music/components/SuggestedMusicSongItem.vue',
       'modules/onboarding/views/StartView.vue',
       'modules/account-deletion/components/DeleteAccountSection.vue',

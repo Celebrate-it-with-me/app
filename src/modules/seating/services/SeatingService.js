@@ -28,45 +28,43 @@ class SeatingService {
     })
   }
 
-  async loadTables({ eventId }) {
-    return CWM_API.get(`event/${eventId}/tables`)
+  /** `version` is required by the API when the table still has people (they go back to "to seat"). */
+  async deleteTable({ eventId, tableId, version }) {
+    return CWM_API.delete(`event/${eventId}/tables/${tableId}`, { params: version ? { version } : {} })
   }
 
-  async deleteTable({ eventId, tableId }) {
-    return CWM_API.delete(`event/${eventId}/tables/${tableId}`)
+  /** The whole board: summary, tables with their people, unseated parties, warnings and `version` (`meta.can_edit`). */
+  async getBoard(eventId) {
+    return CWM_API.get(`event/${eventId}/seating`)
   }
 
-  /**
-   * Unseated guests. `params` (search, status, page, per_page) are sent as they come: the API ignores the ones
-   * it does not know yet, and the controller filters and pages in the browser until it honours them.
-   */
-  async getUnassignedGuests(eventId, params = {}) {
-    return CWM_API.get(`event/${eventId}/seating/unassigned`, { params })
-  }
-
-  async assignGuestToTable({ eventId, guestId, tableId }) {
-    return CWM_API.post(`event/${eventId}/tables/${tableId}/assign`, {
-      guest_id: guestId
+  /** Seats a whole party (`partyId`) or chosen people (`guestIds`) at one table, all or nothing. Answer: the new board. */
+  async assign({ eventId, partyId, guestIds, tableId, version }) {
+    return CWM_API.post(`event/${eventId}/seating/assign`, {
+      ...(partyId != null ? { party_id: partyId } : { guest_ids: guestIds }),
+      table_id: tableId,
+      version
     })
   }
 
-  async removeGuestFromTable({ eventId, tableId, guestId }) {
-    return CWM_API.delete(`event/${eventId}/tables/${tableId}/guest/${guestId}`)
+  /** Moves a split party to one table (`tableId`, or the server picks one). `version` is required. */
+  async reunite({ eventId, partyId, tableId, version }) {
+    return CWM_API.post(`event/${eventId}/seating/reunite`, {
+      party_id: partyId,
+      ...(tableId != null ? { table_id: tableId } : {}),
+      version
+    })
   }
 
-  /** Seats several guests at once: `assignments` is `[{ table_id, guest_ids }]`. */
-  async bulkAssign({ eventId, assignments }) {
-    return CWM_API.post(`event/${eventId}/seating/bulk-assign`, { assignments })
+  /** Takes people off their table: `{ guestIds }`, `{ tableId }` (empty one table) or `{ all: true }`. */
+  async unassign({ eventId, guestIds, tableId, all, version }) {
+    const body = all ? { all: true } : tableId != null ? { table_id: tableId } : { guest_ids: guestIds }
+    return CWM_API.post(`event/${eventId}/seating/unassign`, { ...body, version })
   }
 
-  /** Unseats everybody. */
-  async clearAll({ eventId }) {
-    return CWM_API.delete(`event/${eventId}/seating/clear-all`)
-  }
-
-  /** Atomic move: if it fails the guest stays at the old table. Answer: `data: { from, to }`. */
-  async moveGuest({ eventId, guestId, toTableId }) {
-    return CWM_API.post(`event/${eventId}/seating/move`, { guest_id: guestId, to_table_id: toTableId })
+  /** Moves seated people to another table, all or nothing. Answer: the new board. */
+  async moveGuests({ eventId, guestIds, toTableId, version }) {
+    return CWM_API.post(`event/${eventId}/seating/move`, { guest_ids: guestIds, to_table_id: toTableId, version })
   }
 
   /**
@@ -81,14 +79,15 @@ class SeatingService {
     return { blob: response.data, filename: filenameOf(response, `catering.${format}`) }
   }
 
-  async updateTable({ eventId, tableId, name, capacity, type, priority, reserved_for, location }) {
+  async updateTable({ eventId, tableId, name, capacity, type, priority, reserved_for, location, version }) {
     return CWM_API.put(`event/${eventId}/tables/${tableId}`, {
       name,
       capacity,
       type,
       priority,
       reserved_for,
-      location
+      location,
+      version
     })
   }
 }
