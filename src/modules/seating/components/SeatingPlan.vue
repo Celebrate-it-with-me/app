@@ -41,7 +41,7 @@ function onKeydown(event) {
 </script>
 
 <template>
-  <div v-if="loading" class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]" aria-busy="true">
+  <div v-if="loading" class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]" aria-busy="true">
     <UiSkeleton v-for="n in 4" :key="n" height="15rem" />
   </div>
 
@@ -61,7 +61,7 @@ function onKeydown(event) {
   <ul
     v-else
     ref="root"
-    class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]"
+    class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] xl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]"
     :aria-label="t('app.seating.plan.label')"
     data-testid="seating-plan"
     @keydown="onKeydown"

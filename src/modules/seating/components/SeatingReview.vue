@@ -30,8 +30,8 @@ const rows = computed(() =>
 <template>
   <div data-testid="seating-review">
     <section aria-labelledby="review-split">
-      <h3 id="review-split" class="font-heading text-lg text-ink-900">{{ t('app.seating.review.splitTitle') }}</h3>
-      <p class="mt-1 text-sm text-ink-500">{{ t('app.seating.review.splitText') }}</p>
+      <h3 id="review-split" class="sr-only">{{ t('app.seating.review.splitTitle') }}</h3>
+      <p class="text-sm text-ink-500">{{ t('app.seating.review.splitText') }}</p>
       <UiEmptyState v-if="!rows.length" compact class="mt-2" :title="t('app.seating.review.noneTitle')" :description="t('app.seating.review.noneText')">
         <template #icon><CheckCircle2 class="h-6 w-6" aria-hidden="true" /></template>
       </UiEmptyState>

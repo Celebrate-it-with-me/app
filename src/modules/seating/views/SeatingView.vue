@@ -106,12 +106,12 @@ const tableSheet = computed(() => store.selectedTable)
         <h2 id="seating-plan-title" class="mb-3 hidden font-heading text-xl text-ink-900 lg:block">{{ t('app.seating.plan.title') }}</h2>
         <div
           v-if="party && c.isDesktop.value"
-          class="mb-3 flex items-center justify-between gap-3 rounded-xl bg-rose-50 px-4 py-3 text-base text-rose-800"
+          class="mb-3 flex flex-col gap-2 rounded-xl bg-rose-50 px-4 py-3 text-base text-rose-800 xl:flex-row xl:items-center xl:justify-between"
           role="status"
           data-testid="seating-banner"
         >
           <span>{{ t('app.seating.plan.banner', { names: c.label(party), count: party.size }, party.size) }}</span>
-          <UiButton variant="ghost" size="sm" @click="c.cancelSelection()">
+          <UiButton class="self-start" variant="ghost" size="sm" @click="c.cancelSelection()">
             <X class="h-4 w-4" aria-hidden="true" />{{ t('app.seating.cancel') }}
           </UiButton>
         </div>

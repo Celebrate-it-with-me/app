@@ -16,17 +16,17 @@ const percent = computed(() => (total.value ? Math.min(100, Math.round((seated.v
 <template>
   <div v-if="summary" data-testid="seating-summary">
     <p v-if="total === 0" class="text-base text-ink-700">{{ t('app.seating.summary.empty') }}</p>
-    <p v-else class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base text-ink-700">
+    <p v-else class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base sm:gap-x-2 text-ink-700">
       <span class="font-semibold text-ink-900">{{ t('app.seating.summary.seated', { count: seated, total }, seated) }}</span>
       <template v-if="summary.free_seats >= 0">
-        <span aria-hidden="true">·</span>
+        <span class="max-sm:hidden" aria-hidden="true">·</span>
         <span>{{ t('app.seating.summary.free', { count: summary.free_seats }, summary.free_seats) }}</span>
       </template>
-      <span aria-hidden="true">·</span>
+      <span class="max-sm:hidden" aria-hidden="true">·</span>
       <span v-if="summary.unseated > 0" class="font-medium text-ink-900">{{ t('app.seating.summary.toSeat', { count: summary.unseated }, summary.unseated) }}</span>
       <span v-else class="font-medium text-success-700">{{ t('app.seating.summary.allSeated') }}</span>
       <template v-if="summary.not_attending > 0">
-        <span aria-hidden="true">·</span>
+        <span class="max-sm:hidden" aria-hidden="true">·</span>
         <span>{{ t('app.seating.summary.notAttending', { count: summary.not_attending }, summary.not_attending) }}</span>
       </template>
     </p>

@@ -90,7 +90,7 @@ const isLit = chair => !!chair.member && props.highlightIds.has(chair.member.gue
         dominant-baseline="central"
         font-size="12"
         font-weight="600"
-        :class="TEXT[chair.state]"
+        :class="[TEXT[chair.state], 'max-lg:hidden']"
         aria-hidden="true"
       >{{ chair.initials }}</text>
     </g>

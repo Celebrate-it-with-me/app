@@ -1,4 +1,4 @@
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '@/ui'
 import { useSeatingStore } from '@/modules/seating/stores/useSeatingStore'
@@ -96,6 +96,14 @@ export function useSeatingController() {
     }
   }
   onMounted(load)
+
+  /** Escape drops the selected group (unless a dialog is open: Escape closes that first). */
+  function onEscape(event) {
+    if (event.key !== 'Escape' || !selection.selectedPartyId.value || document.querySelector('[role="dialog"]')) return
+    cancelSelection()
+  }
+  onMounted(() => window.addEventListener('keydown', onEscape))
+  onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
   /* ---- which party is being seated ---- */
 
