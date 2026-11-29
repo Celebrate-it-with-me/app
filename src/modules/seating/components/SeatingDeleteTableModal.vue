@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { UiButton, UiModal } from '@/ui'
-import { assignedCount, namesPreview } from '@/modules/seating/utils/seating'
+import { namesPreview } from '@/modules/seating/utils/seating'
 
 const props = defineProps({
   table: { type: Object, default: null },
@@ -9,7 +9,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'confirm'])
 const { t } = useI18n()
-const names = () => namesPreview((props.table?.assigned_guests || []).map(g => g.name), 4, n => t('app.seating.sheet.more', { n }))
+const names = () => namesPreview((props.table?.members || []).map(g => g.name), 4, n => t('app.seating.more', { n }))
 </script>
 
 <template>
@@ -20,8 +20,8 @@ const names = () => namesPreview((props.table?.assigned_guests || []).map(g => g
     size="sm"
     @update:open="val => !val && emit('close')"
   >
-    <p v-if="table && assignedCount(table) > 0" class="rounded-lg bg-warning-50 p-3 text-sm text-warning-700">
-      {{ t('app.seating.delete.withGuests', { count: assignedCount(table) }, assignedCount(table)) }}
+    <p v-if="table && table.occupied > 0" class="rounded-lg bg-warning-50 p-3 text-sm text-warning-700">
+      {{ t('app.seating.delete.withGuests', { count: table.occupied }, table.occupied) }}
       <span v-if="names()" class="mt-1 block font-medium">{{ names() }}</span>
     </p>
     <p v-else-if="table" class="text-sm text-ink-500">{{ t('app.seating.delete.empty') }}</p>
