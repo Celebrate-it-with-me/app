@@ -20,8 +20,8 @@ describe('vercel.json headers', () => {
   const preview = rule('/preview/invitation')
   const rest = config.headers.find(h => h.source !== '/preview/invitation')
 
-  it('lets the preview route be framed by the app itself and the admin panel only', () => {
-    expect(header(preview, 'Content-Security-Policy')).toBe("frame-ancestors 'self' https://admin.quinvite.com")
+  it('lets the preview route be framed by the app itself and the admin panels (production and staging) only', () => {
+    expect(header(preview, 'Content-Security-Policy')).toBe("frame-ancestors 'self' https://admin.quinvite.com https://admin.staging.quinvite.com")
     expect(header(preview, 'X-Robots-Tag')).toBe('noindex')
   })
 
