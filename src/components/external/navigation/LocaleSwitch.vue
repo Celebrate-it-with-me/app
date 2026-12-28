@@ -26,7 +26,7 @@ function change(code) {
       type="button"
       :class="
         cx(
-          'rounded-full px-2.5 py-1 uppercase transition-colors',
+          'min-h-11 min-w-11 rounded-full px-3 uppercase transition-colors focus-visible:outline-2 focus-visible:outline-rose-400',
           locale === code ? 'bg-ink-900 text-white' : 'text-ink-500 hover:text-ink-900'
         )
       "

@@ -32,6 +32,10 @@ export default {
     howItWorks: 'Cómo funciona',
     features: 'Qué incluye',
     pricing: 'Precios',
+    designs: 'Diseños',
+    party: 'Organiza la fiesta',
+    faq: 'Preguntas',
+    startFree: 'Crear gratis',
     help: 'Ayuda',
     terms: 'Términos',
     privacy: 'Privacidad',
@@ -84,171 +88,252 @@ export default {
     eventEdit: 'Detalles del evento'
   },
   hero: {
-    title: 'La invitación de sus XV, tan especial como ella',
+    title: 'Ella elige el diseño. Tú tienes la fiesta en orden.',
     subtitle:
-      'Crea una invitación hermosa, compártela por WhatsApp y mira quién confirma. Sin imprimir, sin perseguir a nadie.',
-    cta: 'Crear mi evento gratis',
-    secondary: 'Ver una invitación de ejemplo',
-    trust: 'Gratis hasta 30 invitados · Evento completo $99, o $79 con el código LANZAMIENTO79'
+      'La invitación digital de sus XV, para presumirla por WhatsApp. Y en el mismo lugar: quién va, los padrinos, el presupuesto, el menú y las mesas.',
+    cta: 'Crear la invitación gratis',
+    secondary: 'Ver una de ejemplo',
+    trust: 'Gratis hasta 30 personas. Sin tarjeta.',
+    photoAlt: 'Quinceañera con vestido rosa y tiara, sonriendo en un patio al atardecer',
+    phoneLabel: 'Ejemplo de invitación en el teléfono',
+    next: {
+      label: 'Tu siguiente paso, por ejemplo',
+      task: 'Hablar con los padrinos del vals',
+      progress: 'Faltan 5 meses · Tu fiesta va al 40 %'
+    }
   },
   mock: {
-    demoLabel: 'Ejemplo de invitación: los XV de Valentina',
-    portraitAlt: 'Quinceañera con vestido rosa y tiara, sonriendo en un jardín al atardecer',
     eyebrow: 'Mis XV',
     name: 'Valentina',
-    date: 'Sábado 14 de junio · 7:00 pm',
-    place: 'Salón Cristal, Miami',
+    date: 'Sábado 12 de junio de 2027',
+    place: '7:00 pm · Salón Cristal, Miami',
     question: '¿Nos acompañas?',
     yes: 'Confirmo',
-    no: 'No podré',
-    thanks: '¡Gracias! Te esperamos',
-    sorry: 'Te vamos a extrañar',
-    demoNote: 'Es un ejemplo: no se envió nada.',
-    footer: 'Con cariño, familia Fernández',
-    bubbleName: 'Natalia',
-    bubbleText: 'Confirmó · 3 asistentes',
-    counterLabel: 'de {total} confirmados'
+    no: 'No podré'
   },
   how: {
-    title: 'Así de simple',
-    subtitle: 'Tres pasos y la invitación está en el celular de toda la familia.',
+    title: 'Tres pasos, y los hacen juntas',
+    photoAlt: 'Una quinceañera abrazada por su mamá y su papá, los tres sonriendo',
     steps: [
       {
-        title: 'Elige un diseño y escribe los datos de la fiesta',
-        text: 'Fotos, colores, misa y recepción, código de vestimenta. Todo desde tu celular.'
+        title: 'Ella elige el diseño',
+        text: 'Ponen la foto, la misa, la recepción y el código de vestimenta desde el celular.'
       },
       {
-        title: 'Escribe o pega a tus invitados',
-        text: 'Nombres y teléfonos, uno a uno o desde una lista. Cada invitado recibe su propio enlace.'
+        title: 'Tú agregas a los invitados',
+        text: 'Uno por uno o desde una lista de Excel. Cada quien recibe su propio enlace.'
       },
       {
-        title: 'Comparte el enlace y mira quién confirma',
-        text: 'Cada confirmación aparece en tu panel al momento. En el evento completo, Quinvite envía la invitación y los recordatorios por ti.'
+        title: 'Lo mandas por WhatsApp y ves quién confirma',
+        text: 'Compartes el enlace desde tu WhatsApp. La respuesta aparece en tu lista.'
       }
-    ]
+    ],
+    message: 'Hola, Natalia. Te invitamos a los XV de Valentina. Mira la invitación y confirma aquí:',
+    messageLink: 'quinvite.com/i/valentina',
+    soon: 'Muy pronto',
+    soonText: 'Que Quinvite los mande y los recuerde por ti.'
   },
   features: {
-    title: 'Pensado para la quince, no para cualquier evento',
-    fullBadge: 'Evento completo',
-    items: [
-      {
-        title: 'Confirman con un toque',
-        text: 'Tus invitados abren el enlace y confirman. Con el evento completo, Quinvite se lo manda por WhatsApp y les recuerda a los que no responden.',
-        full: false
-      },
-      {
-        title: 'Padrinos',
-        text: 'Quién apadrina el vals, el vestido o el pastel, cuánto falta y un agradecimiento en la invitación.',
-        full: true
-      },
-      {
-        title: 'Lista de invitados y mesas',
-        text: 'Acompañantes, menú y mesas sin hojas de cálculo. Exporta la lista para el salón.',
-        full: false
-      },
-      {
-        title: 'Diseños que dan envidia',
-        text: 'Invitaciones modernas con animación, música y galería. Sin marca de agua en el evento completo.',
-        full: true
-      }
-    ]
+    title: 'Ella presume la invitación. Tú sabes qué falta para la fiesta.',
+    subtitle: 'Todo lo que hoy llevas en libretas, chats y hojas de cálculo, en un solo lugar y en español.',
+    example: 'Ejemplo',
+    tierFree: 'Desde el plan gratis',
+    tierFull: 'Plan completo',
+    soon: 'Muy pronto',
+    plan: {
+      title: 'Un plan por meses que te dice el siguiente paso',
+      items: [
+        { task: 'Elegir el salón', month: 'Enero', state: 'done' },
+        { task: 'Contratar la fotografía', month: 'Marzo', state: 'done' },
+        { task: 'Cerrar el menú y las mesas', month: 'Mayo', state: 'next' },
+        { task: 'Mandar los enlaces de la invitación', month: 'Junio', state: 'later' }
+      ]
+    },
+    rsvp: {
+      title: 'Cada persona confirma por su nombre',
+      text: 'Mandas un enlace a cada invitado y ves quién va, sin contar mensajes.',
+      family: 'Familia Ortega',
+      guests: [
+        { name: 'Rosa', status: 'Confirmó', tone: 'yes' },
+        { name: 'Luis', status: 'Confirmó', tone: 'yes' },
+        { name: 'Mateo', status: 'No podrá', tone: 'no' },
+        { name: 'Abuela Carmen', status: 'Sin responder', tone: 'pending' }
+      ],
+      today: 'Hoy',
+      todayText: 'mandas cada enlace desde tu propio WhatsApp.',
+      soonText: 'Envío y recordatorios automáticos.'
+    },
+    padrinos: {
+      title: 'Padrinos',
+      text: 'Quién apadrina qué, cuánto se comprometió y cuánto falta.',
+      rows: [
+        { label: 'Vals · Marta y José', value: 'Completo', tone: 'yes' },
+        { label: 'Vestido · Elena', value: 'Faltan $300', tone: 'no' },
+        { label: 'Pastel', value: 'Sin padrino', tone: 'pending' }
+      ]
+    },
+    budget: {
+      title: 'Presupuesto',
+      text: 'Lo que pensabas gastar y lo que llevas, por concepto.',
+      rows: [
+        { label: 'Salón', value: '$5,200', tone: 'plain' },
+        { label: 'Fotografía y música', value: '$3,700', tone: 'plain' },
+        { label: 'Vas en $8,900 de $12,000', value: '', tone: 'plain' }
+      ]
+    },
+    menu: {
+      title: 'Menú y alergias',
+      text: 'Cada invitado elige su plato y avisa de sus alergias.',
+      rows: [
+        { label: 'Pollo', value: '62', tone: 'plain' },
+        { label: 'Res', value: '48', tone: 'plain' },
+        { label: 'Alergia a nueces', value: '3', tone: 'no' }
+      ]
+    },
+    tables: {
+      title: 'Mesas',
+      text: 'Sienta a cada familia en el plano y ve dónde queda lugar.',
+      label: 'Plano de mesas de ejemplo'
+    },
+    collab: {
+      lead: 'No lo hagas sola.',
+      text: 'Invita a la quinceañera, a tu pareja o a quien te ayuda a organizar, con permiso para editar o solo para ver.'
+    }
   },
   designs: {
-    title: 'Diseños que dan envidia',
-    subtitle: 'Cada quince tiene su mundo. Elige uno, pon sus fotos y sus colores, y listo.',
-    free: 'Gratis',
-    premium: 'Evento completo',
+    title: 'Elige la tuya como elegiste el vestido',
+    subtitle: 'Pon tu foto, tu nombre y los datos de la fiesta. La ves como la van a ver tus invitados, antes de mandarla.',
+    groupLabel: 'Plantillas',
+    points: [
+      { lead: 'En español o en inglés', rest: ', según cada invitado' },
+      { lead: 'Primero «Guarda la fecha»', rest: ' y después la invitación, con el mismo enlace' },
+      { lead: 'No caduca', rest: ': queda como recuerdo de tus XV' }
+    ],
     items: [
-      { name: 'Valentina', date: '14 · 06', place: 'Salón Cristal · Miami', title: 'Clásica', text: 'Crema, dorado y una serif elegante.', premium: false },
-      { name: 'Camila', date: '22 · 03', place: 'Jardín Las Palmas · Hialeah', title: 'Jardín', text: 'Verdes suaves y flores en las esquinas.', premium: true },
-      { name: 'Isabella', date: '08 · 11', place: 'Hotel Colonial · Doral', title: 'Noche', text: 'Azul noche, estrellas y oro.', premium: true }
+      { key: 'clasica', name: 'Clásica', plan: 'Gratis', text: 'Crema, dorado y letra elegante.', alt: 'Plantilla Clásica en un teléfono' },
+      { key: 'miami', name: 'Miami Nights', plan: 'Completo', text: 'De noche, con tu música y tus fotos.', alt: 'Plantilla Miami Nights en un teléfono' }
     ]
   },
   pricing: {
-    title: 'Empieza gratis. Celebra a tu manera.',
-    subtitle: 'Crea tu invitación y prueba Quinvite. Cuando necesites más, desbloquea tu evento con un solo pago.',
-    free: {
-      name: 'Gratis',
-      tagline: 'Tu primer paso para organizar su gran día.',
-      price: '$0',
-      note: 'Sin tarjeta de crédito',
-      intro: 'Incluye:',
-      items: [
-        'Hasta 30 invitados',
-        'Diseños básicos',
-        'Confirmación de asistencia desde el enlace que compartes',
-        'Lista de invitados y presupuesto'
-      ],
-      cta: 'Crear mi evento gratis'
-    },
+    title: 'Un solo pago, para toda la fiesta',
+    subtitle: 'Empieza gratis y diseña la invitación con calma. Si necesitas más lugares o más ayuda, desbloqueas el evento.',
+    soon: 'Muy pronto',
+    // Read by the unlock screen and the template picker (what the Full plan includes); the landing uses `plans.full`.
     full: {
-      name: 'Evento completo',
-      badge: 'Para organizarlo todo',
-      tagline: 'Tu celebración completa, en un solo lugar.',
-      price: '$79',
-      listPrice: '$99',
-      listPriceLabel: 'Precio normal:',
-      offer: 'Oferta de lanzamiento: $79 con el código LANZAMIENTO79',
-      offerNote: 'Cupos limitados. El precio normal es $99. Escribe el código al desbloquear; te lo dejamos listo.',
-      currency: 'USD',
-      note: 'Pago único por evento · Sin suscripción',
-      intro: 'Todo lo del plan gratis, más:',
       items: [
-        'Hasta 300 invitados',
-        'Envío de invitaciones y recordatorios por WhatsApp',
-        'Diseños premium sin marca de agua',
-        'Seguimiento de padrinos',
-        'Colaboradores para organizar juntos',
-        'Menú, música y mesas'
-      ],
-      cta: 'Empezar gratis',
-      helper: 'Desbloquea el evento completo cuando quieras. No se cobra al registrarte.'
+        'Hasta 300 personas, contando acompañantes',
+        'Miami Nights, sin marca de agua',
+        'Música y galería de fotos',
+        'Menú con alergias y plano de mesas',
+        'Colaboradores para organizar juntos'
+      ]
     },
-    fine: 'Puedes quedarte en el plan gratis todo el tiempo que quieras.',
+    guarantee: {
+      title: 'Reembolso total',
+      text: 'si todavía no publicaste la invitación.'
+    },
+    plans: {
+      free: {
+        name: 'Gratis',
+        limit: 'Hasta 30 personas',
+        limitNote: 'Contando acompañantes',
+        price: '$0',
+        priceNote: 'Sin tarjeta',
+        items: [
+          'Plantilla Clásica',
+          'Confirmación con enlace por invitado',
+          'Lista de invitados',
+          'Guarda la fecha y plan por meses',
+          'Presupuesto',
+          'Padrinos con sus compromisos',
+          'Español o inglés por invitado'
+        ],
+        cta: 'Crear la invitación gratis',
+        helper: 'Quédate aquí el tiempo que quieras.'
+      },
+      full: {
+        name: 'Completo',
+        limit: 'Hasta 300 personas',
+        limitNote: 'Contando acompañantes',
+        price: '$99',
+        listPriceLabel: 'Precio normal:',
+        offer: '$79 con el código LANZAMIENTO79',
+        priceNote: 'Pago único, sin suscripción.',
+        intro: 'Todo lo del plan gratis, más:',
+        items: [
+          'Miami Nights, sin marca de agua',
+          'Música y galería de fotos',
+          'Menú con alergias y plano de mesas',
+          'Colaboradores para organizar juntos'
+        ],
+        soonItems: ['WhatsApp automático'],
+        cta: 'Empezar gratis',
+        helper: 'Pagas cuando decidas desbloquearlo, no al registrarte.'
+      }
+    },
+    forever: {
+      title: 'La invitación no caduca.',
+      text: 'Después de la fiesta, el enlace queda como recuerdo.'
+    },
     custom: {
-      label: 'Diseño a medida',
-      title: '¿Quieres una invitación tan única como tu celebración?',
-      text: 'Creamos un diseño exclusivo inspirado en tu estilo, tus colores y tu historia. Cuéntanos tu idea y te preparamos una cotización.',
-      cta: 'Cotizar mi diseño personalizado',
-      note: 'Servicio de diseño a medida con costo adicional.',
+      text: '¿Quieres un diseño hecho solo para ella? Tiene costo aparte.',
+      cta: 'Pedir una cotización',
       mailSubject: 'Cotización de diseño personalizado',
       mailBody: 'Hola, me interesa una invitación con diseño personalizado. Quisiera conocer las opciones y solicitar una cotización.'
     }
   },
   faq: {
-    title: 'Preguntas frecuentes',
+    title: 'Lo que toda mamá pregunta antes de pagar',
+    contact: '¿Te queda una duda? Escríbenos a {email} y te respondemos.',
     items: [
       {
-        q: '¿Puedo cambiar la invitación después de enviarla?',
-        a: 'Sí. El enlace de cada invitado es el mismo siempre: cualquier cambio que hagas se ve al instante, sin volver a enviar nada.'
+        q: '¿Cuántas personas caben en cada plan?',
+        a: 'Hasta 30 personas en el plan gratis y hasta 300 en el completo, contando acompañantes.'
+      },
+      {
+        q: '¿Me devuelven el dinero si cambio de idea?',
+        a: 'Sí. Si todavía no publicaste la invitación, te devolvemos el pago completo. Después de publicarla ya no hay reembolso.'
+      },
+      {
+        q: '¿La invitación caduca?',
+        a: 'No. El enlace sigue abierto después de la fiesta y queda como recuerdo.'
+      },
+      {
+        q: '¿Qué pasa si cambia la fecha?',
+        a: 'La corriges en tu evento y el mismo enlace muestra la fecha nueva. No tienes que mandar otra invitación, pero sí avisar a quienes ya confirmaron: hoy Quinvite no manda avisos automáticos.'
+      },
+      {
+        q: '¿Quinvite manda los WhatsApp por mí?',
+        a: 'Todavía no. Hoy compartes cada enlace desde tu WhatsApp. El envío y los recordatorios automáticos llegan muy pronto.'
       },
       {
         q: '¿Mis invitados tienen que instalar algo?',
-        a: 'No. Reciben un enlace por WhatsApp, abren la invitación en el navegador y confirman con un toque.'
+        a: 'No. Abren el enlace en el celular y confirman.'
       },
       {
-        q: '¿Cómo me entero de quién confirmó?',
-        a: 'En tu panel ves confirmados, pendientes y quién no asiste, en tiempo real. En el evento completo puedes enviar un recordatorio a los pendientes con un botón.'
+        q: '¿Puede ir en inglés para una parte de la familia?',
+        a: 'Sí. Eliges español o inglés para cada invitado.'
       },
       {
-        q: '¿Cuándo y cómo pago?',
-        a: 'Solo si decides desbloquear el evento completo: un pago único de $99 con tarjeta. De lanzamiento, con el código LANZAMIENTO79 son $79 (cupos limitados). Crear el evento y usarlo en gratis no cuesta nada ni pide tarjeta.'
-      },
-      {
-        q: '¿Qué pasa con los teléfonos de mis invitados?',
-        a: 'Solo se usan para enviarles tu invitación y tus recordatorios. No los compartimos ni les escribimos por otra cosa.'
+        q: '¿Qué hacen con los teléfonos de mis invitados?',
+        a: 'Sirven para mandarles tu invitación. No los compartimos ni les escribimos por otra cosa.'
       },
       {
         q: '¿Sirve para bodas?',
-        a: 'Sí. Quinvite está hecho para quinceañeras y bodas, con diseños y textos propios para cada una.'
+        a: 'Sí, puedes crear una boda. Hoy los diseños están pensados sobre todo para quinceañeras.'
       }
     ]
   },
   cta: {
-    title: 'Su gran día empieza con una invitación.',
-    text: 'Crea su invitación digital, compártela con tu familia y lleva las confirmaciones en un solo lugar.',
-    button: 'Crear mi evento gratis',
-    note: 'Gratis hasta 30 invitados.'
+    title: 'Empiecen por la invitación. Lo demás viene en orden.',
+    text: 'Ella elige el diseño hoy. Tú sales de aquí con tu primer paso para la fiesta.',
+    button: 'Crear la invitación gratis',
+    note: 'Gratis hasta 30 personas. Sin tarjeta.',
+    photoAlt: 'Tiara de perlas sobre tul rosa, junto a un ramo de rosas',
+    bar: { text: 'Gratis hasta 30 personas', button: 'Crear la invitación' }
+  },
+  voices: {
+    title: 'Lo que cuentan las familias'
   },
   footer: {
     tagline: 'Hecho con cariño para las familias que celebran.',

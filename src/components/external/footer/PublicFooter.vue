@@ -29,15 +29,15 @@ const legal = [
           <p class="mt-3 max-w-sm text-sm text-ink-500">{{ t('footer.tagline') }}</p>
           <p class="mt-3 text-sm text-ink-500">
             {{ t('footer.contact') }}:
-            <a :href="`mailto:${SUPPORT_EMAIL}`" class="font-semibold text-rose-600 hover:underline">{{ SUPPORT_EMAIL }}</a>
+            <a :href="`mailto:${SUPPORT_EMAIL}`" class="inline-flex min-h-11 items-center font-semibold text-rose-700 hover:underline">{{ SUPPORT_EMAIL }}</a>
           </p>
           <div class="mt-4"><LocaleSwitch /></div>
         </div>
         <div>
           <h2 class="font-body text-sm font-semibold text-ink-900">{{ t('footer.product') }}</h2>
-          <ul class="mt-3 flex flex-col gap-2">
+          <ul class="mt-2 flex flex-col">
             <li v-for="link in product" :key="link.label">
-              <router-link :to="link.to" class="text-sm text-ink-500 hover:text-ink-900">
+              <router-link :to="link.to" class="inline-flex min-h-11 min-w-11 items-center text-sm text-ink-500 hover:text-ink-900">
                 {{ t(link.label) }}
               </router-link>
             </li>
@@ -45,9 +45,9 @@ const legal = [
         </div>
         <div>
           <h2 class="font-body text-sm font-semibold text-ink-900">{{ t('footer.legal') }}</h2>
-          <ul class="mt-3 flex flex-col gap-2">
+          <ul class="mt-2 flex flex-col">
             <li v-for="link in legal" :key="link.label">
-              <router-link :to="link.to" class="text-sm text-ink-500 hover:text-ink-900">
+              <router-link :to="link.to" class="inline-flex min-h-11 min-w-11 items-center text-sm text-ink-500 hover:text-ink-900">
                 {{ t(link.label) }}
               </router-link>
             </li>

@@ -46,30 +46,26 @@ describe('pending discount code', () => {
 })
 
 describe('landing price copy', () => {
-  const texts = locale => [
-    locale.hero.trust,
-    locale.pricing.full.offer,
-    locale.pricing.full.offerNote,
-    locale.faq.items.find(i => /\$99/.test(i.a)).a
-  ]
   for (const [name, locale] of [['es', es], ['en', en]]) {
-    it(`${name}: shows $99 and never a bare $79`, () => {
-      expect(locale.pricing.full.listPrice).toBe('$99')
-      for (const text of texts(locale)) {
-        for (const m of text.matchAll(/\$79/g)) {
-          expect(text, 'offer must name the code').toContain(LAUNCH_CODE)
-          expect(m.index).toBeGreaterThanOrEqual(0)
-        }
-      }
-      expect(locale.hero.trust).toContain('$99')
-      expect(locale.pricing.full.offer).toContain(LAUNCH_CODE)
+    it(`${name}: shows $99 big and $79 only with the code`, () => {
+      const full = locale.pricing.plans.full
+      expect(full.price).toBe('$99')
+      expect(full.offer).toContain('$79')
+      expect(full.offer).toContain(LAUNCH_CODE)
     })
-    it(`${name}: no other string mentions $79 without the code`, () => {
+    it(`${name}: keeps the list of what Full includes that the unlock screen and the template picker read`, () => {
+      expect(locale.pricing.full.items.length).toBeGreaterThanOrEqual(4)
+      expect(locale.pricing.full.items.join(' ').toLowerCase()).not.toMatch(/recordatorios|reminders/)
+    })
+    it(`${name}: no string mentions $79 without the code`, () => {
       const walk = (o, path = '') => Object.entries(o).flatMap(([k, v]) =>
         typeof v === 'string' ? [[`${path}.${k}`, v]] : v && typeof v === 'object' ? walk(v, `${path}.${k}`) : [])
       const bad = walk(locale).filter(([, v]) => v.includes('$79') && !v.includes(LAUNCH_CODE) && !v.includes('$79.50'))
-      // The only allowed bare value is the big price of the card, which sits beside the offer line.
-      expect(bad.map(([k]) => k)).toEqual(['.pricing.full.price'])
+      expect(bad.map(([k]) => k)).toEqual([])
+    })
+    it(`${name}: the landing makes no false promise (limited spots, animation, automatic WhatsApp as available)`, () => {
+      const landing = JSON.stringify([locale.hero, locale.how, locale.features, locale.designs, locale.pricing, locale.faq, locale.cta]).toLowerCase()
+      expect(landing).not.toMatch(/cupos|limited spots|limited slots|animaci|animation|jard[ií]n|garden/)
     })
   }
 
