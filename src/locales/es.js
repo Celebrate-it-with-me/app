@@ -165,82 +165,102 @@ export default {
     ]
   },
   pricing: {
-    title: 'Empieza gratis. Celebra a tu manera.',
-    subtitle: 'Crea tu invitación y prueba Quinvite. Cuando necesites más, desbloquea tu evento con un solo pago.',
-    free: {
-      name: 'Gratis',
-      tagline: 'Tu primer paso para organizar su gran día.',
-      price: '$0',
-      note: 'Sin tarjeta de crédito',
-      intro: 'Incluye:',
-      items: [
-        'Hasta 30 invitados',
-        'Diseños básicos',
-        'Confirmación de asistencia desde el enlace que compartes',
-        'Lista de invitados y presupuesto'
-      ],
-      cta: 'Crear mi evento gratis'
+    title: 'Un solo pago, para toda la fiesta',
+    subtitle: 'Empieza gratis y diseña la invitación con calma. Si necesitas más lugares o más ayuda, desbloqueas el evento.',
+    soon: 'Muy pronto',
+    guarantee: {
+      title: 'Reembolso total',
+      text: 'si todavía no publicaste la invitación.'
     },
-    full: {
-      name: 'Evento completo',
-      badge: 'Para organizarlo todo',
-      tagline: 'Tu celebración completa, en un solo lugar.',
-      price: '$79',
-      listPrice: '$99',
-      listPriceLabel: 'Precio normal:',
-      offer: 'Oferta de lanzamiento: $79 con el código LANZAMIENTO79',
-      offerNote: 'Cupos limitados. El precio normal es $99. Escribe el código al desbloquear; te lo dejamos listo.',
-      currency: 'USD',
-      note: 'Pago único por evento · Sin suscripción',
-      intro: 'Todo lo del plan gratis, más:',
-      items: [
-        'Hasta 300 invitados',
-        'Envío de invitaciones y recordatorios por WhatsApp',
-        'Diseños premium sin marca de agua',
-        'Seguimiento de padrinos',
-        'Colaboradores para organizar juntos',
-        'Menú, música y mesas'
-      ],
-      cta: 'Empezar gratis',
-      helper: 'Desbloquea el evento completo cuando quieras. No se cobra al registrarte.'
+    plans: {
+      free: {
+        name: 'Gratis',
+        limit: 'Hasta 30 personas',
+        limitNote: 'Contando acompañantes',
+        price: '$0',
+        priceNote: 'Sin tarjeta',
+        items: [
+          'Plantilla Clásica',
+          'Confirmación con enlace por invitado',
+          'Lista de invitados',
+          'Guarda la fecha y plan por meses',
+          'Presupuesto',
+          'Padrinos con sus compromisos',
+          'Español o inglés por invitado'
+        ],
+        cta: 'Crear la invitación gratis',
+        helper: 'Quédate aquí el tiempo que quieras.'
+      },
+      full: {
+        name: 'Completo',
+        limit: 'Hasta 300 personas',
+        limitNote: 'Contando acompañantes',
+        price: '$99',
+        listPriceLabel: 'Precio normal:',
+        offer: '$79 con el código LANZAMIENTO79',
+        priceNote: 'Pago único, sin suscripción.',
+        intro: 'Todo lo del plan gratis, más:',
+        items: [
+          'Miami Nights, sin marca de agua',
+          'Música y galería de fotos',
+          'Menú con alergias y plano de mesas',
+          'Colaboradores para organizar juntos'
+        ],
+        soonItems: ['WhatsApp automático'],
+        cta: 'Empezar gratis',
+        helper: 'Pagas cuando decidas desbloquearlo, no al registrarte.'
+      }
     },
-    fine: 'Puedes quedarte en el plan gratis todo el tiempo que quieras.',
+    forever: {
+      title: 'La invitación no caduca.',
+      text: 'Después de la fiesta, el enlace queda como recuerdo.'
+    },
     custom: {
-      label: 'Diseño a medida',
-      title: '¿Quieres una invitación tan única como tu celebración?',
-      text: 'Creamos un diseño exclusivo inspirado en tu estilo, tus colores y tu historia. Cuéntanos tu idea y te preparamos una cotización.',
-      cta: 'Cotizar mi diseño personalizado',
-      note: 'Servicio de diseño a medida con costo adicional.',
+      text: '¿Quieres un diseño hecho solo para ella? Tiene costo aparte.',
+      cta: 'Pedir una cotización',
       mailSubject: 'Cotización de diseño personalizado',
       mailBody: 'Hola, me interesa una invitación con diseño personalizado. Quisiera conocer las opciones y solicitar una cotización.'
     }
   },
   faq: {
-    title: 'Preguntas frecuentes',
+    title: 'Lo que toda mamá pregunta antes de pagar',
+    contact: '¿Te queda una duda? Escríbenos a {email} y te respondemos.',
     items: [
       {
-        q: '¿Puedo cambiar la invitación después de enviarla?',
-        a: 'Sí. El enlace de cada invitado es el mismo siempre: cualquier cambio que hagas se ve al instante, sin volver a enviar nada.'
+        q: '¿Cuántas personas caben en cada plan?',
+        a: 'Hasta 30 personas en el plan gratis y hasta 300 en el completo, contando acompañantes.'
+      },
+      {
+        q: '¿Me devuelven el dinero si cambio de idea?',
+        a: 'Sí. Si todavía no publicaste la invitación, te devolvemos el pago completo. Después de publicarla ya no hay reembolso.'
+      },
+      {
+        q: '¿La invitación caduca?',
+        a: 'No. El enlace sigue abierto después de la fiesta y queda como recuerdo.'
+      },
+      {
+        q: '¿Qué pasa si cambia la fecha?',
+        a: 'La corriges en tu evento y el mismo enlace muestra la fecha nueva. No tienes que mandar otra invitación, pero sí avisar a quienes ya confirmaron: hoy Quinvite no manda avisos automáticos.'
+      },
+      {
+        q: '¿Quinvite manda los WhatsApp por mí?',
+        a: 'Todavía no. Hoy compartes cada enlace desde tu WhatsApp. El envío y los recordatorios automáticos llegan muy pronto.'
       },
       {
         q: '¿Mis invitados tienen que instalar algo?',
-        a: 'No. Reciben un enlace por WhatsApp, abren la invitación en el navegador y confirman con un toque.'
+        a: 'No. Abren el enlace en el celular y confirman.'
       },
       {
-        q: '¿Cómo me entero de quién confirmó?',
-        a: 'En tu panel ves confirmados, pendientes y quién no asiste, en tiempo real. En el evento completo puedes enviar un recordatorio a los pendientes con un botón.'
+        q: '¿Puede ir en inglés para una parte de la familia?',
+        a: 'Sí. Eliges español o inglés para cada invitado.'
       },
       {
-        q: '¿Cuándo y cómo pago?',
-        a: 'Solo si decides desbloquear el evento completo: un pago único de $99 con tarjeta. De lanzamiento, con el código LANZAMIENTO79 son $79 (cupos limitados). Crear el evento y usarlo en gratis no cuesta nada ni pide tarjeta.'
-      },
-      {
-        q: '¿Qué pasa con los teléfonos de mis invitados?',
-        a: 'Solo se usan para enviarles tu invitación y tus recordatorios. No los compartimos ni les escribimos por otra cosa.'
+        q: '¿Qué hacen con los teléfonos de mis invitados?',
+        a: 'Sirven para mandarles tu invitación. No los compartimos ni les escribimos por otra cosa.'
       },
       {
         q: '¿Sirve para bodas?',
-        a: 'Sí. Quinvite está hecho para quinceañeras y bodas, con diseños y textos propios para cada una.'
+        a: 'Sí, puedes crear una boda. Hoy los diseños están pensados sobre todo para quinceañeras.'
       }
     ]
   },

@@ -165,82 +165,102 @@ export default {
     ]
   },
   pricing: {
-    title: 'Start free. Celebrate your way.',
-    subtitle: 'Create your invitation and try Quinvite. When you need more, unlock your event with a single payment.',
-    free: {
-      name: 'Free',
-      tagline: 'Your first step to planning her big day.',
-      price: '$0',
-      note: 'No credit card',
-      intro: 'Includes:',
-      items: [
-        'Up to 30 guests',
-        'Basic designs',
-        'RSVP from the link you share',
-        'Guest list and budget'
-      ],
-      cta: 'Create my event for free'
+    title: 'One payment for the whole party',
+    subtitle: 'Start free and take your time with the design. If you need more seats or more help, unlock the event.',
+    soon: 'Coming soon',
+    guarantee: {
+      title: 'Full refund',
+      text: 'if you haven’t published the invitation yet.'
     },
-    full: {
-      name: 'Full event',
-      badge: 'To organize it all',
-      tagline: 'Her whole celebration, in one place.',
-      price: '$79',
-      listPrice: '$99',
-      listPriceLabel: 'Regular price:',
-      offer: 'Launch offer: $79 with the code LANZAMIENTO79',
-      offerNote: 'Limited spots. The regular price is $99. Enter the code when you unlock; we will have it ready for you.',
-      currency: 'USD',
-      note: 'One payment per event · No subscription',
-      intro: 'Everything in Free, plus:',
-      items: [
-        'Up to 300 guests',
-        'Invitations and reminders sent on WhatsApp',
-        'Premium designs, no watermark',
-        'Padrinos tracking',
-        'Collaborators to organize together',
-        'Menu, music and tables'
-      ],
-      cta: 'Start free',
-      helper: 'Unlock the full event whenever you want. Nothing is charged when you sign up.'
+    plans: {
+      free: {
+        name: 'Free',
+        limit: 'Up to 30 people',
+        limitNote: 'Plus-ones included',
+        price: '$0',
+        priceNote: 'No card needed',
+        items: [
+          'Clásica design',
+          'RSVP link for each guest',
+          'Guest list',
+          'Save the Date and month-by-month plan',
+          'Budget',
+          'Padrinos and their pledges',
+          'Spanish or English, guest by guest'
+        ],
+        cta: 'Create the invitation free',
+        helper: 'Stay on Free as long as you like.'
+      },
+      full: {
+        name: 'Full',
+        limit: 'Up to 300 people',
+        limitNote: 'Plus-ones included',
+        price: '$99',
+        listPriceLabel: 'Regular price:',
+        offer: '$79 with code LANZAMIENTO79',
+        priceNote: 'One payment, no subscription.',
+        intro: 'Everything in Free, plus:',
+        items: [
+          'Miami Nights, no watermark',
+          'Music and photo gallery',
+          'Menu with allergies and table plan',
+          'Collaborators to plan together'
+        ],
+        soonItems: ['Automatic WhatsApp'],
+        cta: 'Start free',
+        helper: 'You pay when you decide to unlock it, not when you sign up.'
+      }
     },
-    fine: 'You can stay on the free plan as long as you like.',
+    forever: {
+      title: 'The invitation never expires.',
+      text: 'After the party, the link stays as a keepsake.'
+    },
     custom: {
-      label: 'Custom design',
-      title: 'Want an invitation as unique as your celebration?',
-      text: 'We create an exclusive design inspired by your style, your colors and your story. Tell us your idea and we will prepare a quote.',
-      cta: 'Get a quote for my custom design',
-      note: 'Custom design service at an additional cost.',
+      text: 'Want a design made just for her? It’s priced separately.',
+      cta: 'Ask for a quote',
       mailSubject: 'Custom design quote',
-      mailBody: 'Hi, I am interested in an invitation with a custom design. I would like to know the options and request a quote.'
+      mailBody: 'Hi, I’m interested in an invitation with a custom design. I’d like to know the options and ask for a quote.'
     }
   },
   faq: {
-    title: 'Frequently asked questions',
+    title: 'What every mom asks before paying',
+    contact: 'Still have a question? Write to {email} and we’ll answer.',
     items: [
       {
-        q: 'Can I change the invitation after sending it?',
-        a: 'Yes. Each guest’s link never changes: any edit you make shows up instantly, with nothing to resend.'
+        q: 'How many people fit in each plan?',
+        a: 'Up to 30 people on Free and up to 300 on Full, plus-ones included.'
+      },
+      {
+        q: 'Can I get my money back if I change my mind?',
+        a: 'Yes. If you haven’t published the invitation, we refund the full payment. Once it’s published, there are no refunds.'
+      },
+      {
+        q: 'Does the invitation expire?',
+        a: 'No. The link stays open after the party as a keepsake.'
+      },
+      {
+        q: 'What if the date changes?',
+        a: 'Change it in your event and the same link shows the new date. No need to send a new invitation, but do tell anyone who already replied: Quinvite doesn’t send automatic notices today.'
+      },
+      {
+        q: 'Does Quinvite send the WhatsApp messages for me?',
+        a: 'Not yet. Today you share each link from your WhatsApp. Automatic sending and reminders are coming soon.'
       },
       {
         q: 'Do my guests need to install anything?',
-        a: 'No. They get a link on WhatsApp, open the invitation in the browser and confirm with one tap.'
+        a: 'No. They open the link on their phone and reply.'
       },
       {
-        q: 'How do I know who confirmed?',
-        a: 'Your dashboard shows confirmed, pending and not attending in real time. On the full event you can send a reminder to anyone pending with one button.'
+        q: 'Can some of the family get it in English?',
+        a: 'Yes. Choose Spanish or English for each guest.'
       },
       {
-        q: 'When and how do I pay?',
-        a: 'Only if you decide to unlock the full event: one $99 card payment, once. As a launch offer, the code LANZAMIENTO79 makes it $79 (limited spots). Creating the event and using it on free costs nothing and asks for no card.'
-      },
-      {
-        q: 'What happens with my guests’ phone numbers?',
-        a: 'They are used only to send them your invitation and your reminders. We never share them or message them for anything else.'
+        q: 'What do you do with my guests’ phone numbers?',
+        a: 'They’re used to send your invitation. We don’t share them or write to your guests about anything else.'
       },
       {
         q: 'Does it work for weddings?',
-        a: 'Yes. Quinvite is made for quinceañeras and weddings, with designs and copy for each.'
+        a: 'Yes, you can create a wedding. For now the designs are made mostly for quinces.'
       }
     ]
   },
