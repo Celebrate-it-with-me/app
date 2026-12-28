@@ -7,7 +7,7 @@ const { t, locale } = useI18n()
 </script>
 
 <template>
-  <LegalPage :title="t('titles.terms')" updated="2026-11-11" translated>
+  <LegalPage :title="t('titles.terms')" updated="2026-12-28" translated>
     <TermsEs v-if="locale !== 'en'" />
     <template v-else>
         <p>
@@ -93,16 +93,22 @@ const { t, locale } = useI18n()
           agree to pay all applicable fees as described at the time of purchase.
         </p>
         <ul>
-          <li>All fees are non-refundable unless otherwise stated</li>
           <li>Prices may change with 30 days' notice</li>
           <li>You are responsible for all taxes and fees</li>
           <li>Payment information must be current and accurate</li>
         </ul>
-        <h3>Subscription Services</h3>
+        <h3 id="refunds">One-time payment and refunds</h3>
         <p>
-          Subscription services automatically renew unless cancelled. You may cancel your
-          subscription at any time through your account settings.
+          Quinvite is paid once per event. There are no subscriptions or automatic renewals.
         </p>
+        <ul>
+          <li>
+            If you have not published the invitation yet, we refund the full payment, without
+            deducting Stripe's processing fee.
+          </li>
+          <li>Once the invitation is published, the payment is non-refundable.</li>
+          <li>To request a refund, write to us at the email in section 13.</li>
+        </ul>
         <h2>7. Privacy and Data Protection</h2>
         <p>
           Your privacy is important to us. Our collection and use of personal information is
@@ -154,12 +160,7 @@ const { t, locale } = useI18n()
         </p>
         <ul>
           <li><strong>Email:</strong> hola@quinvite.com</li>
-          <li><strong>Phone:</strong> +1 (234) 567-8901</li>
-          <li><strong>Address:</strong> 123 Celebration Ave, Suite 101, New York, NY 10001</li>
         </ul>
-        <p>
-          <strong>Last Updated:</strong> January 31, 2025
-        </p>
     </template>
   </LegalPage>
 </template>

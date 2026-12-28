@@ -85,16 +85,22 @@
     aceptas pagar todas las tarifas aplicables según se describan en el momento de la compra.
   </p>
   <ul>
-    <li>Todas las tarifas no son reembolsables, salvo que se indique lo contrario</li>
     <li>Los precios pueden cambiar con un aviso de 30 días</li>
     <li>Eres responsable de todos los impuestos y cargos</li>
     <li>La información de pago debe estar vigente y ser exacta</li>
   </ul>
-  <h3>Servicios de suscripción</h3>
+  <h3 id="refunds">Pago único y reembolsos</h3>
   <p>
-    Los servicios de suscripción se renuevan automáticamente salvo que se cancelen. Puedes
-    cancelar tu suscripción en cualquier momento desde la configuración de tu cuenta.
+    Quinvite se paga una sola vez por evento. No hay suscripciones ni renovaciones automáticas.
   </p>
+  <ul>
+    <li>
+      Si todavía no has publicado la invitación, te devolvemos el pago completo, sin descontar la
+      comisión de Stripe.
+    </li>
+    <li>Una vez publicada la invitación, el pago no es reembolsable.</li>
+    <li>Para pedir un reembolso, escríbenos al correo de la sección 13.</li>
+  </ul>
   <h2>7. Privacidad y protección de datos</h2>
   <p>
     Tu privacidad es importante para nosotros. La recopilación y el uso que hacemos de la
@@ -147,8 +153,5 @@
   <p>Si tienes alguna pregunta sobre estos Términos del servicio, escríbenos a:</p>
   <ul>
     <li><strong>Correo electrónico:</strong> hola@quinvite.com</li>
-    <li><strong>Teléfono:</strong> +1 (234) 567-8901</li>
-    <li><strong>Dirección:</strong> 123 Celebration Ave, Suite 101, New York, NY 10001</li>
   </ul>
-  <p><strong>Última actualización:</strong> 31 de enero de 2025</p>
 </template>
