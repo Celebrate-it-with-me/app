@@ -434,7 +434,7 @@ export default {
       },
       {
         q: 'How do I send the invitation?',
-        a: 'Every guest has a personal link. You can share it yourself on WhatsApp or, on the full event, send it to everyone automatically with one button.'
+        a: 'Every guest has a personal link. Today you share it yourself from your own WhatsApp, guest by guest. Automatic sending and reminders are coming very soon.'
       },
       {
         q: 'How do guests confirm?',
@@ -442,11 +442,11 @@ export default {
       },
       {
         q: 'What are padrinos?',
-        a: 'The people who help with a party expense: the waltz, the dress, the cake. Quinvite lets you record who sponsors what, what is pending, and thank them on the invitation.'
+        a: 'The people who help with a party expense: the waltz, the dress, the cake. Quinvite lets you record who sponsors what and what is pending. It is free on every event.'
       },
       {
         q: 'What does the full event include?',
-        a: 'Up to 300 guests, automatic WhatsApp, padrinos, premium templates without watermark, collaborators and the menu, music and tables modules. One payment per event.'
+        a: 'Up to 300 people (plus-ones count), collaborators and the menu, music, gallery and tables modules. One payment per event. Automatic WhatsApp sending is coming very soon.'
       },
       {
         q: 'Can I invite someone to help me?',
@@ -2771,8 +2771,7 @@ export default {
     codeApplied: 'Code {code} applied.',
     pay: 'Pay {price}',
     unlockFree: 'Unlock my event',
-    refundNote: 'Full refund if you change your mind before you publish your invitation. After publishing it is no longer possible.',
-    stripeFee: 'Stripe\'s processing fee is not refunded.',
+    refundNote: 'Full refund, with no deduction for Stripe\'s fee, if you change your mind before you publish your invitation. After publishing there is no refund.',
     secure: 'You pay on Stripe\'s secure page. We never see or store your card details.',
     legal: 'By paying you accept the {terms} and the {refunds}.',
     termsLink: 'terms of service',

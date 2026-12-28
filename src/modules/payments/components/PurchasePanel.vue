@@ -210,7 +210,6 @@ async function pay() {
         <div class="flex flex-col gap-2 pb-2">
           <p v-if="!isFree">{{ t('payments.secure') }}</p>
           <p>{{ t('payments.refundNote') }}</p>
-          <p v-if="!isFree">{{ t('payments.stripeFee') }}</p>
           <p data-testid="legal-links">
             <i18n-t keypath="payments.legal" tag="span">
               <template #terms>

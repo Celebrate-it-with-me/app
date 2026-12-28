@@ -434,7 +434,7 @@ export default {
       },
       {
         q: '¿Cómo envío la invitación?',
-        a: 'Cada invitado tiene su enlace. Puedes compartirlo tú por WhatsApp o, en el evento completo, enviarlo automáticamente a todos con un botón.'
+        a: 'Cada invitado tiene su enlace. Hoy lo compartes tú desde tu propio WhatsApp, invitado por invitado. El envío automático y los recordatorios llegarán muy pronto.'
       },
       {
         q: '¿Cómo confirman mis invitados?',
@@ -442,11 +442,11 @@ export default {
       },
       {
         q: '¿Qué son los padrinos?',
-        a: 'Las personas que ayudan con un gasto de la fiesta: el vals, el vestido, el pastel. Quinvite te deja anotar quién apadrina qué, cuánto falta y agradecerles en la invitación.'
+        a: 'Las personas que ayudan con un gasto de la fiesta: el vals, el vestido, el pastel. Quinvite te deja anotar quién apadrina qué y cuánto falta. Es gratis en todos los eventos.'
       },
       {
         q: '¿Qué incluye el evento completo?',
-        a: 'Hasta 300 invitados, WhatsApp automático, padrinos, plantillas premium sin marca, colaboradores y los módulos de menú, música y mesas. Es un solo pago por evento.'
+        a: 'Hasta 300 personas (los acompañantes cuentan), colaboradores y los módulos de menú, música, galería y mesas. Es un solo pago por evento. El envío automático por WhatsApp llegará muy pronto.'
       },
       {
         q: '¿Puedo invitar a alguien a ayudarme?',
@@ -2771,8 +2771,7 @@ export default {
     codeApplied: 'Código {code} aplicado.',
     pay: 'Pagar {price}',
     unlockFree: 'Desbloquear mi evento',
-    refundNote: 'Reembolso completo si cambias de opinión antes de publicar tu invitación. Después de publicar ya no es posible.',
-    stripeFee: 'La comisión de procesamiento de Stripe no se reembolsa.',
+    refundNote: 'Reembolso completo, sin descontar la comisión de Stripe, si cambias de opinión antes de publicar tu invitación. Después de publicar no hay reembolso.',
     secure: 'Pagas en Stripe, en su página segura. Nosotros nunca vemos ni guardamos los datos de tu tarjeta.',
     legal: 'Al pagar aceptas los {terms} y la {refunds}.',
     termsLink: 'términos del servicio',
