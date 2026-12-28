@@ -126,30 +126,71 @@ export default {
     ]
   },
   features: {
-    title: 'Built for the quince, not for any event',
-    fullBadge: 'Full event',
-    items: [
-      {
-        title: 'One-tap RSVP',
-        text: 'Guests open the link and confirm. On the full event, Quinvite sends it on WhatsApp and reminds the ones who haven’t answered.',
-        full: false
-      },
-      {
-        title: 'Padrinos',
-        text: 'Who sponsors the waltz, the dress or the cake, what is still pending, and a thank-you on the invitation.',
-        full: true
-      },
-      {
-        title: 'Guest list and tables',
-        text: 'Plus-ones, menu and seating without spreadsheets. Export the list for the venue.',
-        full: false
-      },
-      {
-        title: 'Designs that turn heads',
-        text: 'Modern invitations with animation, music and gallery. No watermark on the full event.',
-        full: true
-      }
-    ]
+    title: 'She shows off the invitation. You know what’s left to do.',
+    subtitle: 'Everything you now keep in notebooks, chats and spreadsheets, in one place, in Spanish or English.',
+    example: 'Example',
+    tierFree: 'From the free plan',
+    tierFull: 'Full plan',
+    soon: 'Coming soon',
+    plan: {
+      title: 'A month-by-month plan that tells you the next step',
+      items: [
+        { task: 'Choose the venue', month: 'January', state: 'done' },
+        { task: 'Book the photographer', month: 'March', state: 'done' },
+        { task: 'Lock in the menu and the tables', month: 'May', state: 'next' },
+        { task: 'Send out the invitation links', month: 'June', state: 'later' }
+      ]
+    },
+    rsvp: {
+      title: 'Every person replies by name',
+      text: 'Send each guest a link and see who’s coming, without counting messages.',
+      family: 'Ortega family',
+      guests: [
+        { name: 'Rosa', status: 'Confirmed', tone: 'yes' },
+        { name: 'Luis', status: 'Confirmed', tone: 'yes' },
+        { name: 'Mateo', status: 'Can’t make it', tone: 'no' },
+        { name: 'Grandma Carmen', status: 'No reply yet', tone: 'pending' }
+      ],
+      today: 'Today',
+      todayText: 'you send each link from your own WhatsApp.',
+      soonText: 'Automatic sending and reminders.'
+    },
+    padrinos: {
+      title: 'Padrinos',
+      text: 'Who is sponsoring what, how much they pledged and what’s left.',
+      rows: [
+        { label: 'Waltz · Marta and José', value: 'Covered', tone: 'yes' },
+        { label: 'Dress · Elena', value: '$300 left', tone: 'no' },
+        { label: 'Cake', value: 'No padrino yet', tone: 'pending' }
+      ]
+    },
+    budget: {
+      title: 'Budget',
+      text: 'What you planned to spend and what you’ve spent, item by item.',
+      rows: [
+        { label: 'Venue', value: '$5,200', tone: 'plain' },
+        { label: 'Photography and music', value: '$3,700', tone: 'plain' },
+        { label: 'You’re at $8,900 of $12,000', value: '', tone: 'plain' }
+      ]
+    },
+    menu: {
+      title: 'Menu and allergies',
+      text: 'Each guest picks a dish and flags any allergies.',
+      rows: [
+        { label: 'Chicken', value: '62', tone: 'plain' },
+        { label: 'Beef', value: '48', tone: 'plain' },
+        { label: 'Nut allergy', value: '3', tone: 'no' }
+      ]
+    },
+    tables: {
+      title: 'Tables',
+      text: 'Seat each family on the floor plan and see where there’s room.',
+      label: 'Sample table plan'
+    },
+    collab: {
+      lead: 'Don’t do it alone.',
+      text: 'Invite your daughter, your partner or whoever is helping, with permission to edit or just view.'
+    }
   },
   designs: {
     title: 'Pick yours the way you picked the dress',

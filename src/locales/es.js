@@ -126,30 +126,71 @@ export default {
     ]
   },
   features: {
-    title: 'Pensado para la quince, no para cualquier evento',
-    fullBadge: 'Evento completo',
-    items: [
-      {
-        title: 'Confirman con un toque',
-        text: 'Tus invitados abren el enlace y confirman. Con el evento completo, Quinvite se lo manda por WhatsApp y les recuerda a los que no responden.',
-        full: false
-      },
-      {
-        title: 'Padrinos',
-        text: 'Quién apadrina el vals, el vestido o el pastel, cuánto falta y un agradecimiento en la invitación.',
-        full: true
-      },
-      {
-        title: 'Lista de invitados y mesas',
-        text: 'Acompañantes, menú y mesas sin hojas de cálculo. Exporta la lista para el salón.',
-        full: false
-      },
-      {
-        title: 'Diseños que dan envidia',
-        text: 'Invitaciones modernas con animación, música y galería. Sin marca de agua en el evento completo.',
-        full: true
-      }
-    ]
+    title: 'Ella presume la invitación. Tú sabes qué falta para la fiesta.',
+    subtitle: 'Todo lo que hoy llevas en libretas, chats y hojas de cálculo, en un solo lugar y en español.',
+    example: 'Ejemplo',
+    tierFree: 'Desde el plan gratis',
+    tierFull: 'Plan completo',
+    soon: 'Muy pronto',
+    plan: {
+      title: 'Un plan por meses que te dice el siguiente paso',
+      items: [
+        { task: 'Elegir el salón', month: 'Enero', state: 'done' },
+        { task: 'Contratar la fotografía', month: 'Marzo', state: 'done' },
+        { task: 'Cerrar el menú y las mesas', month: 'Mayo', state: 'next' },
+        { task: 'Mandar los enlaces de la invitación', month: 'Junio', state: 'later' }
+      ]
+    },
+    rsvp: {
+      title: 'Cada persona confirma por su nombre',
+      text: 'Mandas un enlace a cada invitado y ves quién va, sin contar mensajes.',
+      family: 'Familia Ortega',
+      guests: [
+        { name: 'Rosa', status: 'Confirmó', tone: 'yes' },
+        { name: 'Luis', status: 'Confirmó', tone: 'yes' },
+        { name: 'Mateo', status: 'No podrá', tone: 'no' },
+        { name: 'Abuela Carmen', status: 'Sin responder', tone: 'pending' }
+      ],
+      today: 'Hoy',
+      todayText: 'mandas cada enlace desde tu propio WhatsApp.',
+      soonText: 'Envío y recordatorios automáticos.'
+    },
+    padrinos: {
+      title: 'Padrinos',
+      text: 'Quién apadrina qué, cuánto se comprometió y cuánto falta.',
+      rows: [
+        { label: 'Vals · Marta y José', value: 'Completo', tone: 'yes' },
+        { label: 'Vestido · Elena', value: 'Faltan $300', tone: 'no' },
+        { label: 'Pastel', value: 'Sin padrino', tone: 'pending' }
+      ]
+    },
+    budget: {
+      title: 'Presupuesto',
+      text: 'Lo que pensabas gastar y lo que llevas, por concepto.',
+      rows: [
+        { label: 'Salón', value: '$5,200', tone: 'plain' },
+        { label: 'Fotografía y música', value: '$3,700', tone: 'plain' },
+        { label: 'Vas en $8,900 de $12,000', value: '', tone: 'plain' }
+      ]
+    },
+    menu: {
+      title: 'Menú y alergias',
+      text: 'Cada invitado elige su plato y avisa de sus alergias.',
+      rows: [
+        { label: 'Pollo', value: '62', tone: 'plain' },
+        { label: 'Res', value: '48', tone: 'plain' },
+        { label: 'Alergia a nueces', value: '3', tone: 'no' }
+      ]
+    },
+    tables: {
+      title: 'Mesas',
+      text: 'Sienta a cada familia en el plano y ve dónde queda lugar.',
+      label: 'Plano de mesas de ejemplo'
+    },
+    collab: {
+      lead: 'No lo hagas sola.',
+      text: 'Invita a la quinceañera, a tu pareja o a quien te ayuda a organizar, con permiso para editar o solo para ver.'
+    }
   },
   designs: {
     title: 'Elige la tuya como elegiste el vestido',
