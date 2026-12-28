@@ -84,30 +84,28 @@ export default {
     eventEdit: 'Event details'
   },
   hero: {
-    title: 'Her XV invitation, as special as she is',
+    title: 'She picks the design. You keep the party on track.',
     subtitle:
-      'Create a beautiful invitation, share it on WhatsApp and watch who confirms. No printing, no chasing anyone.',
-    cta: 'Create my event for free',
-    secondary: 'See a sample invitation',
-    trust: 'Free up to 30 guests · Full event $99, or $79 with the code LANZAMIENTO79'
+      'Her quince invitation, made to show off on WhatsApp. And in the same place: who’s coming, padrinos, budget, menu and tables.',
+    cta: 'Create the invitation free',
+    secondary: 'See a sample',
+    trust: 'Free for up to 30 people. No card needed.',
+    photoAlt: 'Quinceañera in a pink gown and tiara, smiling in a courtyard at sunset',
+    phoneLabel: 'Sample invitation on a phone',
+    next: {
+      label: 'Your next step, for example',
+      task: 'Talk to the padrinos for the waltz',
+      progress: '5 months to go · Your party is 40% planned'
+    }
   },
   mock: {
-    demoLabel: 'Sample invitation: Valentina’s XV',
-    portraitAlt: 'Quinceañera in a pink gown and tiara, smiling in a garden at sunset',
     eyebrow: 'My XV',
     name: 'Valentina',
-    date: 'Saturday, June 14 · 7:00 pm',
-    place: 'Salón Cristal, Miami',
+    date: 'Saturday, June 12, 2027',
+    place: '7:00 pm · Salón Cristal, Miami',
     question: 'Will you join us?',
     yes: 'I’ll be there',
-    no: 'Can’t make it',
-    thanks: 'Thank you! See you there',
-    sorry: 'We’ll miss you',
-    demoNote: 'Just a sample: nothing was sent.',
-    footer: 'With love, the Fernández family',
-    bubbleName: 'Natalia',
-    bubbleText: 'Confirmed · 3 guests',
-    counterLabel: 'of {total} confirmed'
+    no: 'Can’t make it'
   },
   how: {
     title: 'This simple',

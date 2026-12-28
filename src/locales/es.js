@@ -84,30 +84,28 @@ export default {
     eventEdit: 'Detalles del evento'
   },
   hero: {
-    title: 'La invitación de sus XV, tan especial como ella',
+    title: 'Ella elige el diseño. Tú tienes la fiesta en orden.',
     subtitle:
-      'Crea una invitación hermosa, compártela por WhatsApp y mira quién confirma. Sin imprimir, sin perseguir a nadie.',
-    cta: 'Crear mi evento gratis',
-    secondary: 'Ver una invitación de ejemplo',
-    trust: 'Gratis hasta 30 invitados · Evento completo $99, o $79 con el código LANZAMIENTO79'
+      'La invitación digital de sus XV, para presumirla por WhatsApp. Y en el mismo lugar: quién va, los padrinos, el presupuesto, el menú y las mesas.',
+    cta: 'Crear la invitación gratis',
+    secondary: 'Ver una de ejemplo',
+    trust: 'Gratis hasta 30 personas. Sin tarjeta.',
+    photoAlt: 'Quinceañera con vestido rosa y tiara, sonriendo en un patio al atardecer',
+    phoneLabel: 'Ejemplo de invitación en el teléfono',
+    next: {
+      label: 'Tu siguiente paso, por ejemplo',
+      task: 'Hablar con los padrinos del vals',
+      progress: 'Faltan 5 meses · Tu fiesta va al 40 %'
+    }
   },
   mock: {
-    demoLabel: 'Ejemplo de invitación: los XV de Valentina',
-    portraitAlt: 'Quinceañera con vestido rosa y tiara, sonriendo en un jardín al atardecer',
     eyebrow: 'Mis XV',
     name: 'Valentina',
-    date: 'Sábado 14 de junio · 7:00 pm',
-    place: 'Salón Cristal, Miami',
+    date: 'Sábado 12 de junio de 2027',
+    place: '7:00 pm · Salón Cristal, Miami',
     question: '¿Nos acompañas?',
     yes: 'Confirmo',
-    no: 'No podré',
-    thanks: '¡Gracias! Te esperamos',
-    sorry: 'Te vamos a extrañar',
-    demoNote: 'Es un ejemplo: no se envió nada.',
-    footer: 'Con cariño, familia Fernández',
-    bubbleName: 'Natalia',
-    bubbleText: 'Confirmó · 3 asistentes',
-    counterLabel: 'de {total} confirmados'
+    no: 'No podré'
   },
   how: {
     title: 'Así de simple',
