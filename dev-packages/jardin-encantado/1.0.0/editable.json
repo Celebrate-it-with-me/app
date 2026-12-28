@@ -1,0 +1,425 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "cover",
+      "label": {
+        "es": "Portada",
+        "en": "Cover"
+      }
+    },
+    {
+      "id": "texts",
+      "label": {
+        "es": "Textos de las secciones",
+        "en": "Section texts"
+      }
+    },
+    {
+      "id": "closing",
+      "label": {
+        "es": "Cierre",
+        "en": "Closing"
+      }
+    },
+    {
+      "id": "look",
+      "label": {
+        "es": "Estilo",
+        "en": "Appearance"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "cover_photo",
+      "type": "image",
+      "group": "cover",
+      "label": {
+        "es": "Foto de portada",
+        "en": "Cover photo"
+      },
+      "help": {
+        "es": "Mejor vertical (4:5), mínimo 1080 px de ancho. Se usa también como fondo del cierre.",
+        "en": "Best as portrait (4:5), at least 1080 px wide. It is also used as the closing backdrop."
+      },
+      "bind": {
+        "section": "cover",
+        "setting": "image",
+        "focus": "focus"
+      },
+      "minWidth": 1080,
+      "required": false,
+      "plan": "free"
+    },
+    {
+      "id": "cover_layout",
+      "type": "choice",
+      "group": "cover",
+      "label": {
+        "es": "Estilo de la portada",
+        "en": "Cover style"
+      },
+      "help": {
+        "es": "Arco de flores, foto a media pantalla o foto a pantalla completa.",
+        "en": "Flower arch, half-height photo or full-screen photo."
+      },
+      "bind": {
+        "option": "hero"
+      },
+      "choices": [
+        {
+          "value": "arch",
+          "label": {
+            "es": "Arco de flores",
+            "en": "Flower arch"
+          }
+        },
+        {
+          "value": "half",
+          "label": {
+            "es": "Foto a media pantalla",
+            "en": "Half-height photo"
+          }
+        },
+        {
+          "value": "full",
+          "label": {
+            "es": "Foto a pantalla completa",
+            "en": "Full-screen photo"
+          }
+        }
+      ],
+      "plan": "free"
+    },
+    {
+      "id": "cover_title",
+      "type": "text",
+      "group": "cover",
+      "label": {
+        "es": "Frase sobre el nombre",
+        "en": "Line above the name"
+      },
+      "bind": {
+        "section": "cover",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "cover_phrase",
+      "type": "text",
+      "group": "cover",
+      "label": {
+        "es": "Frase de portada",
+        "en": "Cover phrase"
+      },
+      "bind": {
+        "section": "cover",
+        "field": "text"
+      },
+      "max": {
+        "es": 120,
+        "en": 120
+      },
+      "plan": "free",
+      "multiline": true
+    },
+    {
+      "id": "itinerary_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título del programa",
+        "en": "Itinerary title"
+      },
+      "bind": {
+        "section": "itinerary",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "locations_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de lugares",
+        "en": "Locations title"
+      },
+      "bind": {
+        "section": "locations",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "dress_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de vestimenta",
+        "en": "Dress code title"
+      },
+      "bind": {
+        "section": "dress_code",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "padrinos_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de padrinos",
+        "en": "Godparents title"
+      },
+      "bind": {
+        "section": "padrinos",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "gallery_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de la galería",
+        "en": "Gallery title"
+      },
+      "bind": {
+        "section": "gallery",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "rsvp_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de confirmación",
+        "en": "RSVP title"
+      },
+      "bind": {
+        "section": "rsvp",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "comments_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de saludos",
+        "en": "Greetings title"
+      },
+      "bind": {
+        "section": "comments",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "tables_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de mesas",
+        "en": "Tables title"
+      },
+      "bind": {
+        "section": "tables",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "suggested_title",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Título de música sugerida",
+        "en": "Suggested music title"
+      },
+      "bind": {
+        "section": "suggested_music",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "dress_text",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Texto de vestimenta",
+        "en": "Dress code text"
+      },
+      "bind": {
+        "section": "dress_code",
+        "field": "text"
+      },
+      "max": {
+        "es": 120,
+        "en": 120
+      },
+      "plan": "free",
+      "multiline": true
+    },
+    {
+      "id": "gallery_text",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Texto de la galería",
+        "en": "Gallery text"
+      },
+      "bind": {
+        "section": "gallery",
+        "field": "text"
+      },
+      "max": {
+        "es": 120,
+        "en": 120
+      },
+      "plan": "free",
+      "multiline": true
+    },
+    {
+      "id": "rsvp_text",
+      "type": "text",
+      "group": "texts",
+      "label": {
+        "es": "Texto de confirmación",
+        "en": "RSVP text"
+      },
+      "bind": {
+        "section": "rsvp",
+        "field": "text"
+      },
+      "max": {
+        "es": 160,
+        "en": 160
+      },
+      "plan": "free",
+      "multiline": true
+    },
+    {
+      "id": "closing_title",
+      "type": "text",
+      "group": "closing",
+      "label": {
+        "es": "Título del cierre",
+        "en": "Closing title"
+      },
+      "bind": {
+        "section": "closing",
+        "field": "title"
+      },
+      "max": {
+        "es": 60,
+        "en": 60
+      },
+      "plan": "free"
+    },
+    {
+      "id": "closing_text",
+      "type": "text",
+      "group": "closing",
+      "label": {
+        "es": "Texto del cierre",
+        "en": "Closing text"
+      },
+      "bind": {
+        "section": "closing",
+        "field": "text"
+      },
+      "max": {
+        "es": 160,
+        "en": 160
+      },
+      "plan": "free",
+      "multiline": true
+    },
+    {
+      "id": "look_preset",
+      "type": "choice",
+      "group": "look",
+      "label": {
+        "es": "Paleta",
+        "en": "Palette"
+      },
+      "bind": {
+        "theme": "preset"
+      },
+      "choices": [
+        {
+          "value": "lila",
+          "label": {
+            "es": "Lila y salvia",
+            "en": "Lilac & sage"
+          }
+        },
+        {
+          "value": "rosa",
+          "label": {
+            "es": "Rosa empolvado",
+            "en": "Dusty rose"
+          }
+        },
+        {
+          "value": "noche",
+          "label": {
+            "es": "Azul noche",
+            "en": "Midnight blue"
+          }
+        }
+      ],
+      "plan": "free"
+    }
+  ]
+}
