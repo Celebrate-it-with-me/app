@@ -152,14 +152,17 @@ export default {
     ]
   },
   designs: {
-    title: 'Diseños que dan envidia',
-    subtitle: 'Cada quince tiene su mundo. Elige uno, pon sus fotos y sus colores, y listo.',
-    free: 'Gratis',
-    premium: 'Evento completo',
+    title: 'Elige la tuya como elegiste el vestido',
+    subtitle: 'Pon tu foto, tu nombre y los datos de la fiesta. La ves como la van a ver tus invitados, antes de mandarla.',
+    groupLabel: 'Plantillas',
+    points: [
+      { lead: 'En español o en inglés', rest: ', según cada invitado' },
+      { lead: 'Primero «Guarda la fecha»', rest: ' y después la invitación, con el mismo enlace' },
+      { lead: 'No caduca', rest: ': queda como recuerdo de tus XV' }
+    ],
     items: [
-      { name: 'Valentina', date: '14 · 06', place: 'Salón Cristal · Miami', title: 'Clásica', text: 'Crema, dorado y una serif elegante.', premium: false },
-      { name: 'Camila', date: '22 · 03', place: 'Jardín Las Palmas · Hialeah', title: 'Jardín', text: 'Verdes suaves y flores en las esquinas.', premium: true },
-      { name: 'Isabella', date: '08 · 11', place: 'Hotel Colonial · Doral', title: 'Noche', text: 'Azul noche, estrellas y oro.', premium: true }
+      { key: 'clasica', name: 'Clásica', plan: 'Gratis', text: 'Crema, dorado y letra elegante.', alt: 'Plantilla Clásica en un teléfono' },
+      { key: 'miami', name: 'Miami Nights', plan: 'Completo', text: 'De noche, con tu música y tus fotos.', alt: 'Plantilla Miami Nights en un teléfono' }
     ]
   },
   pricing: {

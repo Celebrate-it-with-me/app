@@ -152,14 +152,17 @@ export default {
     ]
   },
   designs: {
-    title: 'Designs that turn heads',
-    subtitle: 'Every quince has its own world. Pick one, add her photos and colors, done.',
-    free: 'Free',
-    premium: 'Full event',
+    title: 'Pick yours the way you picked the dress',
+    subtitle: 'Add your photo, your name and the party details. See it the way your guests will, before you send it.',
+    groupLabel: 'Designs',
+    points: [
+      { lead: 'In Spanish or English', rest: ', guest by guest' },
+      { lead: 'Save the Date first', rest: ', then the invitation, on the same link' },
+      { lead: 'It never expires', rest: ': keep it to remember your quince' }
+    ],
     items: [
-      { name: 'Valentina', date: '06 · 14', place: 'Salón Cristal · Miami', title: 'Classic', text: 'Cream, gold and an elegant serif.', premium: false },
-      { name: 'Camila', date: '03 · 22', place: 'Las Palmas Garden · Hialeah', title: 'Garden', text: 'Soft greens and flowers in the corners.', premium: true },
-      { name: 'Isabella', date: '11 · 08', place: 'Hotel Colonial · Doral', title: 'Night', text: 'Midnight blue, stars and gold.', premium: true }
+      { key: 'clasica', name: 'Clásica', plan: 'Free', text: 'Cream, gold and elegant lettering.', alt: 'Clásica design on a phone' },
+      { key: 'miami', name: 'Miami Nights', plan: 'Full', text: 'After dark, with your music and your photos.', alt: 'Miami Nights design on a phone' }
     ]
   },
   pricing: {
