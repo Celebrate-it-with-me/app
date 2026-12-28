@@ -108,22 +108,26 @@ export default {
     no: 'Can’t make it'
   },
   how: {
-    title: 'This simple',
-    subtitle: 'Three steps and the invitation is on the whole family’s phones.',
+    title: 'Three steps, and you do them together',
+    photoAlt: 'A quinceañera hugged by her mom and dad, the three of them smiling',
     steps: [
       {
-        title: 'Pick a design and type in the party details',
-        text: 'Photos, colors, mass and reception, dress code. All from your phone.'
+        title: 'She picks the design',
+        text: 'Add the photo, Mass, reception and dress code from your phone.'
       },
       {
-        title: 'Type or paste your guests',
-        text: 'Names and phones, one by one or from a list. Every guest gets their own link.'
+        title: 'You add the guests',
+        text: 'One by one or from an Excel list. Everyone gets their own link.'
       },
       {
-        title: 'Share the link and watch who confirms',
-        text: 'Every RSVP shows up on your dashboard instantly. On the full event, Quinvite sends the invitation and the reminders for you.'
+        title: 'Send it on WhatsApp and see who’s coming',
+        text: 'Share the link from your WhatsApp. Replies show up in your list.'
       }
-    ]
+    ],
+    message: 'Hi Natalia! You’re invited to Valentina’s quince. See the invitation and RSVP here:',
+    messageLink: 'quinvite.com/i/valentina',
+    soon: 'Coming soon',
+    soonText: 'Quinvite sends them and reminds guests for you.'
   },
   features: {
     title: 'She shows off the invitation. You know what’s left to do.',
@@ -307,10 +311,15 @@ export default {
     ]
   },
   cta: {
-    title: 'Her big day starts with an invitation.',
-    text: 'Create her digital invitation, share it with your family and keep every RSVP in one place.',
-    button: 'Create my event for free',
-    note: 'Free up to 30 guests.'
+    title: 'Start with the invitation. The rest falls into place.',
+    text: 'She picks the design today. You leave with your first step for the party.',
+    button: 'Create the invitation free',
+    note: 'Free for up to 30 people. No card needed.',
+    photoAlt: 'A pearl tiara on pink tulle, next to a bouquet of roses',
+    bar: { text: 'Free for up to 30 people', button: 'Create invitation' }
+  },
+  voices: {
+    title: 'What families say'
   },
   footer: {
     tagline: 'Made with care for families who celebrate.',

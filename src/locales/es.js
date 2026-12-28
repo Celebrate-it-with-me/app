@@ -108,22 +108,26 @@ export default {
     no: 'No podré'
   },
   how: {
-    title: 'Así de simple',
-    subtitle: 'Tres pasos y la invitación está en el celular de toda la familia.',
+    title: 'Tres pasos, y los hacen juntas',
+    photoAlt: 'Una quinceañera abrazada por su mamá y su papá, los tres sonriendo',
     steps: [
       {
-        title: 'Elige un diseño y escribe los datos de la fiesta',
-        text: 'Fotos, colores, misa y recepción, código de vestimenta. Todo desde tu celular.'
+        title: 'Ella elige el diseño',
+        text: 'Ponen la foto, la misa, la recepción y el código de vestimenta desde el celular.'
       },
       {
-        title: 'Escribe o pega a tus invitados',
-        text: 'Nombres y teléfonos, uno a uno o desde una lista. Cada invitado recibe su propio enlace.'
+        title: 'Tú agregas a los invitados',
+        text: 'Uno por uno o desde una lista de Excel. Cada quien recibe su propio enlace.'
       },
       {
-        title: 'Comparte el enlace y mira quién confirma',
-        text: 'Cada confirmación aparece en tu panel al momento. En el evento completo, Quinvite envía la invitación y los recordatorios por ti.'
+        title: 'Lo mandas por WhatsApp y ves quién confirma',
+        text: 'Compartes el enlace desde tu WhatsApp. La respuesta aparece en tu lista.'
       }
-    ]
+    ],
+    message: 'Hola, Natalia. Te invitamos a los XV de Valentina. Mira la invitación y confirma aquí:',
+    messageLink: 'quinvite.com/i/valentina',
+    soon: 'Muy pronto',
+    soonText: 'Que Quinvite los mande y los recuerde por ti.'
   },
   features: {
     title: 'Ella presume la invitación. Tú sabes qué falta para la fiesta.',
@@ -307,10 +311,15 @@ export default {
     ]
   },
   cta: {
-    title: 'Su gran día empieza con una invitación.',
-    text: 'Crea su invitación digital, compártela con tu familia y lleva las confirmaciones en un solo lugar.',
-    button: 'Crear mi evento gratis',
-    note: 'Gratis hasta 30 invitados.'
+    title: 'Empiecen por la invitación. Lo demás viene en orden.',
+    text: 'Ella elige el diseño hoy. Tú sales de aquí con tu primer paso para la fiesta.',
+    button: 'Crear la invitación gratis',
+    note: 'Gratis hasta 30 personas. Sin tarjeta.',
+    photoAlt: 'Tiara de perlas sobre tul rosa, junto a un ramo de rosas',
+    bar: { text: 'Gratis hasta 30 personas', button: 'Crear la invitación' }
+  },
+  voices: {
+    title: 'Lo que cuentan las familias'
   },
   footer: {
     tagline: 'Hecho con cariño para las familias que celebran.',
