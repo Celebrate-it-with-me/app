@@ -218,6 +218,16 @@ export default {
     title: 'One payment for the whole party',
     subtitle: 'Start free and take your time with the design. If you need more seats or more help, unlock the event.',
     soon: 'Coming soon',
+    // Read by the unlock screen and the template picker (what the Full plan includes); the landing uses `plans.full`.
+    full: {
+      items: [
+        'Up to 300 people, plus-ones included',
+        'Miami Nights, no watermark',
+        'Music and photo gallery',
+        'Menu with allergies and table plan',
+        'Collaborators to plan together'
+      ]
+    },
     guarantee: {
       title: 'Full refund',
       text: 'if you haven’t published the invitation yet.'

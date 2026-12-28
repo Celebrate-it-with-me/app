@@ -53,6 +53,10 @@ describe('landing price copy', () => {
       expect(full.offer).toContain('$79')
       expect(full.offer).toContain(LAUNCH_CODE)
     })
+    it(`${name}: keeps the list of what Full includes that the unlock screen and the template picker read`, () => {
+      expect(locale.pricing.full.items.length).toBeGreaterThanOrEqual(4)
+      expect(locale.pricing.full.items.join(' ').toLowerCase()).not.toMatch(/recordatorios|reminders/)
+    })
     it(`${name}: no string mentions $79 without the code`, () => {
       const walk = (o, path = '') => Object.entries(o).flatMap(([k, v]) =>
         typeof v === 'string' ? [[`${path}.${k}`, v]] : v && typeof v === 'object' ? walk(v, `${path}.${k}`) : [])

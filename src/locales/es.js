@@ -218,6 +218,16 @@ export default {
     title: 'Un solo pago, para toda la fiesta',
     subtitle: 'Empieza gratis y diseña la invitación con calma. Si necesitas más lugares o más ayuda, desbloqueas el evento.',
     soon: 'Muy pronto',
+    // Read by the unlock screen and the template picker (what the Full plan includes); the landing uses `plans.full`.
+    full: {
+      items: [
+        'Hasta 300 personas, contando acompañantes',
+        'Miami Nights, sin marca de agua',
+        'Música y galería de fotos',
+        'Menú con alergias y plano de mesas',
+        'Colaboradores para organizar juntos'
+      ]
+    },
     guarantee: {
       title: 'Reembolso total',
       text: 'si todavía no publicaste la invitación.'
