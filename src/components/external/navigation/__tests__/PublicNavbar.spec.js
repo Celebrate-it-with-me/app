@@ -69,4 +69,35 @@ describe('PublicNavbar', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toContain('Start free')
   })
+
+  it('returns the focus to the menu button when Escape closes the menu, and ignores Escape when closed', async () => {
+    const { router } = await render()
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const wrapper = mount(PublicNavbar, { attachTo: host, global: { plugins: [i18n, router] } })
+    await wrapper.get('header').trigger('keydown.esc')
+    expect(publicMenuOpen.value).toBe(false)
+    const button = wrapper.get('button[aria-controls="public-mobile-menu"]')
+    await button.trigger('click')
+    await wrapper.get('header').trigger('keydown.esc')
+    await wrapper.vm.$nextTick()
+    expect(publicMenuOpen.value).toBe(false)
+    expect(document.activeElement).toBe(button.element)
+    wrapper.unmount()
+    host.remove()
+  })
+
+  it('closes the menu when a menu link or button is chosen', async () => {
+    const { wrapper } = await render()
+    const toggle = wrapper.get('button[aria-controls="public-mobile-menu"]')
+    for (const selector of ['#public-mobile-menu nav a', '#public-mobile-menu a[href="/sign-in"]']) {
+      await toggle.trigger('click')
+      await wrapper.get(selector).trigger('click')
+      expect(publicMenuOpen.value).toBe(false)
+    }
+    await toggle.trigger('click')
+    const create = wrapper.findAll('#public-mobile-menu a').find(a => a.attributes('href').startsWith('/sign-up'))
+    await create.trigger('click')
+    expect(publicMenuOpen.value).toBe(false)
+  })
 })

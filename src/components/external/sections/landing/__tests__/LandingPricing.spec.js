@@ -84,4 +84,10 @@ describe('LandingPricing', () => {
     expect(wrapper.text()).toContain('One payment for the whole party')
     expect(wrapper.find('[data-plan="full"]').text()).toContain('$79 with code LANZAMIENTO79')
   })
+
+  it('treats an unknown plan key as an unpaid, plain card', async () => {
+    i18n.global.mergeLocaleMessage('es', { pricing: { plans: { extra: { name: 'Extra', limit: 'L', limitNote: 'N', price: '$1', priceNote: 'P', items: ['x'], cta: 'C', helper: 'H' } } } })
+    const wrapper = await render({ planKeys: ['extra'] })
+    expect(wrapper.find('[data-plan="extra"]').text()).not.toContain('Reembolso')
+  })
 })

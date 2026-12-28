@@ -102,4 +102,10 @@ describe('MobileCtaBar', () => {
     wrapper.unmount()
     expect(observers.every(o => o.disconnected)).toBe(true)
   })
+
+  it('works on a page without a footer', async () => {
+    document.body.innerHTML = '<a data-primary-cta></a>'
+    await render()
+    expect(observers).toHaveLength(1)
+  })
 })
