@@ -11,6 +11,8 @@ import i18n from '@/locales/i18n'
 import { SECTION_COMPONENTS } from '../composables/sectionComponents'
 import InvitationLangSwitch from '../components/InvitationLangSwitch.vue'
 import InvitationButton from '../components/InvitationButton.vue'
+import SectionImage from './SectionImage.vue'
+import { cleanSectionImage } from './sectionImage'
 import { formatInstant } from './variables'
 
 const oneOf = (...values) => v => (values.includes(String(v)) ? String(v) : undefined)
@@ -71,6 +73,14 @@ export const BLOCKS = {
             h('span', { class: 'inv-q-photo__emblem', 'aria-hidden': 'true' }, emblem ?? '')
           ]
       return h('div', { class: 'inv-q inv-q--cover-photo', 'data-q': 'cover-photo', 'data-empty': src ? undefined : 'true', 'data-sized': props.aspect ? 'true' : undefined, style }, inner)
+    }
+  },
+  'section-image': {
+    props: { aspect: oneOf('16:10', '4:3', '1:1', '3:4', '4:5', '21:9'), fit: oneOf('cover', 'contain'), priority: bool },
+    // The photo of THIS section (`section.image`); no photo, a malformed one or one that fails to load draws nothing.
+    render(props, { ctx }) {
+      const image = cleanSectionImage(ctx.section?.image)
+      return image ? h(SectionImage, { image, aspect: props.aspect, fit: props.fit, priority: props.priority === true }) : null
     }
   },
   names: {
