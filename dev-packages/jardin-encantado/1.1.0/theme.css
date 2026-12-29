@@ -115,8 +115,8 @@
 .pkg-itinerary li p:first-child { font-family: var(--inv-font-heading); font-weight: 600; font-size: 1.3rem; color: var(--inv-ink); }
 .pkg-itinerary li h3 { font-family: var(--inv-font-heading); font-weight: 600; font-size: 1.25rem; color: var(--inv-ink); }
 .pkg-locations h3 { font-family: var(--inv-font-heading); font-weight: 600; font-size: 1.6rem; color: var(--inv-ink); }
-/* The dress code type ("Formal") is drawn by the block in a primary-ink that goes dark on the blue night: use the palette primary there. */
-.pkg-dress-code .pkg-content p:first-of-type { color: var(--inv-primary); }
+/* The dress code type ("Formal") is drawn by the block in a primary-ink that goes dark on the blue night: use the palette primary mixed with the ink there (about what the block draws on the paper palettes). */
+.pkg-dress-code .pkg-content p:first-of-type { color: color-mix(in oklab, var(--inv-primary) 78%, var(--inv-ink)); }
 .pkg-padrinos h3 { font-family: var(--inv-font-heading); font-weight: 600; font-size: 1.5rem; color: var(--inv-ink); }
 
 /* Gallery: a strip of arched windows */
@@ -146,7 +146,7 @@
 .pkg-glass { display: none; }
 [data-inv-has-image="true"] .pkg-section { padding-top: 4.5rem; padding-bottom: 4.5rem; }
 [data-inv-has-image="true"] .pkg-panel { background-color: transparent; background-image: none; box-shadow: none; border-color: transparent; }
-[data-inv-has-image="true"] .pkg-panel .pkg-glass { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: 1.5rem; background-color: color-mix(in srgb, var(--inv-surface) 82%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--inv-accent); box-shadow: 0 22px 44px -28px rgba(30, 20, 50, 0.55); }
+[data-inv-has-image="true"] .pkg-panel .pkg-glass { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: 1.5rem; background-color: color-mix(in srgb, var(--inv-surface) 88%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--inv-accent); box-shadow: 0 22px 44px -28px rgba(30, 20, 50, 0.55); }
 [data-inv-has-image="true"] .pkg-section-text { color: var(--inv-ink); }
 /* Closing with a photo: the photo fades into the paper at its edges, the text sits on a glass card low on it. */
 .pkg-closing-leaf { top: 3rem; right: 6%; width: 3.2rem; z-index: 4; }
@@ -154,7 +154,7 @@
 [data-inv-has-image="true"] .pkg-closing-text { padding-top: 20rem; }
 [data-inv-has-image="true"] .pkg-closing-leaf { top: 22rem; }
 [data-inv-has-image="true"] .pkg-closing-card { padding: 1.5rem 1.25rem 2rem; }
-[data-inv-has-image="true"] .pkg-closing-card .pkg-glass { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: 1.5rem; background-color: color-mix(in srgb, var(--inv-surface) 82%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--inv-accent); }
+[data-inv-has-image="true"] .pkg-closing-card .pkg-glass { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: 1.5rem; background-color: color-mix(in srgb, var(--inv-surface) 88%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--inv-accent); }
 [data-inv-has-image="true"] .pkg-closing-line, [data-inv-has-image="true"] .pkg-signature { color: var(--inv-ink); }
 
 @media (min-width: 768px) {

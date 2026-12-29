@@ -31,12 +31,12 @@ CAMBIOS EN LA 1.1.0
 - Foto de fondo de la organizadora (opcional, plan de pago, hasta 4 por evento, lo controla la API) en las 5 secciones:
   itinerary, locations, dress_code, padrinos y closing. Sin foto, esas secciones se ven como en la 1.0.0.
 - Con foto: velo del color de la paleta (papel en Lila y Rosa, cielo en Azul noche) y el panel de papel pasa a vidrio esmerilado
-  (82 % del color de la paleta, desenfoque 14 px), de modo que el texto cumple AA sobre cualquier foto. Parallax suave.
+  (88 % del color de la paleta, desenfoque 14 px), de modo que el texto cumple AA sobre cualquier foto. Parallax suave.
 - Cierre: tiene su propia foto de fondo (campo closing_image) y el texto va en una tarjeta de vidrio sobre ella.
 - Portada: entrada propia "telón de jardín" (solo CSS, una vez, unos 2,4 s): dos cortinas floridas se abren a los lados, la
   foto sale de una bruma, el nombre se escribe de izquierda a derecha, luego la frase, mariposas y luciérnagas.
   Con "reducir movimiento" no hay telón: todo aparece directamente.
 - El título de portada por defecto pasa de "Mis XV años" a "Te invito a celebrar" para no repetir "XV" con el nombre del evento
   ("Los XV de ..."). Los eventos ya creados conservan el que tengan.
-- Código de vestimenta: el tipo ("Formal") usa el primario de la paleta; en Azul noche era casi negro sobre azul.
+- Código de vestimenta: el tipo ("Formal") mezcla el primario con la tinta de la paleta (casi igual que antes en Lila y Rosa); en Azul noche era casi negro sobre azul.
 - editable.json: grupo "Fotos de fondo" con 5 campos image (plan full); la ayuda de la foto de portada ya no dice que se usa en el cierre.
