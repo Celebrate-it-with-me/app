@@ -121,6 +121,26 @@ describe('photo parallax', () => {
     expect(layer.hasAttribute('data-photo-parallax')).toBe(false)
   })
 
+  it('follows the scroll: the next frame recomputes the offset, and a generic drifter keeps its own translate', () => {
+    stubEnv()
+    const frames = []
+    vi.stubGlobal('requestAnimationFrame', cb => (frames.push(cb), frames.length))
+    const root = dom()
+    const stop = startBehaviors(root)
+    frames.splice(0).forEach(cb => cb())
+    const layer = root.querySelector('.inv-sec-img__layer')
+    const before = layer.style.getPropertyValue('--pk-py')
+    root.querySelector('.inv-sec-img__frame').getBoundingClientRect = () => ({ top: 200, bottom: 600, height: 400, left: 0, right: 390, width: 390 })
+    root.querySelector('p').getBoundingClientRect = () => ({ top: 100, bottom: 110, height: 10 })
+    window.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('scroll')) // coalesced into the same frame
+    expect(frames).toHaveLength(1)
+    frames.splice(0).forEach(cb => cb())
+    expect(layer.style.getPropertyValue('--pk-py')).not.toBe(before)
+    expect(root.querySelector('p').style.getPropertyValue('--pk-py')).not.toBe('')
+    stop()
+  })
+
   it('does not touch the photo layer when the frame is far off screen', () => {
     stubEnv({ vh: 800 })
     const root = dom()
