@@ -260,6 +260,23 @@ describe('InvitationEditorView', () => {
     expect(image().props('field').isDefault).toBe(true)
   })
 
+  it('counts the section photos for the "N of 4" counter and sends a locked photo field to the unlock screen', async () => {
+    const data = payload()
+    const photo = { type: 'image', group: 'look', aspect: '21:9', minWidth: 960 }
+    data.fields.push(
+      { ...photo, id: 'closing_image', label: { es: 'Foto del cierre', en: 'Closing photo' }, locked: false, value: { url: 'https://cdn/c.jpg', thumbUrl: 'https://cdn/c.jpg', focus: '50% 50%', width: 1440, height: 720 }, isDefault: false },
+      { ...photo, id: 'places_image', label: { es: 'Foto de lugares', en: 'Places photo' }, locked: true, value: null, isDefault: true }
+    )
+    svc.get.mockResolvedValue(data)
+    await setup()
+    const places = wrapper.findAllComponents({ name: 'FieldRenderer' }).find(c => c.props('field').id === 'places_image')
+    expect(places.props('zoneCount')).toBe(1)
+    expect(wrapper.get('[data-field=closing_image] [data-testid=zone-counter]').text()).toBe('1 de 4 fotos de fondo')
+    await wrapper.get('[data-field=places_image] [data-testid=zone-upsell] button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('unlock')
+  })
+
   it('"Reintentar" in the save indicator tries the save again after the network gave up', async () => {
     vi.useFakeTimers()
     await setup()

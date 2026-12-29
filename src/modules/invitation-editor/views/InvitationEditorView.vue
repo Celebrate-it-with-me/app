@@ -23,6 +23,7 @@ import FieldRenderer from '../components/FieldRenderer.vue'
 import SectionsList from '../components/SectionsList.vue'
 import DashboardPhone from '@/views/internal/dashboard/DashboardPhone.vue'
 import UnlockBanner from '@/modules/payments/components/UnlockBanner.vue'
+import { countSectionPhotos } from '@/modules/template-picker/utils/sectionPhoto'
 
 const { t, te } = useI18n()
 const { toast } = useToast()
@@ -101,6 +102,8 @@ const overrides = computed(() => previewOverrides(fields.value, fieldErrors.valu
 const hasPendingWork = computed(() => saveStatus.value === 'saving')
 const hasErrorCode = id => fieldErrors.value[id] ?? null
 
+const zoneCount = computed(() => countSectionPhotos(fields.value))
+
 function onImageChanged(id, value) {
   const f = fields.value.find(x => x.id === id)
   if (!f) return
@@ -175,6 +178,7 @@ function onImageChanged(id, value) {
               :error="hasErrorCode(field.id)"
               :read-only="readOnly"
               :event-id="eventId"
+              :zone-count="zoneCount"
               @update="value => editor.setValue(field.id, value)"
               @reset="editor.resetField(field.id)"
               @image-changed="value => onImageChanged(field.id, value)"

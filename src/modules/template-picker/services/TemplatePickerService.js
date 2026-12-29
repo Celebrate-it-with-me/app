@@ -72,6 +72,34 @@ class TemplatePickerService {
     await CWM_API.delete(`${base(eventId)}/cover-photo`)
   }
 
+  /**
+   * Uploads the photo of a section field (multipart, by field id). The API answers 202 `{ status: 'processing' }` while a job
+   * makes the variants; `{ status: 'ready', value }` is accepted too (a synchronous answer). `rights` is the "I have the right to
+   * use these photos" box.
+   */
+  async uploadFieldImage(eventId, fieldId, file, { focus, rights } = {}) {
+    const body = new FormData()
+    body.append('photo', file)
+    if (focus) body.append('focus', focus)
+    if (rights) body.append('rights_accepted', '1')
+    return (await CWM_API.post(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`, body, { headers: { 'Content-Type': 'multipart/form-data' } })).data.data
+  }
+
+  /** State of the photo of a field: `{ status: 'processing' | 'ready' | 'failed', value?, code? }` (`value` as in GET invitation `fields[]`). */
+  async fieldImageStatus(eventId, fieldId) {
+    return (await CWM_API.get(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`)).data.data
+  }
+
+  /** Removes the photo of a field: the section goes back to the template's own background (idempotent). */
+  async removeFieldImage(eventId, fieldId) {
+    await CWM_API.delete(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`)
+  }
+
+  /** Saves where the photo of a field is centred (`"40% 25%"`). */
+  async saveFieldFocus(eventId, fieldId, focus) {
+    return (await CWM_API.patch(base(eventId), { fields: { [fieldId]: { focus } } })).data.data
+  }
+
   /** Saves where the cover photo is centred (`"40% 25%"`): the only thing PATCH accepts for `cover_photo`. */
   async saveFocus(eventId, focus) {
     const mock = await getMock()

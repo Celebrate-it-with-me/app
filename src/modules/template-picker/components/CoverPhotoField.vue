@@ -8,21 +8,29 @@
  *
  * `field` is the entry of GET invitation `fields[]`: `{ label, help, aspect, minWidth, value: { url, thumbUrl, focus, width, height } | null }`.
  * `changed` carries the new value, or null when the photo was removed.
+ *
+ * The same control serves the background photo of a section (any `image` field whose id is not `cover_photo`; plan:
+ * docs/plans/section-photo-backgrounds-plan.md): it then talks to the by-field endpoints, waits for the API to process the
+ * photo ("Procesando tu foto..."), asks for the rights box, shows the "N of 4" counter (`zoneCount`, from the editor) and, on the
+ * free plan (`field.locked`), offers the upgrade (`unlock`) instead of the upload. "Remove" reads "Back to the template's background".
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ImagePlus, Move, Trash2, Upload } from 'lucide-vue-next'
-import { UiButton, UiModal, useToast } from '@/ui'
+import { UiButton, UiCheckbox, UiModal, useToast } from '@/ui'
 import TemplatePickerService from '../services/TemplatePickerService'
 import CoverFocusPicker from './CoverFocusPicker.vue'
 import { COVER_ACCEPT, COVER_ERRORS, errorCode, parseAspect, readImageSize, validateCoverFile, validateCoverWidth, writeErrorCode } from '../utils/templatePicker'
+import { ZONE_LIMIT, isCoverField, photoUrls, rightsAccepted, waitForPhoto } from '../utils/sectionPhoto'
 
 const props = defineProps({
   eventId: { type: [Number, String], required: true },
   field: { type: Object, required: true },
-  disabled: { type: Boolean, default: false }
+  disabled: { type: Boolean, default: false },
+  /** Section photos the event already has (all fields), for the "N of 4" counter; null hides it. */
+  zoneCount: { type: Number, default: null }
 })
-const emit = defineEmits(['changed'])
+const emit = defineEmits(['changed', 'unlock'])
 
 const { t, te, locale } = useI18n()
 const toast = useToast()
@@ -39,6 +47,17 @@ const focusDraft = ref('50% 50%')
 const focusError = ref(false)
 const focusMessage = ref('')
 const removeOpen = ref(false)
+const processing = ref(false)
+const planRequired = ref(false)
+let gone = false
+onBeforeUnmount(() => (gone = true))
+
+const isZone = computed(() => !isCoverField(props.field))
+/** i18n namespace: the cover keeps its own texts. */
+const ns = computed(() => (isZone.value ? 'sectionPhoto' : 'coverPhoto'))
+const rights = computed({ get: () => rightsAccepted.value, set: v => (rightsAccepted.value = v) })
+const zoneFull = computed(() => isZone.value && !value.value && props.zoneCount != null && props.zoneCount >= ZONE_LIMIT)
+const upsell = computed(() => isZone.value && props.field.locked && !value.value)
 
 watch(
   () => props.field.value,
@@ -50,10 +69,11 @@ watch(
 
 const minWidth = computed(() => props.field.minWidth || 0)
 const aspect = computed(() => parseAspect(props.field.aspect) ?? 0.8)
-const label = computed(() => textOf(props.field.label) || t('coverPhoto.title'))
-const help = computed(() => textOf(props.field.help) || (minWidth.value ? t('coverPhoto.help', { min: minWidth.value }) : t('coverPhoto.helpNoMin')))
-const shownUrl = computed(() => (value.value && !broken.value ? value.value.thumbUrl || value.value.url : null))
-const busy = computed(() => uploading.value || removing.value || savingFocus.value)
+const label = computed(() => textOf(props.field.label) || t(`${ns.value}.title`))
+const help = computed(() => textOf(props.field.help) || (minWidth.value ? t(`${ns.value}.help`, { min: minWidth.value }) : t(`${ns.value}.helpNoMin`)))
+const urls = computed(() => photoUrls(value.value))
+const shownUrl = computed(() => (value.value && !broken.value ? urls.value.thumbUrl : null))
+const busy = computed(() => uploading.value || processing.value || removing.value || savingFocus.value)
 
 function textOf(text) {
   if (!text) return ''
@@ -61,9 +81,11 @@ function textOf(text) {
 }
 
 function message(code) {
+  const own = isZone.value && te(`sectionPhoto.errors.${code}`) ? `sectionPhoto.errors.${code}` : null
   const known = COVER_ERRORS.includes(code) || ['package_no_cover_field', 'too_many_attempts', 'required', 'event_archived', 'forbidden', 'invalid_focus', 'template_locked'].includes(code)
-  const key = `coverPhoto.errors.${known ? code : 'generic'}`
-  return te(key) ? t(key, { min: minWidth.value || 960 }) : t('coverPhoto.errors.generic')
+  const key = own ?? `coverPhoto.errors.${known ? code : 'generic'}`
+  const params = { min: minWidth.value || 960, max: ZONE_LIMIT }
+  return te(key) ? t(key, params) : t(`${ns.value}.errors.generic`)
 }
 
 /**
@@ -78,7 +100,31 @@ function uploadCode(e) {
 
 function choose() {
   error.value = ''
+  planRequired.value = false
+  if (isZone.value && !value.value && !rights.value) return void (error.value = message('rights_required'))
   input.value?.click()
+}
+
+/** The photo of this field is ready: shows it, tells the editor and opens the focus picker. */
+function ready(next) {
+  value.value = next
+  broken.value = false
+  emit('changed', next)
+  toast.success(t(`${ns.value}.saved`))
+  openFocus()
+}
+
+/** The API took the photo (202) and is making the variants: waits, with a short polling, until it is ready or failed. */
+async function awaitProcessing() {
+  processing.value = true
+  try {
+    const result = await waitForPhoto(() => TemplatePickerService.fieldImageStatus(props.eventId, props.field.id), { cancelled: () => gone })
+    if (result.status === 'ready') ready(result.value)
+    else if (result.status === 'failed') error.value = message(result.code || 'processing_failed')
+    else if (result.status === 'timeout') error.value = message('processing_timeout')
+  } finally {
+    processing.value = false
+  }
 }
 
 async function onPick(event) {
@@ -94,14 +140,18 @@ async function onPick(event) {
 
   uploading.value = true
   try {
-    const next = await TemplatePickerService.uploadCover(props.eventId, file, '50% 50%')
-    value.value = next
-    broken.value = false
-    emit('changed', next)
-    toast.success(t('coverPhoto.saved'))
-    openFocus()
+    if (isZone.value) {
+      const answer = await TemplatePickerService.uploadFieldImage(props.eventId, props.field.id, file, { focus: '50% 50%', rights: rights.value })
+      uploading.value = false
+      if (answer?.status === 'processing') await awaitProcessing()
+      else ready(answer?.value ?? answer)
+    } else {
+      ready(await TemplatePickerService.uploadCover(props.eventId, file, '50% 50%'))
+    }
   } catch (e) {
-    error.value = message(uploadCode(e))
+    const code = uploadCode(e)
+    planRequired.value = code === 'plan_required'
+    error.value = message(code)
   } finally {
     uploading.value = false
   }
@@ -122,7 +172,8 @@ async function saveFocus() {
   savingFocus.value = true
   focusError.value = false
   try {
-    await TemplatePickerService.saveFocus(props.eventId, focusDraft.value)
+    if (isZone.value) await TemplatePickerService.saveFieldFocus(props.eventId, props.field.id, focusDraft.value)
+    else await TemplatePickerService.saveFocus(props.eventId, focusDraft.value)
     value.value = { ...value.value, focus: focusDraft.value }
     emit('changed', value.value)
     focusOpen.value = false
@@ -138,11 +189,12 @@ async function saveFocus() {
 async function remove() {
   removing.value = true
   try {
-    await TemplatePickerService.removeCover(props.eventId)
+    if (isZone.value) await TemplatePickerService.removeFieldImage(props.eventId, props.field.id)
+    else await TemplatePickerService.removeCover(props.eventId)
     value.value = null
     emit('changed', null)
     removeOpen.value = false
-    toast.success(t('coverPhoto.removed'))
+    toast.success(t(`${ns.value}.removed`))
   } catch (e) {
     toast.error(message(uploadCode(e)))
   } finally {
@@ -154,7 +206,19 @@ async function remove() {
 <template>
   <div>
     <p class="text-base font-semibold text-ink-900">{{ label }}</p>
-    <p :id="`cover-help-${eventId}`" class="mt-0.5 text-sm text-ink-500">{{ help }}</p>
+    <p :id="`cover-help-${eventId}-${field.id}`" class="mt-0.5 text-sm text-ink-500">{{ help }}</p>
+    <p v-if="isZone && zoneCount != null" class="mt-1 text-sm font-medium text-ink-700" data-testid="zone-counter">
+      {{ t('sectionPhoto.counter', { n: Math.min(zoneCount, ZONE_LIMIT), max: ZONE_LIMIT }) }}
+    </p>
+
+    <!-- Free plan: the background photos are part of the paid plan. -->
+    <div v-if="upsell" class="mt-3 flex flex-col items-start gap-2 rounded-xl bg-cream-100 p-4 text-sm text-ink-700" data-testid="zone-upsell">
+      <p class="font-semibold text-ink-900">{{ t('sectionPhoto.lockedTitle') }}</p>
+      <p>{{ t('sectionPhoto.lockedText') }}</p>
+      <UiButton variant="primary" @click="emit('unlock')">{{ t('sectionPhoto.upgrade') }}</UiButton>
+    </div>
+
+    <template v-else>
 
     <div class="mt-3 flex items-start gap-4">
       <div
@@ -171,37 +235,43 @@ async function remove() {
         />
         <div v-else class="flex h-full w-full flex-col items-center justify-center gap-1.5 border-2 border-dashed border-line-strong px-2 text-center text-ink-500">
           <ImagePlus class="h-6 w-6" aria-hidden="true" />
-          <span class="text-sm font-medium">{{ t('coverPhoto.empty') }}</span>
+          <span class="text-sm font-medium">{{ t(`${ns}.empty`) }}</span>
         </div>
-        <div v-if="uploading" class="absolute inset-0 flex items-center justify-center bg-white/75 text-sm font-medium text-ink-700" role="status">
-          {{ t('coverPhoto.uploading') }}
+        <div v-if="uploading || processing" class="absolute inset-0 flex items-center justify-center bg-white/75 px-2 text-center text-sm font-medium text-ink-700" role="status">
+          {{ processing ? t('sectionPhoto.processing') : t(`${ns}.uploading`) }}
         </div>
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col items-stretch gap-2">
-        <p v-if="!value" class="text-sm text-ink-600">{{ t('coverPhoto.emptyHint') }}</p>
-        <UiButton :variant="value ? 'secondary' : 'primary'" :loading="uploading" :disabled="disabled || busy" :aria-describedby="`cover-help-${eventId}`" @click="choose">
+        <p v-if="!value" class="text-sm text-ink-600">{{ t(`${ns}.emptyHint`) }}</p>
+        <UiCheckbox v-if="isZone && !value" v-model="rights" :disabled="disabled || busy" :label="t('sectionPhoto.rights')" data-testid="zone-rights" />
+        <p v-if="zoneFull" class="text-sm text-ink-600" data-testid="zone-full">{{ t('sectionPhoto.errors.zone_limit', { max: ZONE_LIMIT }) }}</p>
+        <UiButton :variant="value ? 'secondary' : 'primary'" :loading="uploading" :disabled="disabled || busy || zoneFull" :aria-describedby="`cover-help-${eventId}-${field.id}`" @click="choose">
           <Upload class="h-4 w-4" aria-hidden="true" />
-          {{ value ? t('coverPhoto.change') : t('coverPhoto.upload') }}
+          {{ value ? t(`${ns}.change`) : t(`${ns}.upload`) }}
         </UiButton>
         <template v-if="value">
           <UiButton variant="ghost" :disabled="disabled || busy || !shownUrl" @click="openFocus">
             <Move class="h-4 w-4" aria-hidden="true" />
-            {{ t('coverPhoto.adjust') }}
+            {{ t(`${ns}.adjust`) }}
           </UiButton>
           <UiButton variant="ghost" :disabled="disabled || busy" @click="removeOpen = true">
             <Trash2 class="h-4 w-4" aria-hidden="true" />
-            {{ t('coverPhoto.remove') }}
+            {{ t(`${ns}.remove`) }}
           </UiButton>
         </template>
         <input ref="input" type="file" class="sr-only" tabindex="-1" aria-hidden="true" :accept="COVER_ACCEPT" @change="onPick" />
       </div>
     </div>
 
-    <p v-if="error" class="mt-3 rounded-xl bg-danger-50 p-3 text-sm text-danger-700" role="alert">{{ error }}</p>
+    <div v-if="error" class="mt-3 flex flex-col items-start gap-2 rounded-xl bg-danger-50 p-3 text-sm text-danger-700" role="alert">
+      <p>{{ error }}</p>
+      <UiButton v-if="planRequired" variant="secondary" data-testid="zone-upgrade" @click="emit('unlock')">{{ t('sectionPhoto.upgrade') }}</UiButton>
+    </div>
+    </template>
 
-    <UiModal v-model:open="focusOpen" :title="t('coverPhoto.focus.title')" :description="t('coverPhoto.focus.help')" size="md">
-      <CoverFocusPicker v-if="value" v-model="focusDraft" :src="value.url" :width="value.width" :height="value.height" :aspect="field.aspect || '4:5'" />
+    <UiModal v-model:open="focusOpen" :title="t('coverPhoto.focus.title')" :description="isZone ? t('sectionPhoto.focusHelp') : t('coverPhoto.focus.help')" size="md">
+      <CoverFocusPicker v-if="value" v-model="focusDraft" :src="urls.url" :width="value.width" :height="value.height" :aspect="field.aspect || '4:5'" />
       <p class="mt-3 text-center text-xs text-ink-500">{{ t('coverPhoto.focus.keyboard') }}</p>
       <p v-if="focusError" class="mt-3 rounded-xl bg-danger-50 p-3 text-sm text-danger-700" role="alert">{{ focusMessage || t('coverPhoto.focus.failed') }}</p>
       <template #footer>
@@ -210,10 +280,10 @@ async function remove() {
       </template>
     </UiModal>
 
-    <UiModal v-model:open="removeOpen" :title="t('coverPhoto.removeTitle')" :description="t('coverPhoto.removeText')" size="sm">
+    <UiModal v-model:open="removeOpen" :title="t(`${ns}.removeTitle`)" :description="t(`${ns}.removeText`)" size="sm">
       <template #footer>
         <UiButton variant="ghost" :disabled="removing" @click="removeOpen = false">{{ t('coverPhoto.focus.cancel') }}</UiButton>
-        <UiButton variant="danger" :loading="removing" @click="remove">{{ t('coverPhoto.removeConfirm') }}</UiButton>
+        <UiButton variant="danger" :loading="removing" @click="remove">{{ t(`${ns}.removeConfirm`) }}</UiButton>
       </template>
     </UiModal>
   </div>

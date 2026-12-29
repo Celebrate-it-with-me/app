@@ -53,7 +53,7 @@ const cache = new Map()
 export function thumbDataUrl(hash) {
   if (!hash) return null
   if (cache.has(hash)) return cache.get(hash)
-  let url = null
+  let url
   try {
     const bytes = Uint8Array.from(atob(hash), c => c.charCodeAt(0))
     url = thumbHashToDataURL(bytes)
