@@ -72,6 +72,42 @@ class TemplatePickerService {
     await CWM_API.delete(`${base(eventId)}/cover-photo`)
   }
 
+  /**
+   * Uploads the photo of a section field (multipart, by field id). The API answers 202 `{ status: 'processing' }` while a job
+   * makes the variants; `{ status: 'ready', value }` is accepted too (a synchronous answer). `rights` is the "I have the right to
+   * use these photos" box.
+   */
+  async uploadFieldImage(eventId, fieldId, file, { focus, rights } = {}) {
+    const body = new FormData()
+    body.append('photo', file)
+    if (focus) body.append('focus', focus)
+    if (rights) body.append('rights_accepted', '1')
+    return (await CWM_API.post(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`, body, { headers: { 'Content-Type': 'multipart/form-data' } })).data.data
+  }
+
+  /** State of the photo of a field: `{ status: 'processing' | 'ready' | 'failed', value?, code? }` (`value` as in GET invitation `fields[]`; `status` also `none`; `code` only when failed: `processing_failed` | `config_too_large`). */
+  async fieldImageStatus(eventId, fieldId) {
+    return (await CWM_API.get(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`)).data.data
+  }
+
+  /** Removes the photo of a field: the section goes back to the template's own background (idempotent). */
+  async removeFieldImage(eventId, fieldId) {
+    await CWM_API.delete(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`)
+  }
+
+  /** Saves the focus (`"40% 25%"`) and/or the veil (`soft|medium|strong|null`) of the photo of a field; what is not sent does not change. Answers like the status. */
+  async saveFieldImage(eventId, fieldId, { focus, veil } = {}) {
+    const body = {}
+    if (focus !== undefined) body.focus = focus
+    if (veil !== undefined) body.veil = veil
+    return (await CWM_API.patch(`${base(eventId)}/fields/${encodeURIComponent(fieldId)}/image`, body)).data.data
+  }
+
+  /** Removes the photo of a section whatever the template (orphan photos of a section the current template does not use). */
+  async removeSectionImage(eventId, section) {
+    await CWM_API.delete(`${base(eventId)}/images/${encodeURIComponent(section)}`)
+  }
+
   /** Saves where the cover photo is centred (`"40% 25%"`): the only thing PATCH accepts for `cover_photo`. */
   async saveFocus(eventId, focus) {
     const mock = await getMock()

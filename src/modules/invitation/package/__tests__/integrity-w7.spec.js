@@ -235,11 +235,11 @@ describe('engine.css: wave 7 pins (defence in depth)', () => {
   }
 
   it('the containers of blocks cannot cut, mask, stack or move them (only under a drawn package)', () => {
-    const rule = body('.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native]) {')
+    const rule = body('.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo, .inv-q--section-image)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native]) {')
     for (const decl of ['isolation: auto', 'z-index: auto', 'overflow: visible', 'clip-path: none', 'mask: none', 'filter: none', 'backdrop-filter: none', 'grid-area: auto', 'order: 0']) {
       expect(rule).toContain(`${decl} !important`)
     }
-    expect(body('.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native], [data-reveal]) {')).toContain('opacity: 1 !important')
+    expect(body('.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo, .inv-q--section-image)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native], [data-reveal]) {')).toContain('opacity: 1 !important')
   })
 
   it('the blocks themselves cannot be moved by a grid/flex/float layout', () => {

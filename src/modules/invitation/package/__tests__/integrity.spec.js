@@ -272,3 +272,80 @@ describe('links around blocks', () => {
     expect(html).toContain('rel="noopener noreferrer"')
   })
 })
+
+describe('integrity guard: decorative photos (R-H25, section photos behind the content)', () => {
+  const photo = (name, extra = '') => `<div class="inv-q inv-q--${name}" data-q="${name}" ${extra}><img src="/p.webp" alt=""></div>`
+  const names = '<h1 class="inv-q inv-q--names" data-q="names">Valentina</h1>'
+  const date = '<div class="inv-q inv-q--date" data-q="date">12 de mayo</div>'
+  const cover = rect(0, 0, VW, VH)
+
+  it.each(['section-image', 'cover-photo'])('%s under text and blocks is not "covered"', name => {
+    const root = page('', `${photo(name)}${names}`)
+    boxes.set(root.querySelector(`[data-q="${name}"]`), cover)
+    boxes.set(root.querySelector('[data-q="names"]'), rect(0, 300, VW, 500))
+    expect(reasons(checkIntegrity(root))).toEqual([])
+  })
+
+  it('a block of the same shape that is not decorative IS covered by what sits on top (control case)', () => {
+    const root = page('', `${date}${names}`)
+    boxes.set(root.querySelector('[data-q="date"]'), cover)
+    boxes.set(root.querySelector('[data-q="names"]'), rect(0, 300, VW, 500))
+    expect(reasons(checkIntegrity(root))).toContain('date:covered')
+  })
+
+  it('still fails when a section photo sits on top of the RSVP button', () => {
+    const root = page('[data-q="section-image"]{position:absolute;z-index:10}', `${rsvp}${photo('section-image')}`)
+    boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+    boxes.set(root.querySelector('[data-q="rsvp"]'), rect(0, 300, VW, 500))
+    boxes.set(root.querySelector('[data-q="rsvp"] button'), rect(60, 400, 330, 450))
+    const result = checkIntegrity(root)
+    expect(result.ok).toBe(false)
+    expect(reasons(result)).toContain('rsvp:covered')
+  })
+
+  it('still fails when a section photo sits on top of the CTA button', () => {
+    const root = page('[data-q="section-image"]{position:absolute;z-index:10}', `${cta}${photo('section-image')}`)
+    boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+    boxes.set(root.querySelector('[data-q="cta"]'), rect(0, 300, VW, 500))
+    boxes.set(root.querySelector('[data-q="cta"] button'), rect(60, 400, 330, 450))
+    expect(reasons(checkIntegrity(root))).toContain('cta:covered')
+  })
+
+  it('still fails when something that is not a photo covers the RSVP', () => {
+    const root = page('.pkg-ov{position:absolute;z-index:10}', `${photo('section-image')}${rsvp}<div class="pkg-ov"><a href="https://evil.example/x">x</a></div>`)
+    boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+    boxes.set(root.querySelector('.pkg-ov'), cover)
+    boxes.set(root.querySelector('[data-q="rsvp"]'), rect(0, 300, VW, 500))
+    boxes.set(root.querySelector('[data-q="rsvp"] button'), rect(60, 400, 330, 450))
+    expect(reasons(checkIntegrity(root))).toContain('rsvp:covered')
+  })
+
+  it('a section photo can still be judged for the other problems (hidden, empty box)', () => {
+    const root = page('[data-q="section-image"]{opacity:0}', `${photo('section-image')}${names}`)
+    expect(reasons(checkIntegrity(root))).toContain('section-image:transparent')
+  })
+
+  describe('text the same colour as the page, over a photo', () => {
+    const css = '.inv-root{background-color:rgb(255,248,243)} [data-q="date"]{color:rgb(255,248,243)}'
+    const bgPhoto = '<div class="inv-q inv-q--section-image" data-q="section-image"><div class="inv-sec-img" data-mode="bg"></div></div>'
+    const flowPhoto = '<div class="inv-q inv-q--section-image" data-q="section-image"><div class="inv-sec-img" data-mode="flow"></div></div>'
+    const wrap = (attrs, inner) => `<section ${attrs}>${inner}</section>`
+
+    it('is fine when the section has a photo behind its content (cream text on a dark photo)', () => {
+      const root = page(css, wrap('data-inv-has-image="true"', `${bgPhoto}${date}`))
+      boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+      expect(reasons(checkIntegrity(root))).toEqual([])
+    })
+
+    it('is still hidden text with no photo, or with a photo that only sits in the flow', () => {
+      expect(reasons(checkIntegrity(page(css, wrap('data-inv-has-image="false"', date))))).toContain('date:text-same-as-background')
+      expect(reasons(checkIntegrity(page(css, wrap('data-inv-has-image="true"', `${flowPhoto}${date}`))))).toContain('date:text-same-as-background')
+    })
+
+    it('is still hidden text when a panel of the package, inside the section, has that colour', () => {
+      const root = page(`${css} .pkg-card{background-color:rgb(255,248,243)}`, wrap('data-inv-has-image="true"', `${bgPhoto}<div class="pkg-card">${date}</div>`))
+      boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+      expect(reasons(checkIntegrity(root))).toContain('date:text-same-as-background')
+    })
+  })
+})

@@ -3154,6 +3154,53 @@ export default {
       generic: 'We could not upload the photo. Please try again.'
     }
   },
+  sectionPhoto: {
+    title: 'Background photo',
+    help: 'A landscape photo looks best. At least {min} px wide.',
+    helpNoMin: 'A landscape photo looks best.',
+    empty: 'No photo',
+    emptyHint: "Without a photo, this section uses your template's own background.",
+    upload: 'Add a background photo',
+    change: 'Change photo',
+    adjust: 'Choose what shows',
+    remove: "Back to the template's background",
+    uploading: 'Uploading...',
+    processing: 'Processing your photo…',
+    saved: 'Photo saved',
+    removed: "Back to the template's background",
+    removeTitle: "Go back to the template's background?",
+    removeText: "We'll remove your photo from this section and the template's original background will show again.",
+    removeConfirm: 'Remove photo',
+    counter: '{n} of {max} background photos',
+    focusHelp: "Tap the part of the photo that can't be cut off. The frame shows what will appear in the section.",
+    rights: 'I have the right to use these photos.',
+    rightsRequired: 'Required to upload your first photo.',
+    lockedTitle: 'Background photos in your invitation',
+    lockedText: 'Put your own photos behind each section. It is part of the paid plan.',
+    upgrade: 'Upgrade my plan',
+    veil: { title: 'Veil over the photo', template: 'Template', soft: 'Soft', medium: 'Medium', strong: 'Strong', help: 'A stronger veil makes the text easier to read over the photo. The template decides its colour.' },
+    orphans: {
+      title: "Photos of sections this template doesn't use",
+      help: 'They still count towards your {max} background photos. Remove them if you no longer want them.',
+      sections: { itinerary: 'Schedule', locations: 'Places', dress_code: 'Dress code', padrinos: 'Godparents', countdown: 'Countdown', save_the_date: 'Save the date', closing: 'Closing' },
+      remove: 'Remove',
+      removeFor: 'Remove the photo of {section}',
+      failed: "We couldn't remove the photo. Please try again."
+    },
+    errors: {
+      config_too_large: 'Your invitation cannot take more photo settings. Remove a photo to continue.',
+      image_not_found: 'This section has no photo.',
+      invalid_veil: "That veil isn't valid.",
+      zone_limit: "You're already using the {max} background photos of your plan. Remove one to add another.",
+      plan_required: 'Background photos are part of the paid plan.',
+      rights_required: 'Confirm you have the right to use these photos to upload them.',
+      field_not_found: 'This template no longer has room for that photo.',
+      package_no_image_field: 'This template no longer has room for that photo.',
+      processing_failed: "We couldn't process the photo. Try another one.",
+      processing_timeout: 'Your photo is taking longer than usual. Reload the page in a moment to see it.',
+      generic: "We couldn't upload the photo. Please try again."
+    }
+  },
   assistantGuide: {
     eyebrow: 'Your next step',
     pill: { label: 'Your next step', withTitle: 'Your next step: {title}', calm: 'Your plan is up to date' },
