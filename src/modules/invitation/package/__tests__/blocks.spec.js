@@ -22,11 +22,11 @@ describe('q-* → existing components', () => {
     expect(inner.props.section.type).toBe(type)
   })
 
-  it('the 22 blocks of the catalogue exist, and a "q-" prefix is tolerated', () => {
+  it('the 23 blocks of the catalogue exist, and a "q-" prefix is tolerated', () => {
     expect(Object.keys(BLOCKS).sort()).toEqual(
-      [...Object.keys(FULL), 'cover-photo', 'names', 'date', 'cta', 'language-switch', 'seats', 'address', 'guest', 'sections'].sort()
+      [...Object.keys(FULL), 'cover-photo', 'section-image', 'names', 'date', 'cta', 'language-switch', 'seats', 'address', 'guest', 'sections'].sort()
     )
-    expect(Object.keys(BLOCKS)).toHaveLength(22)
+    expect(Object.keys(BLOCKS)).toHaveLength(23)
     expect(renderToDom(el('div', {}, q('q-cta'))).html).toContain('inv-q--cta')
   })
 

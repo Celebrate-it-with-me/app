@@ -23,6 +23,9 @@ import FieldRenderer from '../components/FieldRenderer.vue'
 import SectionsList from '../components/SectionsList.vue'
 import DashboardPhone from '@/views/internal/dashboard/DashboardPhone.vue'
 import UnlockBanner from '@/modules/payments/components/UnlockBanner.vue'
+import { countSectionPhotos, isSectionPhotoField } from '@/modules/template-picker/utils/sectionPhoto'
+import TemplatePickerService from '@/modules/template-picker/services/TemplatePickerService'
+import OrphanPhotos from '../components/OrphanPhotos.vue'
 
 const { t, te } = useI18n()
 const { toast } = useToast()
@@ -101,9 +104,24 @@ const overrides = computed(() => previewOverrides(fields.value, fieldErrors.valu
 const hasPendingWork = computed(() => saveStatus.value === 'saving')
 const hasErrorCode = id => fieldErrors.value[id] ?? null
 
+// "N of 4": the API counts saved, processing and orphan photos (`images`); without it, the fields with a photo.
+const images = computed(() => data.value?.images ?? null)
+const usedDelta = ref(0)
+watch(data, () => (usedDelta.value = 0))
+const removedOrphans = ref([])
+const orphans = computed(() => (images.value?.orphans ?? []).filter(o => !removedOrphans.value.includes(o.section)))
+const zoneMax = computed(() => images.value?.max ?? undefined)
+const zoneCount = computed(() => (images.value ? Math.max(0, (images.value.used ?? 0) + usedDelta.value - removedOrphans.value.length) : countSectionPhotos(fields.value)))
+
+async function removeOrphan(section) {
+  await TemplatePickerService.removeSectionImage(eventId.value, section)
+  removedOrphans.value = [...removedOrphans.value, section]
+}
+
 function onImageChanged(id, value) {
   const f = fields.value.find(x => x.id === id)
   if (!f) return
+  if (isSectionPhotoField(f)) usedDelta.value += (value ? 1 : 0) - (f.value?.url ? 1 : 0)
   f.value = value
   f.isDefault = value == null
 }
@@ -175,12 +193,16 @@ function onImageChanged(id, value) {
               :error="hasErrorCode(field.id)"
               :read-only="readOnly"
               :event-id="eventId"
+              :zone-count="zoneCount"
+              :zone-max="zoneMax"
               @update="value => editor.setValue(field.id, value)"
               @reset="editor.resetField(field.id)"
               @image-changed="value => onImageChanged(field.id, value)"
             />
           </EditorGroup>
         </div>
+
+        <OrphanPhotos :orphans="orphans" :max="zoneMax ?? 4" :disabled="readOnly" :remove="removeOrphan" />
 
         <section v-if="sections.length" aria-labelledby="ie-sections-title" class="flex flex-col gap-3">
           <div>

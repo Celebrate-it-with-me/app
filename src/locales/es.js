@@ -3154,6 +3154,53 @@ export default {
       generic: 'No pudimos subir la foto. Inténtalo de nuevo.'
     }
   },
+  sectionPhoto: {
+    title: 'Foto de fondo',
+    help: 'Una foto horizontal se ve mejor. Mínimo {min} px de ancho.',
+    helpNoMin: 'Una foto horizontal se ve mejor.',
+    empty: 'Sin foto',
+    emptyHint: 'Sin foto, esta sección usa el fondo de tu plantilla.',
+    upload: 'Poner una foto de fondo',
+    change: 'Cambiar foto',
+    adjust: 'Elegir qué se ve',
+    remove: 'Volver al fondo de la plantilla',
+    uploading: 'Subiendo...',
+    processing: 'Procesando tu foto…',
+    saved: 'Foto guardada',
+    removed: 'Volvimos al fondo de la plantilla',
+    removeTitle: '¿Volver al fondo de la plantilla?',
+    removeText: 'Quitamos tu foto de esta sección y vuelve a verse el fondo original de la plantilla.',
+    removeConfirm: 'Quitar foto',
+    counter: '{n} de {max} fotos de fondo',
+    focusHelp: 'Toca la parte de la foto que no puede quedar fuera. El recuadro muestra lo que se verá en la sección.',
+    rights: 'Tengo derecho a usar estas fotos.',
+    rightsRequired: 'Obligatorio para subir tu primera foto.',
+    lockedTitle: 'Fotos de fondo en tu invitación',
+    lockedText: 'Pon tus propias fotos detrás de cada sección. Es parte del plan de pago.',
+    upgrade: 'Mejorar mi plan',
+    veil: { title: 'Velo sobre la foto', template: 'Plantilla', soft: 'Suave', medium: 'Media', strong: 'Fuerte', help: 'Un velo más fuerte ayuda a leer el texto sobre la foto. La plantilla decide su color.' },
+    orphans: {
+      title: 'Fotos de secciones que esta plantilla no usa',
+      help: 'Siguen contando en tus {max} fotos de fondo. Quítalas si ya no las quieres.',
+      sections: { itinerary: 'Itinerario', locations: 'Lugares', dress_code: 'Vestimenta', padrinos: 'Padrinos', countdown: 'Cuenta atrás', save_the_date: 'Guarda la fecha', closing: 'Cierre' },
+      remove: 'Quitar',
+      removeFor: 'Quitar la foto de {section}',
+      failed: 'No pudimos quitar la foto. Inténtalo de nuevo.'
+    },
+    errors: {
+      config_too_large: 'Tu invitación ya no admite más ajustes de fotos. Quita una foto para seguir.',
+      image_not_found: 'Esta sección no tiene foto.',
+      invalid_veil: 'Ese velo no es válido.',
+      zone_limit: 'Ya usas las {max} fotos de fondo del plan. Quita una para poner otra.',
+      plan_required: 'Las fotos de fondo son parte del plan de pago.',
+      rights_required: 'Marca que tienes derecho a usar estas fotos para subirlas.',
+      field_not_found: 'Esta plantilla ya no tiene espacio para esa foto.',
+      package_no_image_field: 'Esta plantilla ya no tiene espacio para esa foto.',
+      processing_failed: 'No pudimos procesar la foto. Prueba con otra.',
+      processing_timeout: 'Tu foto tarda más de lo normal. Recarga la página en un momento para verla.',
+      generic: 'No pudimos subir la foto. Inténtalo de nuevo.'
+    }
+  },
   assistantGuide: {
     eyebrow: 'Tu siguiente paso',
     pill: { label: 'Tu siguiente paso', withTitle: 'Tu siguiente paso: {title}', calm: 'Tu plan está al día' },

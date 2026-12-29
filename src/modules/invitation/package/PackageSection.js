@@ -1,8 +1,10 @@
-import { computed, defineComponent, h, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineComponent, h, inject, onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import { INVITATION_KEY } from '../composables/useInvitation'
 import { renderAst } from './renderer'
 import { startBehaviors } from './behaviors'
 import { coverAttrs } from './facts'
+import { imageAttrs } from './sectionImage'
+import { SECTION_IMAGE_FAILED } from './sectionImageKey'
 import './engine.css'
 
 /**
@@ -25,6 +27,9 @@ export default defineComponent({
   setup(props) {
     const root = ref(null)
     const context = inject(INVITATION_KEY)
+    // Set by the section's photo when it fails to load: the facts then say there is no photo.
+    const imageFailed = ref(false)
+    provide(SECTION_IMAGE_FAILED, imageFailed)
     let stop = () => {}
     onMounted(() => (stop = startBehaviors(root.value)))
     onBeforeUnmount(() => stop())
@@ -58,7 +63,7 @@ export default defineComponent({
           'data-inv-first': props.position === 1 ? 'true' : undefined,
           'data-inv-last': props.position === props.count ? 'true' : undefined,
           'aria-label': !isCover && title ? title : undefined,
-          ...(isCover ? coverAttrs(props.section, context.invitation.value) : {})
+          ...(isCover ? coverAttrs(props.section, context.invitation.value) : imageAttrs(props.section, imageFailed.value))
         },
         tree
       )

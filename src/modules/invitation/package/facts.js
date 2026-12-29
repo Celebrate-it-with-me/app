@@ -11,6 +11,9 @@
  *   - `data-inv-name-len`: `short` (<= 28 characters of the event name) | `mid` (29-48) | `long` (> 48)
  *   - `data-inv-guest-len`: `short` | `long` (guest name > 26 characters)
  *   - `data-inv-has-photo`: `true` | `false` (a usable cover photo URL: same-origin path or https)
+ * - Wrapper of every other section (`imageAttrs`, sectionImage.js): `data-inv-has-image` (`true` | `false`: the section carries a photo
+ *   and it is drawn), plus `data-inv-photo-tone` (`light` | `dark`, measured by the API) and `data-inv-photo-veil` (`soft` | `medium` | `strong`)
+ *   only while a photo is drawn.
  */
 
 const OPTION_ID = /^[a-z][a-z0-9._-]{0,31}$/

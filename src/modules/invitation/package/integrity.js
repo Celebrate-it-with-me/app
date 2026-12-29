@@ -12,6 +12,13 @@
 
 /** System blocks: the `<q-*>` wrappers and the built-in sections that live inside a package page. */
 export const BLOCK_SELECTOR = '[data-q], [data-inv-native]'
+/**
+ * Decorative photos (the cover photo and the photo of a section). They carry no control, and a section photo sits
+ * BEHIND the section's text and blocks by design (`mode="bg"`), so "something is on top of it" is not a violation and
+ * they are not asked who receives the pointer. A photo that sits on top of a control is still caught: that control is
+ * judged on its own (`controlProblem`, and the block's own `pointerReach`), and a hit on the photo counts as `other`.
+ */
+export const DECORATIVE_SELECTOR = '[data-q="cover-photo"], [data-q="section-image"]'
 
 const MIN_OPACITY = 0.1
 /** Smaller than this is a degenerate box (nothing to see, nothing to hit): `no-size`. */
@@ -105,11 +112,16 @@ function hasContent(el) {
   return (el.textContent ?? '').trim().length > 0
 }
 
-/** First ancestor background that is fully opaque (as a computed string), or null. */
+/**
+ * First ancestor background that is fully opaque (as a computed string), or null. The walk stops at a section that has a
+ * photo behind its content (`mode="bg"`): what is behind the text there is the photo under the engine's veil, not the
+ * page colour above it, so "same colour as the page" (cream text on a cream page, over a dark photo) is no violation.
+ */
 function opaqueBackground(el, win) {
   for (let node = el, depth = 0; isElement(node) && depth < MAX_ANCESTORS; node = node.parentElement, depth++) {
     const bg = win.getComputedStyle(node).backgroundColor
     if (colorAlpha(bg) >= 0.99) return bg
+    if (node.getAttribute?.('data-inv-has-image') === 'true' && node.querySelector?.('.inv-sec-img[data-mode="bg"]')) return null
   }
   return null
 }
@@ -357,7 +369,7 @@ export function blockProblem(block, { win = window, doc = window.document } = {}
   if (text.length) return text[0]
   const musicProblem = musicFixedProblem(block, win, doc)
   if (musicProblem) return musicProblem
-  if (!inCarousel) {
+  if (!inCarousel && !block.matches(DECORATIVE_SELECTOR)) {
     const reach = pointerReach(probe, doc, win, clip, block, isProbe)
     if (reach === false) return 'covered'
     if (!isProbe) {
