@@ -190,7 +190,7 @@
 .inv-sec-img[data-mode="bg"] .inv-sec-img__frame { height: 100%; aspect-ratio: auto; }
 .inv-sec-img__layer[data-photo-parallax] { inset: -16% 0; translate: 0 var(--pk-py, 0px); will-change: translate; }
 .inv-pkg { --inv-veil-floor: 0.6; }
-.inv-pkg[data-inv-photo-tone="dark"] { --inv-veil-floor: 0.6; }
+.inv-pkg[data-inv-photo-tone="dark"] { --inv-veil-floor: 0.4; }
 .inv-pkg[data-inv-photo-tone="light"] { --inv-veil-floor: 0.5; }
 .inv-pkg[data-inv-photo-veil="soft"] { --inv-veil-choice: var(--pkg-veil-soft, 0); }
 .inv-pkg[data-inv-photo-veil="medium"] { --inv-veil-choice: var(--pkg-veil-medium, 0.72); }

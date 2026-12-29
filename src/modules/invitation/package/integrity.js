@@ -112,11 +112,16 @@ function hasContent(el) {
   return (el.textContent ?? '').trim().length > 0
 }
 
-/** First ancestor background that is fully opaque (as a computed string), or null. */
+/**
+ * First ancestor background that is fully opaque (as a computed string), or null. The walk stops at a section that has a
+ * photo behind its content (`mode="bg"`): what is behind the text there is the photo under the engine's veil, not the
+ * page colour above it, so "same colour as the page" (cream text on a cream page, over a dark photo) is no violation.
+ */
 function opaqueBackground(el, win) {
   for (let node = el, depth = 0; isElement(node) && depth < MAX_ANCESTORS; node = node.parentElement, depth++) {
     const bg = win.getComputedStyle(node).backgroundColor
     if (colorAlpha(bg) >= 0.99) return bg
+    if (node.getAttribute?.('data-inv-has-image') === 'true' && node.querySelector?.('.inv-sec-img[data-mode="bg"]')) return null
   }
   return null
 }

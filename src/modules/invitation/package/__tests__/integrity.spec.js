@@ -324,4 +324,28 @@ describe('integrity guard: decorative photos (R-H25, section photos behind the c
     const root = page('[data-q="section-image"]{opacity:0}', `${photo('section-image')}${names}`)
     expect(reasons(checkIntegrity(root))).toContain('section-image:transparent')
   })
+
+  describe('text the same colour as the page, over a photo', () => {
+    const css = '.inv-root{background-color:rgb(255,248,243)} [data-q="date"]{color:rgb(255,248,243)}'
+    const bgPhoto = '<div class="inv-q inv-q--section-image" data-q="section-image"><div class="inv-sec-img" data-mode="bg"></div></div>'
+    const flowPhoto = '<div class="inv-q inv-q--section-image" data-q="section-image"><div class="inv-sec-img" data-mode="flow"></div></div>'
+    const wrap = (attrs, inner) => `<section ${attrs}>${inner}</section>`
+
+    it('is fine when the section has a photo behind its content (cream text on a dark photo)', () => {
+      const root = page(css, wrap('data-inv-has-image="true"', `${bgPhoto}${date}`))
+      boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+      expect(reasons(checkIntegrity(root))).toEqual([])
+    })
+
+    it('is still hidden text with no photo, or with a photo that only sits in the flow', () => {
+      expect(reasons(checkIntegrity(page(css, wrap('data-inv-has-image="false"', date))))).toContain('date:text-same-as-background')
+      expect(reasons(checkIntegrity(page(css, wrap('data-inv-has-image="true"', `${flowPhoto}${date}`))))).toContain('date:text-same-as-background')
+    })
+
+    it('is still hidden text when a panel of the package, inside the section, has that colour', () => {
+      const root = page(`${css} .pkg-card{background-color:rgb(255,248,243)}`, wrap('data-inv-has-image="true"', `${bgPhoto}<div class="pkg-card">${date}</div>`))
+      boxes.set(root.querySelector('[data-q="section-image"]'), cover)
+      expect(reasons(checkIntegrity(root))).toContain('date:text-same-as-background')
+    })
+  })
 })
