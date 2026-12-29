@@ -1,6 +1,6 @@
 # Jardín Encantado — asset provenance
 
-Original art created for Quinvite: the botanical illustrations (arch, corner, garland, posy, divider, wreath, firefly lights, night sky, paper grain and the petal, leaf and butterfly sprites) were generated with ChatGPT by Quinvite, then cropped, resized and converted to webp. Art: generated with ChatGPT by Quinvite. No third-party brands, logos, characters or stock imagery. Use and redistribution within Quinvite are intended; no exclusive copyright claim is made for AI-generated material. The paper grain is the grain of the approved ivory, blush and lilac paper textures (identical grain, different tint), extracted as a transparent overlay so the palette tints it. Event photographs and music are supplied by the organizer and are not bundled.
+Original art created for Quinvite: the botanical illustrations (arch, corner, garland, posy, divider, curtain, wreath, firefly lights, night sky, paper grain and the petal, leaf and butterfly sprites) were generated with ChatGPT by Quinvite, then cropped, resized and converted to webp. Art: generated with ChatGPT by Quinvite. No third-party brands, logos, characters or stock imagery. Use and redistribution within Quinvite are intended; no exclusive copyright claim is made for AI-generated material. The paper grain is the grain of the approved ivory, blush and lilac paper textures (identical grain, different tint), extracted as a transparent overlay so the palette tints it. Event photographs and music are supplied by the organizer and are not bundled.
 
 - assets/fonts/cormorant-garamond-latin-400-normal.woff2 — SIL OFL 1.1
 - assets/fonts/cormorant-garamond-latin-500-italic.woff2 — SIL OFL 1.1
@@ -11,6 +11,8 @@ Original art created for Quinvite: the botanical illustrations (arch, corner, ga
 - assets/img/butterfly-2.webp — Quinvite project use (generated with ChatGPT by Quinvite)
 - assets/img/butterfly-3.webp — Quinvite project use (generated with ChatGPT by Quinvite)
 - assets/img/corner.webp — Quinvite project use (generated with ChatGPT by Quinvite)
+- assets/img/curtain-left.webp — Quinvite project use (generated with ChatGPT by Quinvite)
+- assets/img/curtain-right.webp — Quinvite project use (generated with ChatGPT by Quinvite)
 - assets/img/divider.webp — Quinvite project use (generated with ChatGPT by Quinvite)
 - assets/img/fireflies.webp — Quinvite project use (generated with ChatGPT by Quinvite)
 - assets/img/garland.webp — Quinvite project use (generated with ChatGPT by Quinvite)

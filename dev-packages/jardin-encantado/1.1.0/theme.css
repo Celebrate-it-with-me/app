@@ -74,12 +74,9 @@
 
 /* ---------- Cover entrance, "garden curtain": once, on load, about 2.4 s. Two floral curtains part to the sides, the photo comes into focus, the name is written left to right, then the phrase, butterflies and fireflies arrive. Reduced motion: no curtain, everything simply there. ---------- */
 .pkg-curtain { position: absolute; top: 0; right: 0; left: 0; height: 42rem; overflow: hidden; z-index: 6; pointer-events: none; mask-image: linear-gradient(180deg, #000 82%, rgba(0, 0, 0, 0) 100%); }
-.pkg-curtain-half { position: absolute; top: 0; bottom: 0; width: 50%; background-color: var(--inv-surface); background-image: url(assets/img/paper-grain.webp); background-size: 256px 256px; }
-.pkg-curtain-half::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9rem; background-image: url(assets/img/corner.webp); background-size: 9rem auto; background-repeat: repeat-y; }
-.pkg-curtain-half--l { left: 0; animation: pkg-curtain-l 1050ms ease-out 250ms both; }
-.pkg-curtain-half--r { right: 0; animation: pkg-curtain-r 1050ms ease-out 250ms both; }
-.pkg-curtain-half--l::after { right: 0; transform: scaleX(-1); }
-.pkg-curtain-half--r::after { left: 0; }
+.pkg-curtain-half { position: absolute; top: 0; bottom: 0; width: 50%; background-color: var(--inv-surface); background-repeat: no-repeat, repeat; background-size: auto 100%, 256px 256px; }
+.pkg-curtain-half--l { left: 0; background-image: url(assets/img/curtain-left.webp), url(assets/img/paper-grain.webp); background-position: 100% 0, 0 0; animation: pkg-curtain-l 1050ms ease-out 250ms both; }
+.pkg-curtain-half--r { right: 0; background-image: url(assets/img/curtain-right.webp), url(assets/img/paper-grain.webp); background-position: 0 0, 0 0; animation: pkg-curtain-r 1050ms ease-out 250ms both; }
 .inv-root[data-inv-opt-hero="half"] .pkg-curtain { height: 46rem; }
 .inv-root[data-inv-opt-hero="full"] .pkg-curtain { height: 52rem; }
 @keyframes pkg-curtain-l { 0% { transform: translateX(0); } 100% { transform: translateX(-104%); } }
@@ -95,6 +92,11 @@
 .pkg-phrase { animation: pkg-arrive 600ms ease-out 1750ms both; }
 .pkg-flutter { animation: pkg-appear 800ms ease-out 1500ms both; }
 .pkg-cover > .pkg-fireflies { animation: pkg-appear 800ms ease-out 1800ms both; }
+@media (min-width: 768px) {
+  .pkg-curtain { height: 50rem; }
+  .inv-root[data-inv-opt-hero="half"] .pkg-curtain { height: 54rem; }
+  .inv-root[data-inv-opt-hero="full"] .pkg-curtain { height: 58rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .pkg-curtain { display: none; }
   .pkg-mist { display: none; }
