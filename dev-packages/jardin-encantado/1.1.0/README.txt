@@ -1,0 +1,42 @@
+JARDÍN ENCANTADO · QUINCEAÑERA — 1.1.0
+Paquete premium de nivel 1, sin JavaScript. Autor: Quinvite.
+
+DISEÑO
+Un jardín al anochecer: flores pintadas a mano (arco, esquinas, guirnalda, coronas),
+pétalos, hojas y mariposas sueltas, luciérnagas (solo se ven sobre la paleta Azul noche)
+y la foto de la quinceañera como protagonista. Todo lo decorativo es arte ilustrado;
+el CSS solo maqueta, pone la tipografía y mueve.
+
+PORTADA (variante "hero")
+arch (por defecto)  la foto dentro del arco de enredadera
+half                la foto en la mitad superior, fundida con el papel o el cielo, con guirnalda
+full                la foto a pantalla completa con degradado y flores en las esquinas
+Las tres funcionan sin foto (iniciales). La foto es dinámica (q-cover-photo); no hay foto fija.
+El cierre ya no reutiliza la foto de portada: sin foto propia es solo el papel (o el cielo) con el ramo y la guirnalda.
+
+PALETAS
+Lila y salvia, Rosa empolvado, Azul noche (cielo nocturno y luciérnagas solo aquí).
+
+12 SECCIONES
+cover, itinerary, locations, dress_code, padrinos, gallery, rsvp (variante paper), comments,
+tables, suggested_music, music, closing.
+
+NOTAS
+- El papel es un grano transparente que tiñe la paleta: las tres texturas de papel
+  aprobadas comparten el mismo grano y solo cambian de tono.
+- La galería es un carrusel de ventanas en arco (border-radius); el motor no permite
+  máscaras por foto en bloques.
+
+CAMBIOS EN LA 1.1.0
+- Foto de fondo de la organizadora (opcional, plan de pago, hasta 4 por evento, lo controla la API) en las 5 secciones:
+  itinerary, locations, dress_code, padrinos y closing. Sin foto, esas secciones se ven como en la 1.0.0.
+- Con foto: velo del color de la paleta (papel en Lila y Rosa, cielo en Azul noche) y el panel de papel pasa a vidrio esmerilado
+  (82 % del color de la paleta, desenfoque 14 px), de modo que el texto cumple AA sobre cualquier foto. Parallax suave.
+- Cierre: tiene su propia foto de fondo (campo closing_image) y el texto va en una tarjeta de vidrio sobre ella.
+- Portada: entrada propia "telón de jardín" (solo CSS, una vez, unos 2,4 s): dos cortinas floridas se abren a los lados, la
+  foto sale de una bruma, el nombre se escribe de izquierda a derecha, luego la frase, mariposas y luciérnagas.
+  Con "reducir movimiento" no hay telón: todo aparece directamente.
+- El título de portada por defecto pasa de "Mis XV años" a "Te invito a celebrar" para no repetir "XV" con el nombre del evento
+  ("Los XV de ..."). Los eventos ya creados conservan el que tengan.
+- Código de vestimenta: el tipo ("Formal") usa el primario de la paleta; en Azul noche era casi negro sobre azul.
+- editable.json: grupo "Fotos de fondo" con 5 campos image (plan full); la ayuda de la foto de portada ya no dice que se usa en el cierre.
