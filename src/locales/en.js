@@ -3177,7 +3177,19 @@ export default {
     lockedTitle: 'Background photos in your invitation',
     lockedText: 'Put your own photos behind each section. It is part of the paid plan.',
     upgrade: 'Upgrade my plan',
+    veil: { title: 'Veil over the photo', template: 'Template', soft: 'Soft', medium: 'Medium', strong: 'Strong', help: 'A stronger veil makes the text easier to read over the photo. The template decides its colour.' },
+    orphans: {
+      title: "Photos of sections this template doesn't use",
+      help: 'They still count towards your {max} background photos. Remove them if you no longer want them.',
+      sections: { itinerary: 'Schedule', locations: 'Places', dress_code: 'Dress code', padrinos: 'Godparents', countdown: 'Countdown', save_the_date: 'Save the date', closing: 'Closing' },
+      remove: 'Remove',
+      removeFor: 'Remove the photo of {section}',
+      failed: "We couldn't remove the photo. Please try again."
+    },
     errors: {
+      config_too_large: 'Your invitation cannot take more photo settings. Remove a photo to continue.',
+      image_not_found: 'This section has no photo.',
+      invalid_veil: "That veil isn't valid.",
       zone_limit: "You're already using the {max} background photos of your plan. Remove one to add another.",
       plan_required: 'Background photos are part of the paid plan.',
       rights_required: 'Confirm you have the right to use these photos to upload them.',

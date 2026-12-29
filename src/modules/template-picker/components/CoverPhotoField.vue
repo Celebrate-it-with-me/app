@@ -14,12 +14,13 @@
  * photo ("Procesando tu foto..."), asks for the rights box, shows the "N of 4" counter (`zoneCount`, from the editor) and, on the
  * free plan (`field.locked`), offers the upgrade (`unlock`) instead of the upload. "Remove" reads "Back to the template's background".
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ImagePlus, Move, Trash2, Upload } from 'lucide-vue-next'
 import { UiButton, UiCheckbox, UiModal, useToast } from '@/ui'
 import TemplatePickerService from '../services/TemplatePickerService'
 import CoverFocusPicker from './CoverFocusPicker.vue'
+import SegmentedControl from './SegmentedControl.vue'
 import { COVER_ACCEPT, COVER_ERRORS, errorCode, parseAspect, readImageSize, validateCoverFile, validateCoverWidth, writeErrorCode } from '../utils/templatePicker'
 import { ZONE_LIMIT, isCoverField, photoUrls, rightsAccepted, waitForPhoto } from '../utils/sectionPhoto'
 
@@ -28,14 +29,16 @@ const props = defineProps({
   field: { type: Object, required: true },
   disabled: { type: Boolean, default: false },
   /** Section photos the event already has (all fields), for the "N of 4" counter; null hides it. */
-  zoneCount: { type: Number, default: null }
+  zoneCount: { type: Number, default: null },
+  zoneMax: { type: Number, default: ZONE_LIMIT }
 })
 const emit = defineEmits(['changed', 'unlock'])
 
 const { t, te, locale } = useI18n()
 const toast = useToast()
 
-const value = ref(props.field.value ?? null)
+/** The saved photo (with a url). A job that has no photo yet (`status: processing`, `url: null`) is not a photo: see `follow`. */
+const value = ref(props.field.value && photoUrls(props.field.value).url ? props.field.value : null)
 const input = ref(null)
 const uploading = ref(false)
 const removing = ref(false)
@@ -56,16 +59,19 @@ const isZone = computed(() => !isCoverField(props.field))
 /** i18n namespace: the cover keeps its own texts. */
 const ns = computed(() => (isZone.value ? 'sectionPhoto' : 'coverPhoto'))
 const rights = computed({ get: () => rightsAccepted.value, set: v => (rightsAccepted.value = v) })
-const zoneFull = computed(() => isZone.value && !value.value && props.zoneCount != null && props.zoneCount >= ZONE_LIMIT)
+const zoneFull = computed(() => isZone.value && !value.value && props.zoneCount != null && props.zoneCount >= props.zoneMax)
 const upsell = computed(() => isZone.value && props.field.locked && !value.value)
 
-watch(
-  () => props.field.value,
-  next => {
-    value.value = next ?? null
-    broken.value = false
-  }
-)
+/** Takes the value the editor sends: the photo, and a running or failed job it may carry. */
+function follow(next) {
+  value.value = next && photoUrls(next).url ? next : null
+  broken.value = false
+  if (!isZone.value || !next) return
+  if (next.status === 'processing' && !processing.value) awaitProcessing()
+  else if (next.status === 'failed') error.value = message(typeof next.error === 'string' ? next.error : (next.error?.code ?? next.code ?? 'processing_failed'))
+}
+onMounted(() => follow(props.field.value))
+watch(() => props.field.value, follow)
 
 const minWidth = computed(() => props.field.minWidth || 0)
 const aspect = computed(() => parseAspect(props.field.aspect) ?? 0.8)
@@ -84,7 +90,7 @@ function message(code) {
   const own = isZone.value && te(`sectionPhoto.errors.${code}`) ? `sectionPhoto.errors.${code}` : null
   const known = COVER_ERRORS.includes(code) || ['package_no_cover_field', 'too_many_attempts', 'required', 'event_archived', 'forbidden', 'invalid_focus', 'template_locked'].includes(code)
   const key = own ?? `coverPhoto.errors.${known ? code : 'generic'}`
-  const params = { min: minWidth.value || 960, max: ZONE_LIMIT }
+  const params = { min: minWidth.value || 960, max: props.zoneMax }
   return te(key) ? t(key, params) : t(`${ns.value}.errors.generic`)
 }
 
@@ -172,7 +178,7 @@ async function saveFocus() {
   savingFocus.value = true
   focusError.value = false
   try {
-    if (isZone.value) await TemplatePickerService.saveFieldFocus(props.eventId, props.field.id, focusDraft.value)
+    if (isZone.value) await TemplatePickerService.saveFieldImage(props.eventId, props.field.id, { focus: focusDraft.value })
     else await TemplatePickerService.saveFocus(props.eventId, focusDraft.value)
     value.value = { ...value.value, focus: focusDraft.value }
     emit('changed', value.value)
@@ -181,6 +187,26 @@ async function saveFocus() {
     focusError.value = true
     const code = uploadCode(e)
     focusMessage.value = ['event_archived', 'forbidden', 'invalid_focus', 'template_locked', 'too_many_attempts'].includes(code) ? message(code) : ''
+  } finally {
+    savingFocus.value = false
+  }
+}
+
+const VEILS = ['', 'soft', 'medium', 'strong']
+const veilOptions = computed(() => VEILS.map(v => ({ value: v, label: t(`sectionPhoto.veil.${v || 'template'}`) })))
+const veilError = ref('')
+
+/** Intensity of the veil over the photo (the template decides the colour; the engine keeps a minimum). '' = the template's own. */
+async function saveVeil(next) {
+  if (!value.value || (value.value.veil ?? '') === next) return
+  savingFocus.value = true
+  veilError.value = ''
+  try {
+    await TemplatePickerService.saveFieldImage(props.eventId, props.field.id, { veil: next || null })
+    value.value = { ...value.value, veil: next || null }
+    emit('changed', value.value)
+  } catch (e) {
+    veilError.value = message(uploadCode(e))
   } finally {
     savingFocus.value = false
   }
@@ -208,7 +234,7 @@ async function remove() {
     <p class="text-base font-semibold text-ink-900">{{ label }}</p>
     <p :id="`cover-help-${eventId}-${field.id}`" class="mt-0.5 text-sm text-ink-500">{{ help }}</p>
     <p v-if="isZone && zoneCount != null" class="mt-1 text-sm font-medium text-ink-700" data-testid="zone-counter">
-      {{ t('sectionPhoto.counter', { n: Math.min(zoneCount, ZONE_LIMIT), max: ZONE_LIMIT }) }}
+      {{ t('sectionPhoto.counter', { n: Math.min(zoneCount, zoneMax), max: zoneMax }) }}
     </p>
 
     <!-- Free plan: the background photos are part of the paid plan. -->
@@ -245,11 +271,17 @@ async function remove() {
       <div class="flex min-w-0 flex-1 flex-col items-stretch gap-2">
         <p v-if="!value" class="text-sm text-ink-600">{{ t(`${ns}.emptyHint`) }}</p>
         <UiCheckbox v-if="isZone && !value" v-model="rights" :disabled="disabled || busy" :label="t('sectionPhoto.rights')" data-testid="zone-rights" />
-        <p v-if="zoneFull" class="text-sm text-ink-600" data-testid="zone-full">{{ t('sectionPhoto.errors.zone_limit', { max: ZONE_LIMIT }) }}</p>
+        <p v-if="zoneFull" class="text-sm text-ink-600" data-testid="zone-full">{{ t('sectionPhoto.errors.zone_limit', { max: zoneMax }) }}</p>
         <UiButton :variant="value ? 'secondary' : 'primary'" :loading="uploading" :disabled="disabled || busy || zoneFull" :aria-describedby="`cover-help-${eventId}-${field.id}`" @click="choose">
           <Upload class="h-4 w-4" aria-hidden="true" />
           {{ value ? t(`${ns}.change`) : t(`${ns}.upload`) }}
         </UiButton>
+        <div v-if="isZone && value" class="flex flex-col gap-1" data-testid="zone-veil">
+          <p id="veil-label" class="text-sm font-medium text-ink-700">{{ t('sectionPhoto.veil.title') }}</p>
+          <SegmentedControl :model-value="value.veil ?? ''" :options="veilOptions" :label="t('sectionPhoto.veil.title')" @update:model-value="saveVeil" />
+          <p class="text-xs text-ink-500">{{ t('sectionPhoto.veil.help') }}</p>
+          <p v-if="veilError" class="text-sm text-danger-700" role="alert">{{ veilError }}</p>
+        </div>
         <template v-if="value">
           <UiButton variant="ghost" :disabled="disabled || busy || !shownUrl" @click="openFocus">
             <Move class="h-4 w-4" aria-hidden="true" />

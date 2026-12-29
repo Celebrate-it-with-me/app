@@ -277,6 +277,38 @@ describe('InvitationEditorView', () => {
     expect(router.currentRoute.value.name).toBe('unlock')
   })
 
+  it('uses the API counter (saved + processing + orphans) and lists the orphan photos with "Quitar"', async () => {
+    const data = payload()
+    data.images = { max: 4, used: 3, orphans: [{ section: 'dress_code', url: 'https://cdn/o.jpg', thumbUrl: 'https://cdn/o-t.jpg' }, { section: 'padrinos', url: null }] }
+    data.fields.push({ type: 'image', group: 'look', id: 'closing_image', label: { es: 'Foto del cierre', en: 'Closing' }, locked: false, value: null, isDefault: true })
+    svc.get.mockResolvedValue(data)
+    picker.removeSectionImage = vi.fn().mockResolvedValue(undefined)
+    await setup()
+    expect(wrapper.get('[data-field=closing_image] [data-testid=zone-counter]').text()).toBe('3 de 4 fotos de fondo')
+    expect(wrapper.findAll('[data-orphan]')).toHaveLength(2)
+    await wrapper.get('[data-orphan=dress_code] button').trigger('click')
+    await flushPromises()
+    expect(picker.removeSectionImage).toHaveBeenCalledWith(7, 'dress_code')
+    expect(wrapper.findAll('[data-orphan]')).toHaveLength(1)
+    expect(wrapper.get('[data-field=closing_image] [data-testid=zone-counter]').text()).toBe('2 de 4 fotos de fondo')
+    const field = wrapper.findAllComponents({ name: 'FieldRenderer' }).find(c => c.props('field').id === 'closing_image')
+    field.vm.$emit('image-changed', { url: 'https://cdn/c.jpg' })
+    await flushPromises()
+    expect(wrapper.get('[data-field=closing_image] [data-testid=zone-counter]').text()).toBe('3 de 4 fotos de fondo')
+  })
+
+  it('keeps an orphan in the list and says so when removing fails', async () => {
+    const data = payload()
+    data.images = { max: 4, used: 1, orphans: [{ section: 'dress_code', url: 'https://cdn/o.jpg' }] }
+    svc.get.mockResolvedValue(data)
+    picker.removeSectionImage = vi.fn().mockRejectedValue(new Error('x'))
+    await setup()
+    await wrapper.get('[data-orphan=dress_code] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('[data-orphan]')).toHaveLength(1)
+    expect(wrapper.text()).toContain('No pudimos quitar la foto')
+  })
+
   it('"Reintentar" in the save indicator tries the save again after the network gave up', async () => {
     vi.useFakeTimers()
     await setup()

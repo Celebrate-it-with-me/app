@@ -106,9 +106,15 @@ describe('TemplatePickerService by field id', () => {
     http.delete.mockResolvedValue({})
     await TemplatePickerService.removeFieldImage(5, 'closing_image')
     expect(http.delete).toHaveBeenCalledWith('/event/5/invitation/fields/closing_image/image')
-    http.patch.mockResolvedValue({ data: { data: { savedAt: 'now' } } })
-    expect(await TemplatePickerService.saveFieldFocus(5, 'closing_image', '10% 90%')).toEqual({ savedAt: 'now' })
-    expect(http.patch).toHaveBeenCalledWith('/event/5/invitation', { fields: { closing_image: { focus: '10% 90%' } } })
+    http.patch.mockResolvedValue({ data: { data: { status: 'ready' } } })
+    expect(await TemplatePickerService.saveFieldImage(5, 'closing_image', { focus: '10% 90%' })).toEqual({ status: 'ready' })
+    expect(http.patch).toHaveBeenCalledWith('/event/5/invitation/fields/closing_image/image', { focus: '10% 90%' })
+    await TemplatePickerService.saveFieldImage(5, 'closing_image', { veil: null })
+    expect(http.patch).toHaveBeenLastCalledWith('/event/5/invitation/fields/closing_image/image', { veil: null })
+    await TemplatePickerService.saveFieldImage(5, 'closing_image')
+    expect(http.patch).toHaveBeenLastCalledWith('/event/5/invitation/fields/closing_image/image', {})
+    await TemplatePickerService.removeSectionImage(5, 'dress_code')
+    expect(http.delete).toHaveBeenLastCalledWith('/event/5/invitation/images/dress_code')
   })
 })
 
@@ -277,7 +283,67 @@ describe('CoverPhotoField as a section photo', () => {
     await flushPromises()
     button('Listo').click()
     await flushPromises()
-    expect(http.patch).toHaveBeenCalledWith('/event/5/invitation', { fields: { closing_image: { focus: '10% 20%' } } })
+    expect(http.patch).toHaveBeenCalledWith('/event/5/invitation/fields/closing_image/image', { focus: '10% 20%' })
+  })
+
+  it('picks the veil intensity of the photo (and "Plantilla" goes back to null)', async () => {
+    http.patch.mockResolvedValue({ data: { data: { status: 'ready' } } })
+    await mountField(field({ ...VALUE, veil: null }))
+    button('Fuerte').click()
+    await flushPromises()
+    expect(http.patch).toHaveBeenLastCalledWith('/event/5/invitation/fields/closing_image/image', { veil: 'strong' })
+    expect(wrapper.emitted('changed').at(-1)[0]).toMatchObject({ veil: 'strong' })
+    button('Fuerte').click()
+    await flushPromises()
+    expect(http.patch).toHaveBeenCalledTimes(1)
+    button('Plantilla').click()
+    await flushPromises()
+    expect(http.patch).toHaveBeenLastCalledWith('/event/5/invitation/fields/closing_image/image', { veil: null })
+  })
+
+  it('says why a veil could not be saved', async () => {
+    http.patch.mockRejectedValue(apiError(422, { code: 'invalid_veil' }))
+    await mountField(field({ ...VALUE, veil: 'soft' }))
+    button('Media').click()
+    await flushPromises()
+    expect(text()).toContain('Ese velo no es válido')
+  })
+
+  it('a photo being processed when the editor opens shows "Procesando…" and ends up drawn, keeping the old one meanwhile', async () => {
+    http.get.mockResolvedValue({ data: { data: { field: 'closing_image', status: 'ready', value: { ...VALUE, url: 'https://x.test/new.webp', thumbUrl: 'https://x.test/new-t.webp', status: 'ready' } } } })
+    await mountField(field({ ...VALUE, status: 'processing' }))
+    expect(text()).toContain('Procesando tu foto…')
+    expect(wrapper.find('img').attributes('src')).toBe(VALUE.thumbUrl)
+    await advance(1500)
+    expect(text()).not.toContain('Procesando tu foto…')
+    expect(wrapper.find('img').attributes('src')).toBe('https://x.test/new-t.webp')
+  })
+
+  it('a first photo still processing (url null) is not drawn yet; the page can reload it as a value later', async () => {
+    http.get.mockResolvedValue({ data: { data: { status: 'processing' } } })
+    await mountField(field({ status: 'processing', url: null, thumbUrl: null, width: null, height: null }))
+    expect(text()).toContain('Procesando tu foto…')
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(button('Poner una foto de fondo')).toBeTruthy()
+    await wrapper.setProps({ field: field({ ...VALUE, status: 'ready' }) })
+    expect(wrapper.find('img').attributes('src')).toBe(VALUE.thumbUrl)
+  })
+
+  it('a failed photo tells why (code or object), keeping the previous one', async () => {
+    await mountField(field({ ...VALUE, status: 'failed', error: 'config_too_large' }))
+    expect(text()).toContain('Quita una foto para seguir')
+    wrapper.unmount()
+    await mountField(field({ ...VALUE, status: 'failed', error: { code: 'processing_failed' } }))
+    expect(text()).toContain('No pudimos procesar la foto')
+    wrapper.unmount()
+    await mountField(field({ status: 'failed', url: null }))
+    expect(text()).toContain('No pudimos procesar la foto')
+  })
+
+  it('uses the maximum the API sends in the counter', async () => {
+    await mountField(field(), { zoneCount: 5, zoneMax: 6 })
+    expect(text()).toContain('5 de 6 fotos de fondo')
+    expect(document.body.querySelector('[data-testid="zone-full"]')).toBeNull()
   })
 
   it('shows the photo of a value described by a srcset', async () => {

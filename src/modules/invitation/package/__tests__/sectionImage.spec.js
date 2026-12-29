@@ -59,6 +59,32 @@ describe('cleanSectionImage', () => {
   })
 })
 
+describe('cleanSectionImage AVIF and luminance', () => {
+  it('keeps the AVIF srcset sorted when it comes, and the luminance in 0-100', () => {
+    const c = cleanSectionImage({ ...IMAGE, srcsetAvif: [{ url: '/a-960.avif', w: 960 }, { url: '/a-480.avif', w: 480 }, { url: 'javascript:1', w: 480 }], luminance: 42 })
+    expect(c.srcsetAvif).toBe('/a-480.avif 480w, /a-960.avif 960w')
+    expect(c.luminance).toBe(42)
+    expect(cleanSectionImage({ ...IMAGE, luminance: 0 }).luminance).toBe(0)
+  })
+
+  it('has neither without them (or with garbage)', () => {
+    expect(cleanSectionImage(IMAGE)).toMatchObject({ srcsetAvif: undefined, luminance: undefined })
+    expect(cleanSectionImage({ ...IMAGE, srcsetAvif: 'x', luminance: 140 })).toMatchObject({ srcsetAvif: undefined, luminance: undefined })
+    expect(cleanSectionImage({ ...IMAGE, srcsetAvif: [], luminance: null }).luminance).toBeUndefined()
+  })
+
+  it('decodes a ThumbHash without padding, as the API sends it', () => {
+    expect(thumbDataUrl(HASH.replace(/=+$/, ''))).toMatch(/^data:image\/png/)
+  })
+
+  it('draws a picture with an AVIF source before the WebP img', () => {
+    const w = mount(SectionImage, { props: { image: cleanSectionImage({ ...IMAGE, srcsetAvif: [{ url: '/a-480.avif', w: 480 }] }) }, global: { provide: { [SECTION_IMAGE_FAILED]: ref(false) } } })
+    expect(w.find('picture source').attributes()).toMatchObject({ type: 'image/avif', srcset: '/a-480.avif 480w' })
+    expect(w.find('picture img').attributes('srcset')).toContain('webp')
+    expect(mount(SectionImage, { props: { image: cleanSectionImage(IMAGE) }, global: { provide: { [SECTION_IMAGE_FAILED]: ref(false) } } }).find('picture source').exists()).toBe(false)
+  })
+})
+
 describe('thumbDataUrl', () => {
   it('decodes a ThumbHash to a PNG data url and memoises it', () => {
     const url = thumbDataUrl(HASH)

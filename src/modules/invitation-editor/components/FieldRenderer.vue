@@ -17,7 +17,8 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   eventId: { type: [Number, String], default: null },
   /** Section photos the event already has (the "N of 4" counter of the photo fields); null hides it. */
-  zoneCount: { type: Number, default: null }
+  zoneCount: { type: Number, default: null },
+  zoneMax: { type: Number, default: undefined }
 })
 const emit = defineEmits(['update', 'reset', 'image-changed'])
 const { t, te, locale } = useI18n()
@@ -55,6 +56,6 @@ const known = computed(() => ['text', 'color', 'choice', 'toggle', 'image'].incl
     <ColorField v-else-if="field.type === 'color'" :field="field" :base-id="baseId" :described-by="describedBy" :invalid="Boolean(error)" :disabled="disabled" @update="v => emit('update', v)" />
     <ChoiceField v-else-if="field.type === 'choice'" :field="field" :base-id="baseId" :described-by="describedBy" :disabled="disabled" @update="v => emit('update', v)" />
     <ToggleField v-else-if="field.type === 'toggle'" :field="field" :disabled="disabled" @update="v => emit('update', v)" @unlock="unlock" />
-    <CoverPhotoField v-else-if="field.type === 'image' && eventId != null" :field="field" :event-id="eventId" :zone-count="zoneCount" :disabled="disabled" @changed="v => emit('image-changed', v)" @unlock="unlock" />
+    <CoverPhotoField v-else-if="field.type === 'image' && eventId != null" :field="field" :event-id="eventId" :zone-count="zoneCount" :zone-max="zoneMax" :disabled="disabled" @changed="v => emit('image-changed', v)" @unlock="unlock" />
   </FieldShell>
 </template>

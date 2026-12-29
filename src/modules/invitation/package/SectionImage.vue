@@ -3,7 +3,7 @@
  * `q-section-image`: the photo of a section. Loads without blocking the first screen and without moving the layout:
  *   1. the ThumbHash placeholder (a ~25 byte blur) is painted at once and reserves the space (`aspect-ratio` from the real size);
  *   2. the real `<img>` gets its `src` only when the section is within one screen of the viewport (IntersectionObserver),
- *      unless `priority`; it keeps `loading="lazy"` and `decoding="async"` as well;
+ *      unless `priority` (a `<picture>` with an AVIF source when the API sends `srcsetAvif`); it keeps `loading="lazy"` and `decoding="async"` as well;
  *   3. it fades in over 250 ms (no fade with `prefers-reduced-motion`);
  *   4. if it fails to load nothing is drawn and the section is told (`data-inv-has-image="false"`).
  * Hooks for the template and the engine (Iris): `.inv-sec-img` (root), `.inv-sec-img__frame` (clips the photo),
@@ -72,22 +72,24 @@ function onError() {
   <div v-if="!failed" ref="root" class="inv-q inv-q--section-image inv-sec-img" data-q="section-image" :data-state="loaded ? 'loaded' : 'pending'">
     <div class="inv-sec-img__frame" :style="{ '--inv-sec-img-ratio': ratio }">
       <img v-if="thumb" class="inv-sec-img__thumb" :src="thumb" alt="" aria-hidden="true" decoding="async" :style="{ objectPosition: image.focus, objectFit: fit }" />
-      <img
-        v-if="near"
-        class="inv-sec-img__photo"
-        :src="image.src"
-        :srcset="image.srcset"
-        :sizes="SIZES"
-        :width="image.width"
-        :height="image.height"
-        alt=""
-        decoding="async"
-        :loading="priority ? 'eager' : 'lazy'"
-        :fetchpriority="priority ? 'high' : 'auto'"
-        :style="{ objectPosition: image.focus, objectFit: fit }"
-        @load="onLoad"
-        @error="onError"
-      />
+      <picture v-if="near" class="inv-sec-img__picture">
+        <source v-if="image.srcsetAvif" type="image/avif" :srcset="image.srcsetAvif" :sizes="SIZES" />
+        <img
+          class="inv-sec-img__photo"
+          :src="image.src"
+          :srcset="image.srcset"
+          :sizes="SIZES"
+          :width="image.width"
+          :height="image.height"
+          alt=""
+          decoding="async"
+          :loading="priority ? 'eager' : 'lazy'"
+          :fetchpriority="priority ? 'high' : 'auto'"
+          :style="{ objectPosition: image.focus, objectFit: fit }"
+          @load="onLoad"
+          @error="onError"
+        />
+      </picture>
     </div>
   </div>
 </template>
@@ -99,6 +101,9 @@ function onError() {
   overflow: hidden;
   width: 100%;
   aspect-ratio: var(--inv-sec-img-ratio, auto);
+}
+.inv-sec-img__picture {
+  display: contents;
 }
 .inv-sec-img__thumb,
 .inv-sec-img__photo {

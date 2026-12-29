@@ -3177,7 +3177,19 @@ export default {
     lockedTitle: 'Fotos de fondo en tu invitación',
     lockedText: 'Pon tus propias fotos detrás de cada sección. Es parte del plan de pago.',
     upgrade: 'Mejorar mi plan',
+    veil: { title: 'Velo sobre la foto', template: 'Plantilla', soft: 'Suave', medium: 'Media', strong: 'Fuerte', help: 'Un velo más fuerte ayuda a leer el texto sobre la foto. La plantilla decide su color.' },
+    orphans: {
+      title: 'Fotos de secciones que esta plantilla no usa',
+      help: 'Siguen contando en tus {max} fotos de fondo. Quítalas si ya no las quieres.',
+      sections: { itinerary: 'Itinerario', locations: 'Lugares', dress_code: 'Vestimenta', padrinos: 'Padrinos', countdown: 'Cuenta atrás', save_the_date: 'Guarda la fecha', closing: 'Cierre' },
+      remove: 'Quitar',
+      removeFor: 'Quitar la foto de {section}',
+      failed: 'No pudimos quitar la foto. Inténtalo de nuevo.'
+    },
     errors: {
+      config_too_large: 'Tu invitación ya no admite más ajustes de fotos. Quita una foto para seguir.',
+      image_not_found: 'Esta sección no tiene foto.',
+      invalid_veil: 'Ese velo no es válido.',
       zone_limit: 'Ya usas las {max} fotos de fondo del plan. Quita una para poner otra.',
       plan_required: 'Las fotos de fondo son parte del plan de pago.',
       rights_required: 'Marca que tienes derecho a usar estas fotos para subirlas.',

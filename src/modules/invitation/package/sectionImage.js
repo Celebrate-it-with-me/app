@@ -25,17 +25,29 @@ export function photoTone(tone) {
 
 /**
  * The usable shape of `section.image`, or null.
- * @returns {{ srcset: string, src: string, thumbhash?: string, tone?: string, focus: string, veil?: string, width?: number, height?: number } | null}
+ * @returns {{ srcset: string, srcsetAvif?: string, luminance?: number, src: string, thumbhash?: string, tone?: string, focus: string, veil?: string, width?: number, height?: number } | null}
  */
-export function cleanSectionImage(image) {
-  if (!image || typeof image !== 'object' || !Array.isArray(image.srcset)) return null
-  const candidates = image.srcset
+function candidatesOf(list) {
+  if (!Array.isArray(list)) return []
+  return list
     .slice(0, MAX_CANDIDATES)
     .filter(c => c && typeof c.url === 'string' && URL_OK.test(c.url) && Number.isInteger(+c.w) && +c.w >= 100 && +c.w <= 4096)
     .sort((a, b) => a.w - b.w)
+}
+
+const toSrcset = list => list.map(c => `${c.url} ${+c.w}w`).join(', ')
+
+export function cleanSectionImage(image) {
+  if (!image || typeof image !== 'object') return null
+  const candidates = candidatesOf(image.srcset)
   if (!candidates.length) return null
+  const avif = candidatesOf(image.srcsetAvif)
+  const luminance = Number(image.luminance)
   return {
-    srcset: candidates.map(c => `${c.url} ${+c.w}w`).join(', '),
+    srcset: toSrcset(candidates),
+    // Only when the server could encode AVIF; the WebP `srcset` stays as the fallback.
+    srcsetAvif: avif.length ? toSrcset(avif) : undefined,
+    luminance: image.luminance !== null && image.luminance !== undefined && image.luminance !== '' && luminance >= 0 && luminance <= 100 ? luminance : undefined,
     // The smallest candidate is the fallback for browsers that ignore `srcset`.
     src: candidates[0].url,
     thumbhash: typeof image.thumbhash === 'string' && HASH.test(image.thumbhash) ? image.thumbhash : undefined,
