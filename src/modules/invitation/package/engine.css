@@ -96,9 +96,11 @@
  *    business (`data-reveal`), so it is pinned only where there is no reveal. The photo block is purely decorative
  *    (no controls), so the frame that shapes it (a torn-paper mask, a rounded arch) is left alone.
  * 2. The blocks themselves cannot be moved around in a grid/flex layout or floated away.
+ * The section photo is decorative like the cover photo (no controls), so the wrapper that only holds it (`mode="bg"`:
+ * `position`, `inset`, `z-index` -1..10) is left alone as well; the sanitiser already caps what it may say.
  * Only under a drawn package: the built-in Clásica layout is not touched.
  */
-.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native]) {
+.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo, .inv-q--section-image)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native]) {
   isolation: auto !important;
   z-index: auto !important;
   overflow: visible !important;
@@ -111,7 +113,7 @@
   order: 0 !important;
   float: none !important;
 }
-.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native], [data-reveal]) {
+.inv-root[data-inv-pkg] :is(:has(> .inv-q:not(.inv-q--cover-photo, .inv-q--section-image)), :has(> [data-inv-native])):not(.inv-q, [data-inv-native], [data-reveal]) {
   opacity: 1 !important;
 }
 .inv-root[data-inv-pkg] .inv-q,
@@ -163,4 +165,45 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/*
+ * Photo behind a section (`<q-section-image mode="bg">`, docs/guides/template-author-guide.md). The engine places and
+ * dresses it; the template only decides the veil (tokens below) and, optionally, wraps it in a `pkg-*` box.
+ *  - Placement: edge to edge in the nearest positioned ancestor (the package's wrapper, else the section) and at
+ *    z-index -1, under the package's own content (z-index <= 10) and under every system block (20). The section becomes
+ *    its own stacking context so -1 means "behind this section's content", not "behind the page".
+ *  - The veil is painted by the engine over the photo, in the frame (it never escapes it): colour/gradient from the
+ *    template, intensity = max(floor by tone, the organiser's choice, the template's own minimum). The floor is the
+ *    engine's and cannot be lowered; see the table in the author guide for the contrast it guarantees (AA).
+ *  - Parallax (`data-parallax` on the wrapper, behaviors.js) moves only the photo layer, never the veil or the content.
+ * Tokens (all optional): --pkg-veil-color | --pkg-veil (colour, default the invitation surface), --pkg-veil-to (second
+ * colour of a gradient), --pkg-veil-angle (default 180deg), --pkg-veil-alpha (intensity when the organiser has not
+ * chosen), --pkg-veil-soft | -medium | -strong (the three presets), --pkg-veil-min (raise the floor).
+ */
+.inv-root .inv-pkg:has(.inv-sec-img[data-mode="bg"]) { isolation: isolate; }
+.inv-root .inv-q--section-image[data-mode="bg"] {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+}
+.inv-sec-img[data-mode="bg"] .inv-sec-img__frame { height: 100%; aspect-ratio: auto; }
+.inv-sec-img__layer[data-photo-parallax] { inset: -16% 0; translate: 0 var(--pk-py, 0px); will-change: translate; }
+.inv-pkg { --inv-veil-floor: 0.6; }
+.inv-pkg[data-inv-photo-tone="dark"] { --inv-veil-floor: 0.6; }
+.inv-pkg[data-inv-photo-tone="light"] { --inv-veil-floor: 0.5; }
+.inv-pkg[data-inv-photo-veil="soft"] { --inv-veil-choice: var(--pkg-veil-soft, 0); }
+.inv-pkg[data-inv-photo-veil="medium"] { --inv-veil-choice: var(--pkg-veil-medium, 0.72); }
+.inv-pkg[data-inv-photo-veil="strong"] { --inv-veil-choice: var(--pkg-veil-strong, 0.85); }
+.inv-sec-img__veil {
+  --_a: max(var(--inv-veil-floor, 0.6), var(--inv-veil-choice, var(--pkg-veil-alpha, 0)), var(--pkg-veil-min, 0));
+  --_c1: var(--pkg-veil-color, var(--pkg-veil, var(--inv-surface, #fff)));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--pkg-veil-angle, 180deg),
+    color-mix(in srgb, var(--_c1) calc(var(--_a) * 100%), transparent),
+    color-mix(in srgb, var(--pkg-veil-to, var(--_c1)) calc(var(--_a) * 100%), transparent)
+  );
 }

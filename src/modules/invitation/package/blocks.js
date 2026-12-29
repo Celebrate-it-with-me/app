@@ -76,11 +76,11 @@ export const BLOCKS = {
     }
   },
   'section-image': {
-    props: { aspect: oneOf('16:10', '4:3', '1:1', '3:4', '4:5', '21:9'), fit: oneOf('cover', 'contain'), priority: bool },
+    props: { aspect: oneOf('16:10', '4:3', '1:1', '3:4', '4:5', '21:9'), fit: oneOf('cover', 'contain'), priority: bool, mode: oneOf('flow', 'bg') },
     // The photo of THIS section (`section.image`); no photo, a malformed one or one that fails to load draws nothing.
     render(props, { ctx }) {
       const image = cleanSectionImage(ctx.section?.image)
-      return image ? h(SectionImage, { image, aspect: props.aspect, fit: props.fit, priority: props.priority === true }) : null
+      return image ? h(SectionImage, { image, aspect: props.aspect, fit: props.fit, priority: props.priority === true, mode: props.mode === 'bg' ? 'bg' : 'flow' }) : null
     }
   },
   names: {
