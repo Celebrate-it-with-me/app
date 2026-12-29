@@ -3174,6 +3174,7 @@ export default {
     counter: '{n} of {max} background photos',
     focusHelp: "Tap the part of the photo that can't be cut off. The frame shows what will appear in the section.",
     rights: 'I have the right to use these photos.',
+    rightsRequired: 'Required to upload your first photo.',
     lockedTitle: 'Background photos in your invitation',
     lockedText: 'Put your own photos behind each section. It is part of the paid plan.',
     upgrade: 'Upgrade my plan',

@@ -3174,6 +3174,7 @@ export default {
     counter: '{n} de {max} fotos de fondo',
     focusHelp: 'Toca la parte de la foto que no puede quedar fuera. El recuadro muestra lo que se verá en la sección.',
     rights: 'Tengo derecho a usar estas fotos.',
+    rightsRequired: 'Obligatorio para subir tu primera foto.',
     lockedTitle: 'Fotos de fondo en tu invitación',
     lockedText: 'Pon tus propias fotos detrás de cada sección. Es parte del plan de pago.',
     upgrade: 'Mejorar mi plan',

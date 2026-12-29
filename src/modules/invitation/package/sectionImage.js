@@ -6,7 +6,11 @@
  */
 import { thumbHashToDataURL } from 'thumbhash'
 
-const URL_OK = /^(\/(?!\/)|https:\/\/)[^\s"'<>()\\]{1,500}$/
+const URL_TAIL = '[^\\s"\'<>()\\\\]{1,500}$'
+const URL_PROD = new RegExp(`^(\\/(?!\\/)|https:\\/\\/)${URL_TAIL}`)
+/** Local development serves the API over plain http (http://dev.api.cwm.com): only there it is accepted. */
+const URL_DEV = new RegExp(`^(\\/(?!\\/)|https?:\\/\\/)${URL_TAIL}`)
+const urlOk = url => (import.meta.env?.DEV ? URL_DEV : URL_PROD).test(url)
 const FOCUS = /^\d{1,3}% \d{1,3}%$/
 const HASH = /^[A-Za-z0-9+/]{8,64}={0,2}$/
 const TONES = ['light', 'dark']
@@ -31,7 +35,7 @@ function candidatesOf(list) {
   if (!Array.isArray(list)) return []
   return list
     .slice(0, MAX_CANDIDATES)
-    .filter(c => c && typeof c.url === 'string' && URL_OK.test(c.url) && Number.isInteger(+c.w) && +c.w >= 100 && +c.w <= 4096)
+    .filter(c => c && typeof c.url === 'string' && urlOk(c.url) && Number.isInteger(+c.w) && +c.w >= 100 && +c.w <= 4096)
     .sort((a, b) => a.w - b.w)
 }
 
@@ -40,7 +44,12 @@ const toSrcset = list => list.map(c => `${c.url} ${+c.w}w`).join(', ')
 export function cleanSectionImage(image) {
   if (!image || typeof image !== 'object') return null
   const candidates = candidatesOf(image.srcset)
-  if (!candidates.length) return null
+  if (!candidates.length) {
+    if (import.meta.env?.DEV && !import.meta.env?.VITEST && Array.isArray(image.srcset) && image.srcset.length) {
+      console.warn('[invitation] section photo dropped: no usable url (only relative paths and https are accepted; http only in development)')
+    }
+    return null
+  }
   const avif = candidatesOf(image.srcsetAvif)
   const luminance = Number(image.luminance)
   return {

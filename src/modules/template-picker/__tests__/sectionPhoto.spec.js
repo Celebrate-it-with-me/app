@@ -242,6 +242,18 @@ describe('CoverPhotoField as a section photo', () => {
     expect(wrapper.emitted('unlock')).toHaveLength(1)
   })
 
+  it('rights_required from the API puts the box back, required, even if the field already has a photo', async () => {
+    rightsAccepted.value = true
+    await mountField(field(VALUE))
+    expect(document.body.querySelector('[data-testid="zone-rights"]')).toBeNull()
+    http.post.mockRejectedValue(apiError(422, { errors: { photo: ['rights_required'] } }))
+    await pick()
+    expect(rightsAccepted.value).toBe(false)
+    expect(text()).toContain('Marca que tienes derecho')
+    expect(document.body.querySelector('[data-testid="zone-rights"]')).not.toBeNull()
+    expect(text()).toContain('Obligatorio para subir tu primera foto')
+  })
+
   it('blocks a fifth photo up front (the counter is full) but not changing an existing one', async () => {
     await mountField(field(), { zoneCount: 4 })
     expect(document.body.querySelector('[data-testid="zone-full"]')).not.toBeNull()

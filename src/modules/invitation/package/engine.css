@@ -207,3 +207,14 @@
     color-mix(in srgb, var(--pkg-veil-to, var(--_c1)) calc(var(--_a) * 100%), transparent)
   );
 }
+/*
+ * A package cannot switch the veil off with a transparent colour: the colour is forced opaque (the intensity is the
+ * floor/choice above, never the colour's own alpha), and a fully transparent one falls back to the invitation surface.
+ * Mixing at 99.99% keeps an opaque colour as it is and, for a transparent one, leaves only the surface colour; the relative
+ * colour then pins alpha to 1. Browsers without relative colours keep the plain declaration above.
+ */
+@supports (color: rgb(from red r g b / 1)) {
+  .inv-sec-img__veil {
+    --_c1: rgb(from color-mix(in srgb, var(--pkg-veil-color, var(--pkg-veil, var(--inv-surface, #fff))) 99.99%, var(--inv-surface, #fff)) r g b / 1);
+  }
+}

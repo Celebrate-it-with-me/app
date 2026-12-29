@@ -52,6 +52,8 @@ const focusMessage = ref('')
 const removeOpen = ref(false)
 const processing = ref(false)
 const planRequired = ref(false)
+/** The API answered 422 `rights_required`: the box stays visible (also when the field already has a photo) until it is ticked. */
+const rightsAsked = ref(false)
 let gone = false
 onBeforeUnmount(() => (gone = true))
 
@@ -157,6 +159,10 @@ async function onPick(event) {
   } catch (e) {
     const code = uploadCode(e)
     planRequired.value = code === 'plan_required'
+    if (code === 'rights_required') {
+      rights.value = false
+      rightsAsked.value = true
+    }
     error.value = message(code)
   } finally {
     uploading.value = false
@@ -270,7 +276,7 @@ async function remove() {
 
       <div class="flex min-w-0 flex-1 flex-col items-stretch gap-2">
         <p v-if="!value" class="text-sm text-ink-600">{{ t(`${ns}.emptyHint`) }}</p>
-        <UiCheckbox v-if="isZone && !value" v-model="rights" :disabled="disabled || busy" :label="t('sectionPhoto.rights')" data-testid="zone-rights" />
+        <UiCheckbox v-if="isZone && (!value || rightsAsked)" v-model="rights" :disabled="disabled || busy" :label="t('sectionPhoto.rights')" :description="t('sectionPhoto.rightsRequired')" data-testid="zone-rights" />
         <p v-if="zoneFull" class="text-sm text-ink-600" data-testid="zone-full">{{ t('sectionPhoto.errors.zone_limit', { max: zoneMax }) }}</p>
         <UiButton :variant="value ? 'secondary' : 'primary'" :loading="uploading" :disabled="disabled || busy || zoneFull" :aria-describedby="`cover-help-${eventId}-${field.id}`" @click="choose">
           <Upload class="h-4 w-4" aria-hidden="true" />

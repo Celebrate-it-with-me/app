@@ -25,7 +25,10 @@ const IMAGE = {
   height: 960
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 describe('cleanSectionImage', () => {
   it('sorts the candidates, picks the smallest as src and keeps the validated extras', () => {
@@ -40,6 +43,7 @@ describe('cleanSectionImage', () => {
   })
 
   it('drops unsafe urls, odd widths and every malformed extra', () => {
+    vi.stubEnv('DEV', false)
     expect(cleanSectionImage({ srcset: [{ url: 'javascript:alert(1)', w: 480 }, { url: '//evil.test/a.webp', w: 480 }, { url: 'http://x.test/a.webp', w: 480 }, { url: 'https://a.test/x y.webp', w: 480 }, { url: '/ok.webp', w: 12 }, null] })).toBeNull()
     const c = cleanSectionImage({ srcset: [{ url: '/images/a.webp', w: '480' }], thumbhash: '<script>', tone: 'neon', focus: 'url(x)', veil: 'full', width: 99999, height: 'x' })
     expect(c).toMatchObject({ src: '/images/a.webp', thumbhash: undefined, tone: undefined, focus: '50% 50%', veil: undefined, width: undefined, height: undefined })
@@ -56,6 +60,37 @@ describe('cleanSectionImage', () => {
     expect(photoTone({ label: 'light' })).toBe('light')
     expect(photoTone('x')).toBeUndefined()
     expect(photoTone(null)).toBeUndefined()
+  })
+})
+
+describe('cleanSectionImage urls by environment', () => {
+  const http = { srcset: [{ url: 'http://dev.api.cwm.com/storage/a.webp', w: 480 }] }
+
+  it('accepts http only in development', () => {
+    vi.stubEnv('DEV', true)
+    expect(cleanSectionImage(http)?.src).toBe('http://dev.api.cwm.com/storage/a.webp')
+    vi.stubEnv('DEV', false)
+    expect(cleanSectionImage(http)).toBeNull()
+    expect(cleanSectionImage({ srcset: [{ url: 'https://a.test/a.webp', w: 480 }] })).not.toBeNull()
+  })
+
+  it('warns in the console when development drops a photo', () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITEST', '')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    cleanSectionImage({ srcset: [{ url: 'javascript:1', w: 480 }] })
+    expect(warn).toHaveBeenCalledTimes(1)
+    cleanSectionImage({ srcset: [] })
+    cleanSectionImage(IMAGE)
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+})
+
+describe('thumbhash length (server max 64)', () => {
+  it('admits 8 to 64 characters, with or without padding', () => {
+    const at = n => cleanSectionImage({ ...IMAGE, thumbhash: 'A'.repeat(n) }).thumbhash
+    expect([at(7), at(8), at(64), at(65)]).toEqual([undefined, 'A'.repeat(8), 'A'.repeat(64), undefined])
   })
 })
 
