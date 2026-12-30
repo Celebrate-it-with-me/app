@@ -3,7 +3,7 @@ import { LIMITS, astBytes } from './policy'
 import { optionAttrs } from './facts'
 
 /** Version of the package engine this app implements. A package with a higher `engineMin` is ignored. */
-export const ENGINE = 1
+export const ENGINE = 2
 /** Longest the page waits for the package CSS and its fonts before showing the content anyway. */
 export const CSS_WAIT_MS = 1500
 const MAX_FACES = 12

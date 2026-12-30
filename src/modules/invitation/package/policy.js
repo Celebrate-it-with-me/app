@@ -36,6 +36,13 @@ export const BEHAVIOR_VALUES = {
   'data-carousel-controls': ['arrows', 'dots', 'none'],
   'data-carousel-peek': ['on', 'off']
 }
+/** Cover entrances (entrance.js): the closed catalogue, the roles a template may name and the tags that may carry one. */
+export const ENTRANCE_NAMES = ['jardin']
+export const ENTRANCE_ROLES = ['stage', 'title', 'phrase', 'eyebrow', 'accent', 'ambient', 'bits', 'curtain-left', 'curtain-right']
+export const ENTRANCE_ROLE_TAGS = new Set(['div', 'span', 'img', 'p', 'h1', 'h2', 'picture'])
+/** Roles of which an entrance has at most one. */
+export const ENTRANCE_SINGLE_ROLES = ['stage', 'title', 'curtain-left', 'curtain-right']
+
 /** Parallax strengths: fraction of the distance to the viewport centre. */
 export const PARALLAX = { subtle: 0.06, soft: 0.12, medium: 0.2 }
 
@@ -149,6 +156,8 @@ export function cleanAttr(tag, name, value, base) {
     case 'dir': return v === 'ltr' || v === 'rtl' ? v : undefined
     default:
   }
+  if (name === 'data-entrance') return ENTRANCE_NAMES.includes(v) ? v : undefined
+  if (name === 'data-entrance-role') return ENTRANCE_ROLES.includes(v) && ENTRANCE_ROLE_TAGS.has(tag) ? v : undefined
   if (Object.hasOwn(BEHAVIOR_VALUES, name)) return BEHAVIOR_VALUES[name].includes(v) ? v : undefined
   if (tag === 'a' && name === 'href') return safeLink(v) ?? undefined
   if (tag === 'a' && name === 'target') return v === '_blank' ? '_blank' : undefined
