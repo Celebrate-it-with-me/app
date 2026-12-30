@@ -1,0 +1,42 @@
+<div class="pkg-cover" data-entrance="jardin">
+  <div class="pkg-fireflies" data-entrance-role="ambient" aria-hidden="true"></div>
+  <div class="pkg-flutter" data-entrance-role="bits" aria-hidden="true">
+    <img class="pkg-bit pkg-bit--drift pkg-cover-petal-a" src="assets/img/petal-1.webp" alt="" width="160" height="126" decoding="async">
+    <img class="pkg-bit pkg-bit--drift pkg-cover-petal-b" src="assets/img/petal-4.webp" alt="" width="160" height="136" decoding="async">
+    <img class="pkg-bit pkg-bit--drift pkg-cover-petal-c" src="assets/img/petal-2.webp" alt="" width="142" height="160" decoding="async">
+    <img class="pkg-bit pkg-bit--sway pkg-cover-fly-a" src="assets/img/butterfly-1.webp" alt="" width="240" height="212" decoding="async">
+    <img class="pkg-bit pkg-bit--sway pkg-cover-fly-b" src="assets/img/butterfly-3.webp" alt="" width="240" height="216" decoding="async">
+  </div>
+  <div class="pkg-hero">
+    <div class="pkg-stage" data-entrance-role="stage">
+      <div class="pkg-photo"><q-cover-photo fit="cover" focus="50% 30%" priority="true"></q-cover-photo></div>
+      <img class="pkg-arch" data-entrance-role="accent" src="assets/img/arch.webp" alt="" width="720" height="1071" decoding="async" fetchpriority="high">
+      <img class="pkg-garland" data-entrance-role="accent" src="assets/img/garland.webp" alt="" width="900" height="325" decoding="async">
+    </div>
+    <img class="pkg-curtain" data-entrance-role="curtain-left" src="assets/img/curtain-left.webp" alt="" width="500" height="756" decoding="async">
+    <img class="pkg-curtain" data-entrance-role="curtain-right" src="assets/img/curtain-right.webp" alt="" width="500" height="752" decoding="async">
+    <div class="pkg-veil" data-entrance-role="accent" aria-hidden="true"></div>
+    <img class="pkg-bloom" data-entrance-role="accent" src="assets/img/corner.webp" alt="" width="380" height="382" decoding="async">
+    <img class="pkg-bloom pkg-bloom--r" data-entrance-role="accent" src="assets/img/corner.webp" alt="" width="380" height="382" decoding="async">
+    <div class="pkg-hero-text">
+      <p class="pkg-eyebrow" data-entrance-role="eyebrow" data-if="section.title">{{section.title}}</p>
+      <h1 class="pkg-names" data-entrance-role="title">{{event.name}}</h1>
+      <p class="pkg-phrase" data-entrance-role="phrase" data-if="section.text">{{section.text}}</p>
+    </div>
+  </div>
+  <div class="pkg-cover-body" data-reveal="rise" data-reveal-delay="200">
+    <div class="pkg-wreath">
+      <p class="pkg-wreath-text">
+        <span class="pkg-date-weekday">{{event.date|weekday}}</span>
+        <span class="pkg-date-day">{{event.date|day}}</span>
+        <span class="pkg-date-month">{{event.date|upper_month}}</span>
+        <span class="pkg-date-year">{{event.date|year}} · {{event.time}}</span>
+      </p>
+    </div>
+    <p class="pkg-description" data-if="event.description">{{event.description}}</p>
+    <p class="pkg-guest-label" data-if="guest.name">{{t.invitedFor}}</p>
+    <q-guest greeting="false" class="pkg-guest-name"></q-guest>
+    <q-seats class="pkg-seats"></q-seats>
+    <div class="pkg-cta-wrap"><q-cta action="confirm" variant="fill"></q-cta></div>
+  </div>
+</div>
