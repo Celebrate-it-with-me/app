@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "slug": "jardin-encantado",
+  "name": {
+    "es": "Jardín Encantado · Quinceañera",
+    "en": "Enchanted Garden · Quinceañera"
+  },
+  "description": {
+    "es": "Flores pintadas a mano, luciérnagas y tu foto en el centro: un jardín al anochecer para tus quince.",
+    "en": "Hand-painted flowers, fireflies and your photo at the center: a garden at dusk for your quinceañera."
+  },
+  "version": "1.3.0",
+  "level": 1,
+  "eventTypes": [
+    "quinceanera"
+  ],
+  "tier": "premium",
+  "visibility": "public",
+  "engineMin": 2,
+  "author": {
+    "name": "Quinvite"
+  },
+  "license": {
+    "id": "quinvite-project-use",
+    "summary": "Original project art for use and redistribution within Quinvite (generated with ChatGPT by Quinvite); bundled fonts under SIL OFL 1.1.",
+    "document": "LICENSES.md"
+  },
+  "variants": {
+    "hero": {
+      "values": [
+        "arch",
+        "half",
+        "full"
+      ],
+      "default": "arch"
+    }
+  },
+  "assetsCredits": [
+    {
+      "path": "assets/fonts/cormorant-garamond-latin-400-normal.woff2",
+      "title": "Cormorant Garamond Regular (latin)",
+      "author": "Cormorant Project Authors",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "path": "assets/fonts/cormorant-garamond-latin-500-italic.woff2",
+      "title": "Cormorant Garamond Medium Italic (latin)",
+      "author": "Cormorant Project Authors",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "path": "assets/fonts/cormorant-garamond-latin-600-normal.woff2",
+      "title": "Cormorant Garamond SemiBold (latin)",
+      "author": "Cormorant Project Authors",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "path": "assets/fonts/pinyon-script-latin-400-normal.woff2",
+      "title": "Pinyon Script Regular (latin)",
+      "author": "The Pinyon Project Authors",
+      "source": "https://github.com/google/fonts/tree/main/ofl/pinyonscript",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "path": "assets/img/arch.webp",
+      "title": "Flower arch",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/butterfly-1.webp",
+      "title": "Butterfly sprite 1",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/butterfly-2.webp",
+      "title": "Butterfly sprite 2",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/butterfly-3.webp",
+      "title": "Butterfly sprite 3",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/corner.webp",
+      "title": "Floral corner",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/divider.webp",
+      "title": "Floral twig divider",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/fireflies.webp",
+      "title": "Firefly lights",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/garland.webp",
+      "title": "Floral garland",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/leaf-1.webp",
+      "title": "Leaf sprite 1",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/leaf-2.webp",
+      "title": "Leaf sprite 2",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/leaf-3.webp",
+      "title": "Leaf sprite 3",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/leaf-4.webp",
+      "title": "Leaf sprite 4",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/night-sky.webp",
+      "title": "Night garden sky",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/paper-grain.webp",
+      "title": "Watercolor paper grain",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-1.webp",
+      "title": "Petal sprite 1",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-2.webp",
+      "title": "Petal sprite 2",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-3.webp",
+      "title": "Petal sprite 3",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-4.webp",
+      "title": "Petal sprite 4",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-5.webp",
+      "title": "Petal sprite 5",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/petal-6.webp",
+      "title": "Petal sprite 6",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/posy.webp",
+      "title": "Ribbon posy",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    },
+    {
+      "path": "assets/img/wreath.webp",
+      "title": "Floral wreath",
+      "author": "Quinvite / ChatGPT image generation",
+      "source": "original",
+      "license": "Quinvite project use"
+    }
+  ],
+  "thirdPartyMarks": [],
+  "entrance": {
+    "type": "video",
+    "video": {
+      "mp4": "assets/video/opening.mp4",
+      "webm": "assets/video/opening.webm",
+      "poster": "assets/img/opening-poster.webp",
+      "glow": "#FFF6E6"
+    }
+  }
+}
