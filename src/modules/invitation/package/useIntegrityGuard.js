@@ -1,5 +1,6 @@
 import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { BLOCK_SELECTOR, checkIntegrity } from './integrity'
+import { ENTRANCE_ATTR, entranceActive } from './entranceState'
 
 /** Quiet time before re-measuring after the pointer or the focus moved (a `:hover`/`:focus-within` overlay needs a moment to appear). */
 export const POINTER_DEBOUNCE = 100
@@ -9,6 +10,9 @@ export const CONFIRM_DELAY = 400
 const POINTER_EVENTS = ['pointerover', 'pointerdown', 'focusin']
 
 /** After the entrance animations (longest reveal: 800 ms delay + 900 ms) and a late safety pass. */
+/** Wait after the entrance has finished before the deferred pass. */
+export const ENTRANCE_RETRY = 200
+
 export const GUARD_DELAYS = [1800, 4500]
 
 /**
@@ -26,10 +30,25 @@ export function useIntegrityGuard({ root, active, onViolation }) {
   let wasHidden = false
   let off = () => {}
   let ro = null
+  let entranceWatch = null
   const observed = new WeakSet()
+
+  /** The page is staged (gate up or entrance running): measuring now would flag the staging. Wait for it to end, then 200 ms. */
+  function deferToEntrance() {
+    if (entranceWatch) return
+    if (typeof MutationObserver !== 'function') return void setTimeout(run, ENTRANCE_RETRY)
+    entranceWatch = new MutationObserver(() => {
+      if (entranceActive(root.value)) return
+      entranceWatch.disconnect()
+      entranceWatch = null
+      later(ENTRANCE_RETRY)
+    })
+    entranceWatch.observe(root.value, { attributes: true, attributeFilter: [ENTRANCE_ATTR] })
+  }
 
   function run() {
     if (!active.value || !root.value) return
+    if (entranceActive(root.value)) return deferToEntrance()
     const result = checkIntegrity(root.value)
     if (result.skipped) {
       wasHidden = true // not measurable (hidden iframe): keep watching, and distrust the first measure after it comes back
@@ -107,6 +126,8 @@ export function useIntegrityGuard({ root, active, onViolation }) {
     io = null
     ro?.disconnect()
     ro = null
+    entranceWatch?.disconnect()
+    entranceWatch = null
     off()
     off = () => {}
   }

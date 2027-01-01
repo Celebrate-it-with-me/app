@@ -12,7 +12,7 @@
  */
 import { Fragment, cloneVNode, h } from 'vue'
 import { BLOCKS } from './blocks'
-import { LIMITS, TAGS, VAR_ATTRS, VOID_TAGS, astBytes, cleanAttr, packageAsset } from './policy'
+import { ENTRANCE_SINGLE_ROLES, LIMITS, TAGS, VAR_ATTRS, VOID_TAGS, astBytes, cleanAttr, packageAsset } from './policy'
 import { resolveVar } from './variables'
 import PackageCarousel from './PackageCarousel'
 
@@ -20,7 +20,8 @@ const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v)
 
 /** @param {{ ctx:object, base:string, warnings?:string[] }} env */
 export function renderAst(root, env) {
-  const state = { nodes: 0, stop: false, links: 0 }
+  // entrance: how many open ancestors carry `data-entrance`, whether one was kept, and the single-use roles already taken.
+  const state = { nodes: 0, stop: false, links: 0, entrance: { open: 0, seen: false, roles: new Set() } }
   const warnings = env.warnings ?? []
   if (astBytes(root) > LIMITS.astBytes) {
     warnings.push(`AST larger than ${LIMITS.astBytes} bytes: section ignored`)
@@ -111,6 +112,11 @@ export function renderAst(root, env) {
         const vnode = block.render(props, env, kids)
         if (!vnode) return null
         const attrs = cleanAttrs('div', node.attrs)
+        // A system block is never staged by an entrance: the markers belong to the package's own elements.
+        for (const marker of ['data-entrance', 'data-entrance-role']) {
+          if (marker in attrs) warn(`${marker} on block "${name.slice(0, 40)}": dropped`)
+          delete attrs[marker]
+        }
         return Object.keys(attrs).length ? cloneVNode(vnode, attrs) : vnode
       }
       case 'fragment': {
@@ -161,6 +167,20 @@ export function renderAst(root, env) {
       return null
     }
     const props = cleanAttrs(tag, node.attrs)
+    const entrance = state.entrance
+    if ('data-entrance' in props && (env.ctx.section?.type !== 'cover' || entrance.seen)) {
+      warn('data-entrance outside the cover, or a second one: dropped')
+      delete props['data-entrance']
+    }
+    if ('data-entrance-role' in props) {
+      const role = props['data-entrance-role']
+      if (entrance.open === 0 || (ENTRANCE_SINGLE_ROLES.includes(role) && entrance.roles.has(role))) {
+        warn(`data-entrance-role="${role}": no entrance above it, or already used: dropped`)
+        delete props['data-entrance-role']
+      } else entrance.roles.add(role)
+    }
+    const opens = 'data-entrance' in props
+    if (opens) entrance.seen = true
     if (tag === 'a') {
       if (!props.href) delete props.target
       if (props.href?.startsWith('https:')) props.rel = 'noopener noreferrer'
@@ -168,7 +188,9 @@ export function renderAst(root, env) {
     if (tag === 'img' && props.alt === undefined) props.alt = ''
     if (VOID_TAGS.has(tag)) return h(tag, props)
     if (tag === 'a') state.links++
+    if (opens) entrance.open++
     const kids = children(node.children, depth)
+    if (opens) entrance.open--
     if (tag === 'a') state.links--
     if (props['data-carousel']) {
       const labels = { carousel: env.ctx.tt('gallery.carousel'), previous: env.ctx.tt('gallery.previous'), next: env.ctx.tt('gallery.next') }

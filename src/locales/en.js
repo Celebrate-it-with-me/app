@@ -506,6 +506,7 @@ export default {
       next: 'Next photo',
       carousel: 'Photos, swipe sideways'
     },
+    entrance: { open: 'Tap to open', openLabel: 'Tap to open the invitation', skip: 'Open without animation' },
     music: {
       fallbackTitle: 'Background music',
       play: 'Play music',

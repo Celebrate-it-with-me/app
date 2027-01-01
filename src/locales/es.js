@@ -506,6 +506,7 @@ export default {
       next: 'Foto siguiente',
       carousel: 'Fotos, desliza hacia los lados'
     },
+    entrance: { open: 'Toca para abrir', openLabel: 'Toca para abrir la invitación', skip: 'Abrir sin animación' },
     music: {
       fallbackTitle: 'Música de fondo',
       play: 'Reproducir música',

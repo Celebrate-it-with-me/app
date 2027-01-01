@@ -26,6 +26,7 @@ const fromPackage = section => !!props.pkg && section.render === 'package' && !!
       :count="sections.length"
       :base="pkg.base"
       :strings="pkg.strings"
+      :entrance="pkg.entrance"
     />
     <!-- With a package active every section gets the same position hooks, so decoration follows the real order. -->
     <div

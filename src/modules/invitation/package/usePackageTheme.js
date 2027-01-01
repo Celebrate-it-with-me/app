@@ -3,7 +3,7 @@ import { LIMITS, astBytes } from './policy'
 import { optionAttrs } from './facts'
 
 /** Version of the package engine this app implements. A package with a higher `engineMin` is ignored. */
-export const ENGINE = 1
+export const ENGINE = 2
 /** Longest the page waits for the package CSS and its fonts before showing the content anyway. */
 export const CSS_WAIT_MS = 1500
 const MAX_FACES = 12
@@ -78,6 +78,17 @@ function warnRejectedOrigin(raw) {
   console.warn('[invitation package] CSS dropped: its origin is not allowed (https on the template assets origin, VITE_TEMPLATE_ASSETS_ORIGIN); showing plain Clásica')
 }
 
+const GLOW = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** `theme.package.entrance`: only the `video` kind, with its files on the allowed origin; anything else is no video entrance. */
+export function readEntrance(raw, origin) {
+  if (raw?.type !== 'video' || !raw.video) return null
+  const url = value => (value ? allowedAssetUrl(value, origin) : null)
+  const { mp4, webm, poster, glow } = raw.video
+  if (!url(mp4) || !url(poster)) return null
+  return { type: 'video', video: { mp4: url(mp4), webm: url(webm), poster: url(poster), glow: typeof glow === 'string' && GLOW.test(glow) ? glow : null } }
+}
+
 /** Checks the `theme.package` block of the payload; returns what the engine needs or null (→ plain Clásica). */
 export function readPackage(pkg, origin) {
   if (!pkg || typeof pkg !== 'object') return null
@@ -95,7 +106,7 @@ export function readPackage(pkg, origin) {
   const total = Object.values(templates).reduce((sum, ast) => sum + astBytes(ast), layout ? astBytes(layout) : 0)
   if (total > LIMITS.packageBytes) return null
   const strings = pkg.strings && typeof pkg.strings === 'object' ? pkg.strings : undefined
-  return { slug: pkg.slug, version: String(pkg.version ?? ''), cssUrl, base: cssUrl.replace(/[^/]*$/, ''), preload, templates, layout, strings }
+  return { slug: pkg.slug, version: String(pkg.version ?? ''), cssUrl, base: cssUrl.replace(/[^/]*$/, ''), preload, templates, layout, strings, entrance: readEntrance(pkg.entrance, origin) }
 }
 
 /**
@@ -196,6 +207,7 @@ export function usePackageTheme(getPackage) {
     templates: computed(() => current.value?.templates ?? {}),
     layout: computed(() => current.value?.layout ?? null),
     strings: computed(() => current.value?.strings),
+    entrance: computed(() => current.value?.entrance ?? null),
     /** `data-inv-opt-<id>` attributes for the root while the package is usable (see facts.js). */
     optionAttrs: computed(() => (state.value === 'loading' || state.value === 'ready' ? optionAttrs(getPackage()?.options) : {}))
   }

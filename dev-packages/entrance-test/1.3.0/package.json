@@ -1,0 +1,26 @@
+{
+  "slug": "entrance-test",
+  "version": "1.3.0",
+  "engineMin": 2,
+  "preload": [],
+  "options": {
+    "hero": "arch"
+  },
+  "devTheme": {
+    "name": "jardin-encantado",
+    "preset": "lila",
+    "colors": {
+      "surface": "#F4EFF8",
+      "surfaceAlt": "#EBE2F3",
+      "ink": "#3A2F4A",
+      "inkSoft": "#5E4F78",
+      "accent": "#B9A4D6",
+      "primary": "#4F6B3E"
+    },
+    "fonts": {
+      "heading": "Cormorant Garamond",
+      "body": "Figtree",
+      "script": "Pinyon Script"
+    }
+  }
+}

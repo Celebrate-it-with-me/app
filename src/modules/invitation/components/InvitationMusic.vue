@@ -7,7 +7,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Pause, Play } from 'lucide-vue-next'
 import { useInvitationContext } from '../composables/useInvitation'
-import { AUDIO_EVENT, announceAudio } from '../composables/audioBus'
+import { AUDIO_EVENT, MUSIC_START_EVENT, announceAudio } from '../composables/audioBus'
 
 const props = defineProps({
   section: { type: Object, required: true },
@@ -74,6 +74,18 @@ async function toggle() {
   }
 }
 
+/** Dispatched synchronously from the entrance gate's tap (audioBus.requestMusicStart): same gesture, same player. */
+async function onStartRequest() {
+  if (unavailable.value) return
+  const element = ensureAudio()
+  if (!element.paused) return
+  try {
+    await element.play()
+  } catch {
+    /* the browser refused: the button is still there */
+  }
+}
+
 // A suggested-song preview starts: the background music steps aside.
 function onOtherAudio(event) {
   if (event.detail?.source !== 'background' && audio && !audio.paused) audio.pause()
@@ -88,11 +100,13 @@ const bar = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 63
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
   window.addEventListener(AUDIO_EVENT, onOtherAudio)
+  window.addEventListener(MUSIC_START_EVENT, onStartRequest)
   if (bar) document.documentElement.style.scrollPaddingBottom = '5rem'
 })
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibility)
   window.removeEventListener(AUDIO_EVENT, onOtherAudio)
+  window.removeEventListener(MUSIC_START_EVENT, onStartRequest)
   if (bar) document.documentElement.style.scrollPaddingBottom = ''
   if (!audio) return
   audio.pause()

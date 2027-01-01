@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import i18n from '@/locales/i18n'
 import { INVITATION_KEY } from '../composables/useInvitation'
 import InvitationMusic from '../components/InvitationMusic.vue'
+import { requestMusicStart } from '../composables/audioBus'
 
 const tt = (key, params = {}) => i18n.global.t(`invitation.${key}`, params, { locale: 'es' })
 
@@ -22,10 +23,14 @@ beforeEach(() => {
   HTMLMediaElement.prototype.play = play
   HTMLMediaElement.prototype.pause = pause
 })
-afterEach(() => vi.restoreAllMocks())
+const mountedPlayers = []
+afterEach(() => {
+  mountedPlayers.splice(0).forEach(wrapper => wrapper.unmount())
+  vi.restoreAllMocks()
+})
 
 function mountMusic({ preview = false, data = {} } = {}) {
-  return mount(InvitationMusic, {
+  const wrapper = mount(InvitationMusic, {
     props: {
       section: {
         type: 'music',
@@ -36,6 +41,8 @@ function mountMusic({ preview = false, data = {} } = {}) {
     },
     global: { provide: { [INVITATION_KEY]: { invitation: ref({ locale: 'es' }), tt, preview } } }
   })
+  mountedPlayers.push(wrapper)
+  return wrapper
 }
 
 describe('InvitationMusic', () => {
@@ -94,5 +101,35 @@ describe('InvitationMusic', () => {
     // the bar spans the width on phones and only floats from `sm` up
     expect(wrapper.html()).toContain('inset-x-0')
     expect(wrapper.html()).toContain('sm:right-4')
+  })
+})
+
+describe('entrance gate asking for the music (requestMusicStart)', () => {
+  it('starts the player from the gate tap, once, and leaves a playing track alone', async () => {
+    const wrapper = mountMusic()
+    requestMusicStart()
+    await flushPromises()
+    expect(play).toHaveBeenCalledTimes(1)
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true')
+    requestMusicStart()
+    await flushPromises()
+    expect(play).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    requestMusicStart()
+    expect(play).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing in the organiser preview or without a track, and a refusal from the browser is silent', async () => {
+    mountMusic({ preview: true })
+    mountMusic({ data: { url: '' } })
+    requestMusicStart()
+    await flushPromises()
+    expect(play).not.toHaveBeenCalled()
+    play.mockRejectedValueOnce(new Error('NotAllowedError'))
+    const wrapper = mountMusic()
+    requestMusicStart()
+    await flushPromises()
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.find('[role="status"]').text()).toBe('')
   })
 })
