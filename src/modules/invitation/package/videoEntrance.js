@@ -25,6 +25,8 @@ export function createVideoScene({ video: config }, texts) {
   const layer = document.createElement('div')
   layer.className = 'inv-e-video'
   layer.setAttribute('data-inv-system-ui', '')
+  // The wash behind the words follows the art's light colour, not the palette: the video is the same on every palette.
+  if (config.glow) layer.style.setProperty('--e-glow', config.glow)
 
   const video = document.createElement('video')
   video.className = 'inv-e-video__media'

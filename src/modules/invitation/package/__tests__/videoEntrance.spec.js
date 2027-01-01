@@ -135,6 +135,12 @@ describe('the scene pieces', () => {
     expect(() => scene.destroy()).not.toThrow()
   })
 
+  it('the wash behind the words takes the glow colour, so it does not turn dark on a night palette', () => {
+    expect(createVideoScene(ENTRANCE, []).layer.style.getPropertyValue('--e-glow')).toBe('#FFF6E6')
+    const plain = { ...ENTRANCE, video: { ...ENTRANCE.video, glow: null } }
+    expect(createVideoScene(plain, []).layer.style.getPropertyValue('--e-glow')).toBe('')
+  })
+
   it('the flash takes the glow colour, or the page surface', () => {
     expect(createFlash('#abc').style.getPropertyValue('--e-glow')).toBe('#abc')
     expect(createFlash(null).style.getPropertyValue('--e-glow')).toBe('')

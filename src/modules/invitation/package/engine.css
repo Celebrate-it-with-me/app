@@ -326,7 +326,7 @@
   text-align: center;
   pointer-events: none;
   /* a soft wash of the page colour keeps the words readable over any art */
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--inv-surface, #fff) 80%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--e-glow, var(--inv-surface, #fff)) 80%, transparent), transparent);
 }
 /* A wide screen: the portrait video keeps its shape, centred, its edges melting into the page colour. */
 @media (min-aspect-ratio: 3/4) {
