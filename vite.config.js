@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
-const TYPES = { css: 'text/css', json: 'application/json', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' }
+const TYPES = { css: 'text/css', json: 'application/json', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', webm: 'video/webm' }
 
 // Build info for /version.json: version from package.json; commit and build time from APP_COMMIT / APP_BUILT_AT,
 // else git (commit) and the clock; commit is null when neither is available.
@@ -59,10 +59,14 @@ function devTemplatePackages() {
             const meta = read('package.json')
             const ast = read('ast.json')
             const base = `/template-packages/${slug}/${version}/`
+            // The manifest's video entrance, with its files resolved like every other asset (null when there is none).
+            const declared = fs.existsSync(path.join(dir, 'manifest.json')) ? read('manifest.json').entrance : null
+            const video = declared?.type === 'video' ? declared.video : null
+            const entrance = video ? { type: 'video', video: { mp4: base + video.mp4, webm: video.webm ? base + video.webm : null, poster: base + video.poster, glow: video.glow ?? null } } : null
             const body = {
               slug, version, engineMin: meta.engineMin ?? 1, cssUrl: `${base}theme.css`,
               preload: (meta.preload ?? []).map(item => ({ ...item, url: base + item.path })),
-              templates: ast.templates, layout: ast.layout ?? null, strings: fs.existsSync(path.join(dir, 'strings.json')) ? read('strings.json') : undefined,
+              templates: ast.templates, layout: ast.layout ?? null, entrance, strings: fs.existsSync(path.join(dir, 'strings.json')) ? read('strings.json') : undefined,
               devTheme: meta.devTheme
             }
             res.setHeader('Content-Type', TYPES.json)

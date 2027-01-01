@@ -42,7 +42,7 @@ const MIN_VISIBLE = 40
  * a hit on it is neither "ok" nor an occlusion by the package. Package classes are forced to `pkg-*` by the
  * sanitiser, so a package cannot dress its own elements up as these.
  */
-export const SYSTEM_UI_SELECTOR = '.inv-music, [data-inv-system-ui], [role="dialog"], [data-reka-popper-content-wrapper]'
+export const SYSTEM_UI_SELECTOR = '.inv-music, .inv-e-gate, [data-inv-system-ui], [role="dialog"], [data-reka-popper-content-wrapper]'
 /** Interactive controls the pointer test is run on, one by one (W7 N-1). */
 export const CONTROL_SELECTOR = 'button, a[href], input, select, textarea, [role="button"]'
 /** Controls judged per block and per run (cost bound; a block has a handful). */

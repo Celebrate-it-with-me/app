@@ -44,7 +44,7 @@ const { tt, locale } = context
 // Template packages (installed, or an uploaded draft the API serves from staging): the same engine as the public
 // invitation, so the reviewer sees exactly what guests will see, including the integrity guard's fallback.
 const pkg = usePackageTheme(() => invitation.value?.theme?.package)
-const usable = computed(() => (pkg.usable.value ? { templates: pkg.templates.value, base: pkg.base.value, strings: pkg.strings.value } : null))
+const usable = computed(() => (pkg.usable.value ? { templates: pkg.templates.value, base: pkg.base.value, strings: pkg.strings.value, entrance: pkg.entrance.value } : null))
 const layout = computed(() => (usable.value && pkg.layout.value && layoutIsValid(pkg.layout.value) ? pkg.layout.value : null))
 const rootEl = ref(null)
 const guardProblems = ref(null)
