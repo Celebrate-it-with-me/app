@@ -54,7 +54,7 @@ context.changeLanguage = changeLanguage
 
 /** What the sections need from the package while it is usable (CSS loading or ready). */
 const usable = computed(() =>
-  pkg.usable.value ? { templates: pkg.templates.value, base: pkg.base.value, strings: pkg.strings.value } : null
+  pkg.usable.value ? { templates: pkg.templates.value, base: pkg.base.value, strings: pkg.strings.value, entrance: pkg.entrance.value } : null
 )
 /** `layout.html`, only with exactly one `<q-sections>` (otherwise the plain stack of sections is drawn). */
 const layout = computed(() => (usable.value && pkg.layout.value && layoutIsValid(pkg.layout.value) ? pkg.layout.value : null))

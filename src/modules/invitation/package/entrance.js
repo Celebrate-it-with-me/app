@@ -12,6 +12,7 @@
 import { BLOCK_SELECTOR } from './integrity'
 import { ENTRANCE_ATTR, PENDING_ATTR } from './entranceState'
 import { photoParallaxAllowed, prefersReducedMotion } from './behaviors'
+import { createFlash, createVideoScene, watchPlayback } from './videoEntrance'
 
 export const VISIT_TTL = 12 * 60 * 60 * 1000
 /** Longest wait for fonts and the decoded photo before the gate shows anyway. */
@@ -19,6 +20,10 @@ export const READY_MAX = 1200
 /** Once the package is ready, the cover is never kept hidden longer than this. */
 export const WATCHDOG = 2500
 export const CALM_MS = 350
+export const FLASH_MS = 600
+export const FLASH_OUT_MS = 500
+/** No video opening lasts longer than this, whatever the file does. */
+export const VIDEO_LIMIT = 15000
 const PACKAGE_MAX = 8000
 const SPEED_UP = 10
 const NOOP = () => {}
@@ -157,18 +162,25 @@ function packageReady(root) {
 /**
  * Starts the entrance of a package cover, if its template asked for one.
  * @param {HTMLElement} cover the cover section wrapper
- * @param {{ key?: string, tt?: Function, onMusic?: Function, replay?: boolean }} options
+ * `data-entrance="video"` also needs `options.entrance` (the package's `{ type: 'video', video }` payload).
+ * @param {{ key?: string, tt?: Function, onMusic?: Function, replay?: boolean, entrance?: object }} options
  * @returns {() => void} clean-up (idempotent)
  */
 export function startEntrance(cover, options = {}) {
   const host = cover?.querySelector?.('[data-entrance]')
   const root = cover?.closest?.('.inv-root')
   const name = host?.dataset.entrance
-  if (!host || !root || !Object.hasOwn(ENTRANCES, name)) return NOOP
+  const isVideo = name === 'video'
+  if (!host || !root || (isVideo ? options.entrance?.type !== 'video' : !Object.hasOwn(ENTRANCES, name))) return NOOP
   // Hidden tab, or the page was restored scrolled / opened on an anchor: the cover is not on screen, nothing to stage.
   if (document.hidden || (window.scrollY || 0) > 8) return NOOP
 
   const mode = entranceMode()
+  // Reduced motion or Save-Data: the video entrance is a plain button, and nothing of the video is downloaded.
+  const plain = mode === 'reduced' || (isVideo && !!navigator.connection?.saveData)
+  const seen = !options.replay && wasSeen(options.key)
+  let scene = null
+  let flashed = false
   const timers = []
   const offs = []
   const anims = []
@@ -260,11 +272,13 @@ export function startEntrance(cover, options = {}) {
         /* already gone */
       }
     })
+    scene?.destroy()
     extras.forEach(el => el.remove())
     gate?.remove()
     host.removeAttribute('inert')
     unlock()
     touched.forEach(([el, prop]) => el.style.removeProperty(prop))
+    root.removeAttribute('data-e-video')
     root.removeAttribute(ENTRANCE_ATTR)
     root.removeAttribute(PENDING_ATTR)
   }
@@ -277,8 +291,7 @@ export function startEntrance(cover, options = {}) {
   /** Second visit: no gate, no staging; the pieces just fade in. */
   function calm() {
     root.setAttribute(ENTRANCE_ATTR, 'running')
-    const curtains = ['curtain-left', 'curtain-right'].flatMap(roles)
-    curtains.forEach(el => set(el, 'display', 'none', 'important'))
+    hideCurtains()
     root.removeAttribute(PENDING_ATTR)
     if (mode === 'reduced') return end()
     const targets = ['eyebrow', 'title', 'phrase', 'accent', 'ambient'].flatMap(roles).concat(c.bits())
@@ -306,6 +319,44 @@ export function startEntrance(cover, options = {}) {
     whenDone()
   }
 
+  /** A cream flash grows from the centre; under it the video goes away, and the flash fades onto the live invitation. */
+  function flash() {
+    if (flashed || disposed) return
+    flashed = true
+    const el = createFlash(options.entrance.video.glow)
+    cover.appendChild(el)
+    extras.push(el)
+    const grow = c.A(el, [{ opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.4, offset: 0.55 }, { opacity: 1, scale: 2.8 }], { duration: FLASH_MS, easing: EASE.soft })
+    grow.finished
+      .then(() => {
+        if (disposed) return
+        scene.destroy()
+        gate?.remove()
+        host.removeAttribute('inert')
+        unlock()
+        return c.A(el, [{ opacity: 1, scale: 2.8 }, { opacity: 0, scale: 2.8 }], { duration: FLASH_OUT_MS, easing: 'ease-out' }).finished.then(end)
+      })
+      .catch(NOOP) // cancelled by end()
+  }
+
+  /** The tap: play() is called straight from it (browsers only start media from a gesture). */
+  function playVideo() {
+    root.setAttribute(ENTRANCE_ATTR, 'running')
+    const { video, words } = scene
+    watchPlayback(video, timers, flash)
+    try {
+      video.play()?.catch(flash)
+    } catch {
+      flash()
+    }
+    gate.style.pointerEvents = 'none'
+    for (const el of [words, gate]) c.A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out' })
+    const skip = event => !event.repeat && flash()
+    for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown']) listen(window, type, skip, { passive: true })
+    listen(document, 'visibilitychange', () => document.hidden && end())
+    timers.push(setTimeout(end, VIDEO_LIMIT))
+  }
+
   function open(animated) {
     if (opened || disposed) return
     opened = true
@@ -316,20 +367,30 @@ export function startEntrance(cover, options = {}) {
     } catch {
       /* the music has its own button */
     }
+    if (animated && scene) return playVideo()
     gate?.remove()
     host.removeAttribute('inert')
     unlock()
-    if (animated && mode !== 'reduced') run()
+    if (animated && !plain && !isVideo) run()
     else end()
   }
 
+  const hideCurtains = () => ['curtain-left', 'curtain-right'].flatMap(roles).forEach(el => set(el, 'display', 'none', 'important'))
+
   function showGate() {
-    const simple = mode === 'reduced' || !placeCurtains()
-    if (mode === 'reduced') ['curtain-left', 'curtain-right'].flatMap(roles).forEach(el => set(el, 'display', 'none', 'important'))
+    if (isVideo || mode === 'reduced') hideCurtains()
+    if (isVideo && !plain) {
+      scene = createVideoScene(options.entrance, ['eyebrow', 'title', 'phrase'].flatMap(roles))
+      // The video layer covers the page, so the template's pieces keep their own look underneath.
+      root.setAttribute('data-e-video', '')
+      cover.appendChild(scene.layer)
+    }
+    const simple = !scene && (plain || !placeCurtains())
     const tt = options.tt ?? (key => key)
     gate = document.createElement('div')
     gate.className = 'inv-e-gate'
     gate.setAttribute('data-inv-system-ui', '')
+    if (scene) gate.setAttribute('data-video', '')
     if (simple) gate.setAttribute('data-solid', '')
     const button = document.createElement('button')
     button.type = 'button'
@@ -348,11 +409,16 @@ export function startEntrance(cover, options = {}) {
     overflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
     root.removeAttribute(PENDING_ATTR)
-    if (!simple) listen(window, 'resize', placeCurtains)
+    if (!simple && !scene) listen(window, 'resize', placeCurtains)
   }
 
   async function settle() {
     const photos = [...host.querySelectorAll('img')].filter(visible).map(img => img.decode?.().catch(NOOP))
+    if (isVideo && !plain && !seen) {
+      const poster = new Image()
+      poster.src = options.entrance.video.poster
+      photos.push(poster.decode?.().catch(NOOP))
+    }
     const ready = Promise.all([document.fonts?.ready, ...photos])
     await Promise.race([ready, new Promise(resolve => timers.push(setTimeout(resolve, READY_MAX)))])
   }
@@ -366,7 +432,7 @@ export function startEntrance(cover, options = {}) {
       timers.push(setTimeout(() => !gate && !opened && end(), WATCHDOG))
       await settle()
       if (disposed) return
-      if (!options.replay && wasSeen(options.key)) calm()
+      if (seen) calm()
       else showGate()
     } catch {
       end()

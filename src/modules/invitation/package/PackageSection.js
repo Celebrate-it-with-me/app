@@ -24,7 +24,9 @@ export default defineComponent({
     count: { type: Number, required: true },
     /** Absolute base URL of the package files (ends with '/'). */
     base: { type: String, required: true },
-    strings: { type: Object, default: undefined }
+    strings: { type: Object, default: undefined },
+    /** The package's `entrance` payload (video entrances only). */
+    entrance: { type: Object, default: null }
   },
   setup(props) {
     const root = ref(null)
@@ -39,7 +41,7 @@ export default defineComponent({
       // The cover's entrance (gate, choreography, music on the same tap). The author's preview and `?entrance=replay` always play it.
       if (props.section.type === 'cover') {
         const replay = context.preview === true || new URLSearchParams(window.location.search).get('entrance') === 'replay'
-        stopEntrance = startEntrance(root.value, { key: visitKey(context.slug?.(), context.code?.()), tt: context.tt, onMusic: requestMusicStart, replay })
+        stopEntrance = startEntrance(root.value, { key: visitKey(context.slug?.(), context.code?.()), tt: context.tt, onMusic: requestMusicStart, replay, entrance: props.entrance })
       }
     })
     onBeforeUnmount(() => {

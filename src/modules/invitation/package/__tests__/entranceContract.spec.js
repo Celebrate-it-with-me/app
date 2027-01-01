@@ -20,8 +20,8 @@ describe('contract: the engine version', () => {
 })
 
 describe('policy: data-entrance and data-entrance-role', () => {
-  it('only knows the "jardin" entrance and the nine roles, on div, span, img, p, h1, h2 and picture', () => {
-    expect(ENTRANCE_NAMES).toEqual(['jardin'])
+  it('only knows the "jardin" and "video" entrances and the nine roles, on div, span, img, p, h1, h2 and picture', () => {
+    expect(ENTRANCE_NAMES).toEqual(['jardin', 'video'])
     expect(ENTRANCE_ROLES).toEqual(['stage', 'title', 'phrase', 'eyebrow', 'accent', 'ambient', 'bits', 'curtain-left', 'curtain-right'])
     expect([...ENTRANCE_ROLE_TAGS].sort()).toEqual(['div', 'h1', 'h2', 'img', 'p', 'picture', 'span'])
     expect(cleanAttr('div', 'data-entrance', 'jardin')).toBe('jardin')

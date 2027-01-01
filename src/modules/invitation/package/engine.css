@@ -228,8 +228,8 @@
  */
 .inv-root[data-e-pending] [data-entrance-role],
 .inv-root[data-e-pending] [data-entrance-role] * { visibility: hidden !important; }
-.inv-root[data-inv-entrance] :is([data-entrance-role="title"], [data-entrance-role="eyebrow"], [data-entrance-role="phrase"], [data-entrance-role="accent"], [data-entrance-role="ambient"]),
-.inv-root[data-inv-entrance] [data-entrance-role="bits"] > * { opacity: 0; }
+.inv-root[data-inv-entrance]:not([data-e-video]) :is([data-entrance-role="title"], [data-entrance-role="eyebrow"], [data-entrance-role="phrase"], [data-entrance-role="accent"], [data-entrance-role="ambient"]),
+.inv-root[data-inv-entrance]:not([data-e-video]) [data-entrance-role="bits"] > * { opacity: 0; }
 .inv-root [data-entrance-role^="curtain-"] { display: none; }
 .inv-root[data-inv-entrance] [data-entrance-role^="curtain-"] {
   display: block;
@@ -310,3 +310,39 @@
 .inv-e-gate__skip:focus-visible { outline: 3px solid var(--inv-primary, #333); outline-offset: 3px; }
 @keyframes inv-e-gate-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes inv-e-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+
+/* Video entrance: the poster fills the screen (it is the video's), the template's words sit on top, the gate at the foot. */
+.inv-e-video { position: fixed; inset: 0; z-index: 35; overflow: hidden; background: var(--inv-surface, #fff); }
+.inv-e-video__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inv-e-video__words {
+  position: absolute;
+  top: max(5vh, env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 1.25rem;
+  text-align: center;
+  pointer-events: none;
+  /* a soft wash of the page colour keeps the words readable over any art */
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--inv-surface, #fff) 80%, transparent), transparent);
+}
+/* A wide screen: the portrait video keeps its shape, centred, its edges melting into the page colour. */
+@media (min-aspect-ratio: 3/4) {
+  .inv-e-video__media { left: 50%; right: auto; width: auto; aspect-ratio: 9 / 16; translate: -50% 0; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+}
+.inv-e-gate[data-video] { justify-content: flex-end; padding-bottom: max(7vh, env(safe-area-inset-bottom)); }
+.inv-e-flash {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 45;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--e-glow, var(--inv-surface, #fff)) 62%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}

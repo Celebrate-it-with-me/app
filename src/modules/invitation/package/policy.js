@@ -37,7 +37,7 @@ export const BEHAVIOR_VALUES = {
   'data-carousel-peek': ['on', 'off']
 }
 /** Cover entrances (entrance.js): the closed catalogue, the roles a template may name and the tags that may carry one. */
-export const ENTRANCE_NAMES = ['jardin']
+export const ENTRANCE_NAMES = ['jardin', 'video']
 export const ENTRANCE_ROLES = ['stage', 'title', 'phrase', 'eyebrow', 'accent', 'ambient', 'bits', 'curtain-left', 'curtain-right']
 export const ENTRANCE_ROLE_TAGS = new Set(['div', 'span', 'img', 'p', 'h1', 'h2', 'picture'])
 /** Roles of which an entrance has at most one. */
