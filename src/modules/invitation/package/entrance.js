@@ -219,7 +219,6 @@ export function startEntrance(cover, options = {}) {
       return el
     },
     A(el, keyframes, timing = {}) {
-      if (!el) return null
       // Several stops: the effect easing would warp the whole timeline, so it moves onto each stop.
       let frames = keyframes
       let easing = timing.easing ?? EASE.out
@@ -245,7 +244,7 @@ export function startEntrance(cover, options = {}) {
     const left = c.one('curtain-left')
     const right = c.one('curtain-right')
     if (!left || !right) return (geometry = null)
-    const parent = left.offsetParent ?? left.parentElement ?? cover
+    const parent = left.offsetParent ?? left.parentElement // null only where there is no layout
     const stage = c.one('stage') ?? host.querySelector('[data-q="cover-photo"]') ?? host
     const s = box(stage, parent)
     const total = Math.min(parent.clientWidth || s.w + 64, s.w + 64)

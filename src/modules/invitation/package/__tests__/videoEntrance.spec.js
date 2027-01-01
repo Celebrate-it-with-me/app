@@ -313,6 +313,31 @@ describe('video entrance: the tap', () => {
   })
 })
 
+describe('video entrance: edges', () => {
+  it('waits for the metadata before aiming the flash', async () => {
+    start(page())
+    await gate()
+    tap()
+    progress(1, NaN)
+    expect(grows()).toHaveLength(0)
+    progress(4, 4.1)
+    expect(grows()).toHaveLength(1)
+  })
+
+  it('disposed right as the flash reaches full, it touches nothing afterwards', async () => {
+    const p = page()
+    const stop = start(p)
+    await gate()
+    tap()
+    window.dispatchEvent(new Event('pointerdown'))
+    grows()[0].done()
+    stop()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(grows()).toHaveLength(1)
+    expect(q('.inv-e-flash')).toBeNull()
+  })
+})
+
 describe('video entrance: nothing is downloaded', () => {
   it.each([[{ reduced: true }], [{ saveData: true }]])('with %j: a plain button that opens at once', async setting => {
     env(setting)
