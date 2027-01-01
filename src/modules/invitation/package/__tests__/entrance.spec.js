@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CALM_MS, ENTRANCES, READY_MAX, VISIT_TTL, entranceMode, markSeen, movable, startEntrance, visitKey, wasSeen } from '../entrance'
+import { CALM_MS, ENTRANCES, READY_MAX, VISIT_TTL, WATCHDOG, entranceMode, markSeen, movable, startEntrance, visitKey, wasSeen } from '../entrance'
 
 const KEY = visitKey('xv', 'VAL001')
 let anims
@@ -494,5 +494,70 @@ describe('dispose', () => {
     start(p)
     await vi.waitFor(() => expect(p.root.hasAttribute('data-inv-entrance')).toBe(false))
     broken.mockRestore()
+  })
+})
+
+describe('edges of the staging', () => {
+  const open = async p => {
+    start(p)
+    await settle()
+    document.querySelector('.inv-e-gate__open').click()
+  }
+
+  it('a bit without a src is treated as a petal, and a corner flower on the right swings the other way', async () => {
+    const p = page({ hero: 'full' })
+    p.host.querySelector('[data-entrance-role="bits"]').insertAdjacentHTML('beforeend', '<span class="pkg-dot"></span>')
+    p.host.querySelector('.pkg-bloom').getBoundingClientRect = () => ({ left: 900, top: 0, width: 100, height: 100 })
+    await open(p)
+    expect(anims.find(a => a.target.className === 'pkg-dot').keyframes[0].rotate).toBeDefined()
+    expect(anims.find(a => a.target.className === 'pkg-bloom').keyframes[0].rotate).toBe('-14deg')
+    await finishAll()
+  })
+
+  it.each([
+    ['the cover photo when there is no stage', true, '[data-q="cover-photo"]'],
+    ['the whole entrance when there is neither', false, '[data-entrance]']
+  ])('the doors are measured on %s', async (_, keepPhoto, expected) => {
+    const p = page()
+    p.host.querySelector('[data-entrance-role="stage"]').removeAttribute('data-entrance-role')
+    if (!keepPhoto) p.host.querySelector('[data-q="cover-photo"]').remove()
+    const target = expected === '[data-entrance]' ? p.host : p.host.querySelector(expected)
+    target.getBoundingClientRect = () => ({ left: 0, top: 40, width: 200, height: 300 })
+    start(p)
+    await settle()
+    expect(p.host.querySelector('[data-entrance-role="curtain-left"]').style.height).toBe('300px')
+  })
+
+  it('the watchdog leaves a gate that is up alone', async () => {
+    vi.useFakeTimers()
+    const p = page()
+    start(p)
+    await vi.advanceTimersByTimeAsync(WATCHDOG + 100)
+    expect(document.querySelector('.inv-e-gate')).not.toBeNull()
+    expect(p.root.getAttribute('data-inv-entrance')).toBe('gate')
+  })
+
+  it('the watchdog ends a second visit whose fade never finishes', async () => {
+    vi.useFakeTimers()
+    markSeen(KEY)
+    const p = page()
+    start(p)
+    await vi.advanceTimersByTimeAsync(WATCHDOG - 100)
+    expect(p.root.getAttribute('data-inv-entrance')).toBe('running')
+    await vi.advanceTimersByTimeAsync(200)
+    expect(p.root.hasAttribute('data-inv-entrance')).toBe(false)
+  })
+
+  it('disposed while waiting for the fonts, no gate appears later', async () => {
+    vi.useFakeTimers()
+    let fontsArrive
+    document.fonts = { ready: new Promise(resolve => (fontsArrive = resolve)) }
+    const p = page()
+    const stop = start(p)
+    await vi.advanceTimersByTimeAsync(10)
+    stop()
+    fontsArrive()
+    await vi.advanceTimersByTimeAsync(READY_MAX + 100)
+    expect(document.querySelector('.inv-e-gate')).toBeNull()
   })
 })
